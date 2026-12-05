@@ -41,6 +41,16 @@ namespace SwashbucklerDiary.Maui
             builder.ConfigureLifecycleEvents(events =>
             {
                 events.AddiOS(ios => ios
+                    .SceneWillConnect((scene, session, connectionOptions) =>
+                    {
+                        if (connectionOptions.UrlContexts is not null)
+                        {
+                            foreach (var context in connectionOptions.UrlContexts)
+                            {
+                                AppActivation.LaunchOrActivate(context.Url);
+                            }
+                        }
+                    })
                     .SceneOpenUrl((scene, urlContexts) =>
                     {
                         if (urlContexts is not null)
