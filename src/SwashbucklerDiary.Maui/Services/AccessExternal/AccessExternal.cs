@@ -22,8 +22,8 @@ namespace SwashbucklerDiary.Maui.Services
 #if ANDROID || IOS
             _joinQQGroupUrl = new(() =>
             {
-                var qqGroupUrls = _staticWebAssets.ReadJsonAsync<Dictionary<AppPlatform, string>>("json/qq-group/qq-group.json").Result;
-                return qqGroupUrls[_platformIntegration.CurrentPlatform];
+                var qqGroupUrls = _staticWebAssets.ReadJsonAsync<Dictionary<AppOperatingSystem, string>>("json/qq-group/qq-group.json").Result;
+                return qqGroupUrls[_platformIntegration.CurrentPlatform.OS];
             });
 #else
             _joinQQGroupUrl = new(() => _staticWebAssets.ReadRclJsonAsync<string>("json/qq-group/qq-group.json").Result);
@@ -33,8 +33,8 @@ namespace SwashbucklerDiary.Maui.Services
 #if WINDOWS || ANDROID
             _appId = new(() =>
             {
-                var appIds = _staticWebAssets.ReadRclJsonAsync<Dictionary<AppPlatform, string>>("json/app-id/app-id.json").Result;
-                return appIds[_platformIntegration.CurrentPlatform];
+                var appIds = _staticWebAssets.ReadRclJsonAsync<Dictionary<AppOperatingSystem, string>>("json/app-id/app-id.json").Result;
+                return appIds[_platformIntegration.CurrentPlatform.OS];
             });
 #else
             _appId = new(() => string.Empty);
