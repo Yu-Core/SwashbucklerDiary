@@ -1,8 +1,6 @@
 using Android.App;
-using Android.Views;
-using Android.Widget;
+using AndroidX.Core.View;
 using SwashbucklerDiary.Maui.Extensions;
-using static Android.Resource;
 using Insets = AndroidX.Core.Graphics.Insets;
 using View = Android.Views.View;
 using WebView = Android.Webkit.WebView;
@@ -14,46 +12,31 @@ namespace SwashbucklerDiary.Maui
     {
         private readonly WeakReference<Activity> _activityRef;
         private readonly WeakReference<WebView> _webViewRef;
-        private ViewTreeObserver _viewTreeObserver;
+        private readonly WindowInsetsDispatcher _insetsDispatcher;
         private bool _disposed;
 
         public AndroidSafeArea(WebView webView)
         {
-            if (webView?.Context is not Activity activity)
-                throw new ArgumentNullException(nameof(webView));
+            ArgumentNullException.ThrowIfNull(webView);
+            if (webView.Context is not MainActivity activity)
+                throw new ArgumentException("The WebView context must be MainActivity.", nameof(webView));
 
             _webViewRef = new WeakReference<WebView>(webView);
             _activityRef = new WeakReference<Activity>(activity);
-
-            FrameLayout content = activity.FindViewById<FrameLayout>(Id.Content);
-            View rootView = content?.GetChildAt(0);
-
-            if (rootView is not null)
-            {
-                _viewTreeObserver = rootView.ViewTreeObserver;
-                _viewTreeObserver.GlobalLayout += HandleGlobalLayout;
-            }
-
-            HandleGlobalLayout(); // Initial setup
+            _insetsDispatcher = activity.WindowInsetsDispatcher;
+            _insetsDispatcher.InsetsChanged += SetSafeArea;
         }
 
-        private void HandleGlobalLayout(object sender = null, EventArgs e = null)
+        private void SetSafeArea(View view, WindowInsetsCompat insets)
         {
-            if (!_activityRef.TryGetTarget(out Activity activity))
-                return;
-
-            Insets statusBarInsets = activity.GetStatusBarInsets();
-            Insets navigationBarInsets = activity.GetNavigationBarInsets();
-
-            // DeviceDisplay.Current.MainDisplayInfo.Orientation is inaccurate first entry, It must be Portrait
-            bool isLandscape = DeviceDisplay.Current.MainDisplayInfo.Width > DeviceDisplay.Current.MainDisplayInfo.Height;
-            int safeAreaInsetBottom = isLandscape ? 0 : navigationBarInsets.Bottom;
+            Insets systemBarInsets = insets.GetInsets(WindowInsetsCompat.Type.SystemBars());
+            Insets imeInsets = insets.GetInsets(WindowInsetsCompat.Type.Ime());
 
             SetSafeAreaCss(
-                statusBarInsets.Top,
-                safeAreaInsetBottom,
-                navigationBarInsets.Left,
-                navigationBarInsets.Right
+                systemBarInsets.Top,
+                imeInsets.Bottom > 0 ? 0 : systemBarInsets.Bottom,
+                systemBarInsets.Left,
+                systemBarInsets.Right
             );
         }
 
@@ -80,12 +63,7 @@ namespace SwashbucklerDiary.Maui
             if (_disposed)
                 return;
 
-            if (_viewTreeObserver is not null)
-            {
-                _viewTreeObserver.GlobalLayout -= HandleGlobalLayout;
-            }
-
-            _viewTreeObserver = null;
+            _insetsDispatcher.InsetsChanged -= SetSafeArea;
             _disposed = true;
         }
     }

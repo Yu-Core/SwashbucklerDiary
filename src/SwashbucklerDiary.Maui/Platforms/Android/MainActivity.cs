@@ -35,7 +35,10 @@ namespace SwashbucklerDiary.Maui
         LaunchMode = LaunchMode.SingleTask)]
     public class MainActivity : MauiAppCompatActivity
     {
-        private SoftKeyboardAdjustResize softKeyboardAdjustResize;
+        private WindowInsetsDispatcher windowInsetsDispatcher;
+
+        internal WindowInsetsDispatcher WindowInsetsDispatcher =>
+            windowInsetsDispatcher ??= new WindowInsetsDispatcher(Window.DecorView);
 
         protected override void OnCreate(Bundle savedInstanceState)
         {
@@ -52,10 +55,9 @@ namespace SwashbucklerDiary.Maui
 
             base.OnCreate(savedInstanceState);
             AppActivation.Launch(this.Intent);
-            softKeyboardAdjustResize = new SoftKeyboardAdjustResize(this);
-            SoftKeyboardAdjustResizeHelper.InitBackgroundColor(this);
             Platform.OnNewIntent(this.Intent);
 
+            WindowInsetsDispatcher.InsetsChanged += SoftKeyboardAdjustResize.ApplyInsets;
             OnBackPressedDispatcher.AddCallback(new OnBackPressedCallback(true));
         }
 
@@ -67,11 +69,10 @@ namespace SwashbucklerDiary.Maui
             Platform.OnNewIntent(intent);
         }
 
-        protected override void OnStop()
+        protected override void OnDestroy()
         {
-            base.OnStop();
-
-            softKeyboardAdjustResize.OnStop();
+            windowInsetsDispatcher?.Dispose();
+            base.OnDestroy();
         }
 
         class OnBackPressedCallback(bool enabled) : AndroidX.Activity.OnBackPressedCallback(enabled)

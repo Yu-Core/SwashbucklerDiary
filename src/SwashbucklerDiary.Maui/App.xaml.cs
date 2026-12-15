@@ -66,6 +66,9 @@ namespace SwashbucklerDiary.Maui
         {
             _masaBlazor.SetTheme(theme == Theme.Dark);
             TitleBarOrStatusBar.SetTitleBarOrStatusBar(theme);
+#if ANDROID
+            AndroidWindowBackground.SetBackgroundColor(theme);
+#endif
         }
 
         private void InitAppActions()

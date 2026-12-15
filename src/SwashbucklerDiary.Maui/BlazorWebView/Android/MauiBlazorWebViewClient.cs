@@ -26,16 +26,19 @@ namespace SwashbucklerDiary.Maui
         public override void OnPageFinished(Android.Webkit.WebView view, string url)
         {
             _webViewClient.OnPageFinished(view, url);
+            _androidSafeArea?.Dispose();
             _androidSafeArea = new AndroidSafeArea(view);
         }
 
         protected override void Dispose(bool disposing)
         {
-            if (!disposing)
-                return;
+            if (disposing)
+            {
+                _androidSafeArea?.Dispose();
+                _webViewClient.Dispose();
+            }
 
-            _webViewClient.Dispose();
-            _androidSafeArea.Dispose();
+            base.Dispose(disposing);
         }
     }
 }
