@@ -1,4 +1,6 @@
-﻿using SwashbucklerDiary.Rcl.Components;
+﻿using Microsoft.AspNetCore.Components;
+using SwashbucklerDiary.Rcl.Components;
+using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
 using System.Linq.Expressions;
 
@@ -13,6 +15,9 @@ namespace SwashbucklerDiary.Rcl.Pages
         private List<AchievementModel> allAchievements = [];
 
         private List<AchievementModel> _achievements = [];
+
+        [Inject]
+        private IDiaryService DiaryService { get; set; } = default!;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -38,6 +43,9 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task LoadAchievements()
         {
+            var diaries = await DiaryService.QueryDiariesAsync();
+            await AchievementService.UpdateUserState(Achievement.Diary, diaries.Count);
+
             var achievements = await AchievementService.GetAchievements();
             _achievements = allAchievements = achievements.OrderByDescending(it => it.UserAchievement.IsCompleted).ToList();
         }
