@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Essentials;
+using SwashbucklerDiary.Rcl.Layout;
 
 namespace SwashbucklerDiary.Gtk.Essentials
 {
-    [Route($"/{NavigateControllerHelper.StackBottomRelativePath}")]
+    [Route($"/{NavigateController.StackBottomRelativePath}")]
+    [FullscreenPage]
     public class StackBottomPage : ComponentBase
     {
     }

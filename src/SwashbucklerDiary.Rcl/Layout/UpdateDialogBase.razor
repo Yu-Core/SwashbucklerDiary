@@ -1,8 +1,8 @@
 @namespace SwashbucklerDiary.Rcl.Layout
 @inherits DialogComponentBase
 
-<CustomMDialog MyValue="Visible"
-               MyValueChanged="InternalVisibleChanged"
+<CustomMDialog Value="Visible"
+               ValueChanged="InternalVisibleChanged"
                ContentClass="rounded-lg"
                Eager="false"
                Scrollable
@@ -26,7 +26,7 @@
                 <MIcon>close</MIcon>
             </MButton>
         </MCardTitle>
-        <MCardText Class="pb-0 scroll-show user-select" Style="white-space:pre-wrap;">
+        <MCardText Class="pb-0 user-select" Style="white-space:pre-wrap;">
             @Value?.Body
         </MCardText>
         
@@ -34,7 +34,7 @@
             <div class="m-card__actions__left">
                 <MButton Text="true"
                          OnClick="HandleDoNotShowAgain">
-                    <wc-auto-scroll-text>@(I18n.T("Do not show again"))</wc-auto-scroll-text>
+                    <wc-auto-scroll-text>@(I18n.T("Do not remind again"))</wc-auto-scroll-text>
                 </MButton>
             </div>
             <div class="m-card__actions__right">

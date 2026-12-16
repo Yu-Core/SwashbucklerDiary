@@ -1,0 +1,36 @@
+::deep .text-editor .m-input__control {
+    flex-grow: 1;
+}
+
+::deep .text-editor .m-input__slot {
+    flex-grow: 1;
+    padding: 0 !important;
+}
+
+::deep .text-editor .m-text-field__details {
+    flex-grow: 0;
+}
+
+::deep .diary-title .m-input__slot {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+@media screen and (min-width:600px) {
+    ::deep .diary-title input {
+        text-align: end !important;
+    }
+
+    ::deep .text-editor .m-text-field__slot {
+        margin: 0 !important;
+    }
+
+    ::deep .text-editor textarea {
+        margin-left: -16px !important;
+        margin-right: -16px !important;
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+        padding-bottom: 72px !important;
+        max-width: initial;
+    }
+}

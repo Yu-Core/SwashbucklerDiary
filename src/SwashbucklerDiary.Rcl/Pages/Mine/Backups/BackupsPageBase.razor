@@ -1,34 +1,52 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar>
+<AppBar Mobile>
     <MButton Icon
              OnClick="NavigateToBack">
         <MIcon>
-            arrow_back
+            keyboard_arrow_left
         </MIcon>
     </MButton>
 
-    <MyTabs @bind-Value="tab"
-            Items="tabListItems">
-    </MyTabs>
+    <AppTabs @bind-Value="tab"
+             Items="tabListItems">
+    </AppTabs>
 
     <MSpacer></MSpacer>
-</MyAppBar>
+</AppBar>
 
-<SwiperTabItems @bind-Value="tab">
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <LocalBackupsPage></LocalBackupsPage>
-        </MContainer>
-    </SwiperTabItem>
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <DynamicComponent Type="WebDAVBackupsPageType" />
-        </MContainer>
-    </SwiperTabItem>
-</SwiperTabItems>
+<div class="page-layout">
+    <nav class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Backup"))</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
 
+            <AppListTabs @bind-Value="tab"
+                         Items="tabListItems">
+            </AppListTabs>
 
+            <MSpacer></MSpacer>
+        </MCard>
+    </nav>
+
+    <div class="page-layout__main">
+        <SwiperTabItems @bind-Value="tab"
+                        Options="SwiperOptions.DesktopDefaultOptions">
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <LocalBackupsPage></LocalBackupsPage>
+                </ScrollContainer>
+            </SwiperTabItem>
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <DynamicComponent Type="WebDAVBackupsPageType" />
+                </ScrollContainer>
+            </SwiperTabItem>
+        </SwiperTabItems>
+    </div>
+</div>

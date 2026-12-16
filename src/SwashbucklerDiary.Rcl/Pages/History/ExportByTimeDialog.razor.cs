@@ -11,7 +11,7 @@ namespace SwashbucklerDiary.Rcl.Pages
     {
         private bool showExport;
 
-        private List<DynamicListItem> exportTimeItems = [];
+        private List<EntryListItem> items = [];
 
         private List<DiaryModel> exportDiaries = [];
 
@@ -21,20 +21,15 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Parameter]
         public DateOnly Value { get; set; }
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
+            base.InitializeDefaults();
 
-            LoadView();
-        }
-
-        private void LoadView()
-        {
-            exportTimeItems =
+            items =
             [
-                new(this,"Export this day diaries","mdi:mdi-alpha-d",ExportThisDay),
-                new(this,"Export this month diaries","mdi:mdi-alpha-m",ExportThisMonth),
-                new(this,"Export this year diaries","mdi:mdi-alpha-y",ExportThisYear),
+                new(this,"mdi:mdi-alpha-d", "Export this day diaries", ExportThisDay),
+                new(this,"mdi:mdi-alpha-m", "Export this month diaries", ExportThisMonth),
+                new(this,"mdi:mdi-alpha-y", "Export this year diaries", ExportThisYear),
             ];
         }
 
@@ -52,9 +47,9 @@ namespace SwashbucklerDiary.Rcl.Pages
             await InternalVisibleChanged(false);
             await InvokeAsync(StateHasChanged);
 
-            var dateTime = Value.ToDateTime(TimeOnly.MinValue);
-            Expression<Func<DiaryModel, bool>> expression = 
-                it=>it.CreateTime.ToString(format) == dateTime.ToString(format);
+            var dateTimeString = Value.ToDateTime(TimeOnly.MinValue).ToString(format);
+            Expression<Func<DiaryModel, bool>> expression =
+                it => it.CreateTime.ToString(format) == dateTimeString;
             exportDiaries = await DiaryService.QueryDiariesAsync(expression);
             if (exportDiaries.Count == 0)
             {

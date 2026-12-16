@@ -6,13 +6,13 @@ namespace SwashbucklerDiary.Maui.Essentials
     {
         public AppPlatform CurrentPlatform { get; }
 #if WINDOWS
-           = DetectWindowsPackaged() ? new WinUIPackagedAppPlatform() : new WinUIUnpackagedAppPlatform();
+           = DetectWindowsPackaged() ? new MauiWinUIPackagedAppPlatform() : new MauiWinUIUnpackagedAppPlatform();
 #elif ANDROID
-           = new AndroidAppPlatform();
+           = new MauiAndroidAppPlatform();
 #elif MACCATALYST
-           = new MacOSAppPlatform();
+           = new MauiMacCatalystAppPlatform();
 #elif IOS
-           = new IOSAppPlatform();
+           = new MauiIOSAppPlatform();
 #else
            = new UnknownAppPlatform();
 #endif

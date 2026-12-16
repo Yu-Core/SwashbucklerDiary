@@ -1,0 +1,35 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+@inherits PMobileDatePicker
+@inject I18n I18n
+
+<CustomMBottomSheet ContentClass="@($"{ClassPrefix}__content")"
+                    Value="Visible"
+                    ValueChanged="InternalValueChanged"
+                    ActivatorContent="ActivatorContent">
+    <ChildContent>
+        <MSheet Class="d-flex justify-space-between align-center">
+            <MButton Plain Color="primary" OnClick="OnCancel">@I18n.T("$masaBlazor.cancel")</MButton>
+            <div class=@($"{ClassPrefix}__title")>@Title</div>
+            <MButton Plain Color="primary" OnClick="HandleOnConfirm">@I18n.T("$masaBlazor.ok")</MButton>
+        </MSheet>
+
+        <MSheet>
+            <MMobilePickerView TColumn="DateColumn"
+                               TColumnItem="DateColumn"
+                               TColumnItemValue="int"
+                               Columns="Columns"
+                               ItemText="ItemText"
+                               ItemValue="ItemValue"
+                               ItemChildren="ItemChildren"
+                               ItemDisabled="ItemDisabled"
+                               ItemHeight="ItemHeight"
+                               SwipeDuration="SwipeDuration"
+                               VisibleItemCount="VisibleItemCount"
+                               Value="InternalValue"
+                               ValueChanged="@HandleValueChanged"
+                               @attributes="@Attributes">
+            </MMobilePickerView>
+        </MSheet>
+    </ChildContent>
+</CustomMBottomSheet>
+    

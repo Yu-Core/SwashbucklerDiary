@@ -1,4 +1,4 @@
-import { fixOutlientClick } from '../../js/markdown/fixMarkdownOutline.js'
+import { fixOutineClick } from '../../js/markdown/fixMarkdownOutline.js'
 
 // Store event listeners to prevent duplicates
 const eventListeners = new WeakMap();
@@ -54,15 +54,6 @@ async function md2htmlPreview(dotNetCallbackRef, previewElement, text, options, 
     }
 
     dotNetCallbackRef.invokeMethodAsync('After');
-}
-
-function renderOutline(previewElement, outlineElement) {
-    if (!previewElement || !outlineElement) {
-        return;
-    }
-
-    Vditor.outlineRender(previewElement, outlineElement);
-    fixOutlientClick(outlineElement.firstElementChild, previewElement);
 }
 
 async function renderLazyLoadingImage(element) {
@@ -133,7 +124,7 @@ function handleUrlHash() {
 }
 
 function fixToc(previewElement) {
-    fixOutlientClick(previewElement, previewElement);
+    fixOutineClick(previewElement, previewElement);
 }
 
 function fixAnchorLinkNavigate(dotNetCallbackRef, element) {
@@ -166,4 +157,4 @@ function fixAnchorLinkNavigate(dotNetCallbackRef, element) {
     eventListeners.set(element, clickHandler);
 }
 
-export { preview, md2htmlPreview, renderLazyLoadingImage, renderOutline }
+export { preview, md2htmlPreview, renderLazyLoadingImage }

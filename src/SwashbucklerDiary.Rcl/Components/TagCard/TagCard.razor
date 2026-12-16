@@ -1,11 +1,10 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits CardComponentBase<TagModel>
 
-<MCard Class="mb-5 tag-card elevation-sm-2--active"
-       Elevation="0"
+<MCard Class="@InternalClass"
        Ripple="false"
        Rounded="@("lg")"
-       OnClick="ToTagPage"
+       OnClick="HandeOnClick"
        @oncontextmenu="OpenMenu"
        __internal_preventDefault_oncontextmenu>
     <MListItem>
@@ -16,12 +15,14 @@
         </MListItemIcon>
 
         <MListItemContent>
-            @(Value.Name)
+            <MListItemTitle>
+                <wc-auto-scroll-text>@(Value.Name)</wc-auto-scroll-text>
+            </MListItemTitle>
         </MListItemContent>
 
         <MListItemContent Class="flex-none">
             <MListItemSubtitle>
-                @(diaryCount)
+                @(Value.Diaries?.Count ?? 0)
             </MListItemSubtitle>
         </MListItemContent>
 
@@ -35,3 +36,12 @@
         </MListItemAction>
     </MListItem>
 </MCard>
+
+@code {
+    private string InternalClass => new CssBuilder()
+            .Add("tag-card")
+            .Add("elevation-sm-2--active")
+            .Add("elevation-0-xs-only")
+            .Add(Class)
+            .ToString();
+}

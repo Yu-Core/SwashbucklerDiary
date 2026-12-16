@@ -2,17 +2,17 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("Open source related"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Open source related"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
+<ScrollContainer Class="overflow-sm-initial">
     <div class="adaptive-card-container">
         @foreach (var item in openSourceProjects)
         {
             <MCard @key="item"
-                   Class="py-sm-3"
-                   Elevation="0"
+                   Class="py-sm-3 elevation-0-xs-only"
                    Rounded="@("lg")"
                    OnClick="()=>OpenBrowser(item.Url)">
                 <MList ThreeLine="true">
@@ -28,7 +28,7 @@
                                 @(item.Url)
                             </MListItemSubtitle>
                         </MListItemContent>
-                        <MListItemAction>
+                        <MListItemAction Class="align-self-auto">
                             <MIcon>chevron_right</MIcon>
                         </MListItemAction>
                     </MListItem>

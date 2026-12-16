@@ -2,12 +2,16 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("Privacy policy"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar Mobile
+        Title="@(I18n.T("Privacy policy"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
 <ScrollContainer>
-    <SimpleMarkdownPreview Value="@content"
-                           Class="user-select">
-    </SimpleMarkdownPreview>
+    <MCard Class="pa-sm-8 elevation-0-xs-only transparent-xs-only"
+           Rounded="@("lg")">
+        <SimpleMarkdownPreview Value="@content"
+                               Class="user-select">
+        </SimpleMarkdownPreview>
+    </MCard>
 </ScrollContainer>

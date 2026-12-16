@@ -1,39 +1,47 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits CardListComponentBase<TagModel>
 
-<div class="card-list__wrap">
-    <div class="card-list__content">
-        <CascadingValue Value="options"
-                        IsFixed="true">
-            <Virtualize Items="InternalValue"
-                        ItemSize="60"
-                        Context="item"
-                        OverscanCount="30">
-                <TagCard @key="item.Id"
-                         Value="item"
-                         OnMenu="OpenMenu"
-                         OnCalcDiaryCount="CalcDiaryCount">
-                </TagCard>
-            </Virtualize>
-        </CascadingValue>
-    </div>
-    @if (ShowStatisticsCard)
-    {
-        <MultiSizeDisplay MdAndUp="true">
-            <DesktopContent>
-                <div class="card-list__sidebar">
-                    <TagStatisticsCard Value="Value"
-                                       Diaries="Diaries">
-                    </TagStatisticsCard>
-                </div>
-            </DesktopContent>
-        </MultiSizeDisplay>
-    }
+<div class="card-list">
+    <Virtualize @ref="virtualize"
+                ItemsProvider="LoadItemsAsync"
+                ItemSize="60"
+                Context="item"
+                OverscanCount="30">
+        <ItemContent>
+            <TagCard @key="item.Id"
+                     Value="item"
+                     Class="card-item"
+                     OnMenu="OpenMenu"
+                     OnClick="ClickCard">
+            </TagCard>
+        </ItemContent>
+        <EmptyContent>
+            <AppEmptyState Title="@I18n.T("No related tags were found.")"
+                           Text="@I18n.T("Start categorizing your diaries, create your first tag.")">
+                <ActionsContent>
+                    <CustomMButton Rounded
+                                   Tonal
+                                   Color="primary"
+                                   OnClick="() => InternalShowAddChanged(true)">
+                        @I18n.T("To add")
+                    </CustomMButton>
+                </ActionsContent>
+            </AppEmptyState>
+        </EmptyContent>
+        <Placeholder>
+            <MSkeletonLoader Class="card-item app-shadow"
+                             Type="list-item">
+            </MSkeletonLoader>
+        </Placeholder>
+    </Virtualize>
 </div>
 
-<EmptyResult Show="Value.Count == 0"
-             Text="@(I18n.T("No tag"))">
-</EmptyResult>
+<InputDialog Visible="ShowAdd"
+             VisibleChanged="ShowAddChanged"
+             Title="@(I18n.T("Add tags"))"
+             Placeholder="@(I18n.T("Please enter a tag name"))"
+             OnOK="SaveAdd">
+</InputDialog>
 
 <InputDialog @bind-Visible="showRename"
              Text="@(SelectedItem.Name)"
@@ -52,18 +60,28 @@
               Value="exportDiaries">
 </ExportDialog>
 
-<RadioDialog @bind-Value="SortItem"
+<RadioDialog @bind-Value="sortKey"
              @bind-Visible="showSort"
              OnChange="SortChanged"
              TItem="string"
              TItemValue="string"
              Title="@(I18n.T("Sort"))"
              Row="true"
-             Items="SortItems"
+             Items="SortKeys"
              ItemText="it => I18n.TForOrder(it)">
 </RadioDialog>
 
-<MultiSizeMenu @bind-Visible="showMenu"
-           DynamicListItems="menuItems"
-           ActivatorAttributes="menuActivatorAttributes">
+<MultiSizeMenu @bind-Visible="ShowMenu"
+               EntryListItems="menuItems"
+               ActivatorAttributes="menuActivatorAttributes">
 </MultiSizeMenu>
+
+<QueryDiaryDialog @bind-Visible="showUsedSituation"
+                  Title="@SelectedItem.Name"
+                  CustomQuery="BuildUsedSituationExpression">
+    <FloatAreaContent>
+        <FloatButton Icon="mdi:mdi-pencil"
+                     OnClick="ToWrite">
+        </FloatButton>
+    </FloatAreaContent>
+</QueryDiaryDialog>

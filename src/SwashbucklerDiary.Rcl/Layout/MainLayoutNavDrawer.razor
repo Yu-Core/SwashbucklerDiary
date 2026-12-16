@@ -1,48 +1,128 @@
 @namespace SwashbucklerDiary.Rcl.Layout
+@using System.Reflection
 @inherits MainLayoutNavBase
 
 <MNavigationDrawer App="true"
                    Value="Show"
                    Stateless="true"
                    MiniVariant="true"
-                   MiniVariantWidth="76"
+                   MiniVariantWidth="84"
                    Touchless="true"
+                   Floating="true"
                    Right="@RTL"
-                   Style="top:initial !important;background-color:initial;">
-    <MList Nav Slim="false" Routable>
-        <MListItemGroup ActiveClass="material-symbols_active">
-            @foreach (var item in Items)
+                   Class="app-sidebar">
+    <MCard Class="py-3 elevation-0-xs-only overflow-y-auto overflow-x-hidden fill-height d-flex flex-column align-center"
+           Rounded="@("lg")">
+        <div class="pa-2 mb-2">
+            @if (IsPermanentPath)
             {
+                <MButton Class="surface-container-low"
+                         Icon
+                         IsActive
+                         Color="primary"
+                         Light
+                         Width="48"
+                         Height="48"
+                         Href="">
+                    <img src="@($"_content/{Essentials.StaticWebAssets.RclAssemblyName}/logo/logo-transparent.png")"
+                         class="rounded-circle"
+                         style="width:24px;height:24px;" />
+                </MButton>
+            }
+            else
+            {
+                <MButton Class="mb-1 mirror-icon"
+                         Icon
+                         IsActive
+                         Color="primary"
+                         Width="44"
+                         Height="44"
+                         OnClick="NavigateToBack">
+                    <MIcon Size="24">keyboard_arrow_left</MIcon>
+                </MButton>
+            }
+        </div>
+        <MList Width="44"
+               Slim="false"
+               Dense
+               Routable>
+            <MListItemGroup ActiveClass="material-symbols_active" Color="primary">
+                @foreach (var item in Items)
+                {
+                    <MTooltip Right="@(!RTL)" Left="@RTL">
+                        <ActivatorContent>
+                            <MListItem @attributes="@context.Attrs"
+                                       Style="margin-bottom: 10px;"
+                                       Ripple="false"
+                                       Href="@item.Href">
+                                <MListItemIcon>
+                                    <MIcon>
+                                        @item.Icon
+                                    </MIcon>
+                                </MListItemIcon>
+                            </MListItem>
+                        </ActivatorContent>
+                        <ChildContent>
+                            <span>@I18n.T(item.Title)</span>
+                        </ChildContent>
+                    </MTooltip>
+                }
+            </MListItemGroup>
+        </MList>
+        <MSpacer></MSpacer>
+        <MList Class="py-0 flex-shrink-0"
+               Width="44"
+               Dense
+               Slim="false"
+               Routable>
+            <MListItemGroup ActiveClass="material-symbols_active" Color="primary">
                 <MTooltip Right="@(!RTL)" Left="@RTL">
                     <ActivatorContent>
                         <MListItem @attributes="@context.Attrs"
-                                   Class="@ItemClass"
                                    Ripple="false"
-                                   Href="@item.Href">
+                                   Href="about">
                             <MListItemIcon>
-                                <MIcon Size="24">
-                                    @item.Icon
+                                <MIcon>
+                                    info
                                 </MIcon>
                             </MListItemIcon>
                         </MListItem>
                     </ActivatorContent>
                     <ChildContent>
-                        <span>@I18n.T(item.Text)</span>
+                        <span>@I18n.T("About")</span>
                     </ChildContent>
                 </MTooltip>
-            }
-        </MListItemGroup>
-    </MList>
+            </MListItemGroup>
+        </MList>
+    </MCard>
 </MNavigationDrawer>
 
 @code {
+    private FullscreenPageRouteMatcher? fullscreenPageRouteMatcher;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavigationManager { get; set; } = default!;
+
+    [Inject]
+    private RouteMatcher RouteMatcher { get; set; } = default!;
+
     [Parameter]
     public bool RTL { get; set; }
 
-    private bool Show => BreakpointService.Breakpoint.SmAndUp && IsPermanentPath;
+    private bool Show => BreakpointService.Breakpoint.SmAndUp && fullscreenPageRouteMatcher?.IsMatch(NavigationManager.GetRoute()) == false;
 
-    private string ItemClass => new CssBuilder()
-        .Add("rounded-lg")
-        .Add("mb-2")
-        .ToString();
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        fullscreenPageRouteMatcher = new FullscreenPageRouteMatcher(RouteMatcher.Assemblies);
+    }
+
+    private async Task NavigateToBack()
+    {
+        await JS.HistoryBack();
+    }
 }

@@ -1,0 +1,24 @@
+@namespace SwashbucklerDiary.Rcl.Pages
+
+@if (ShowDate || ShowGreetingsText)
+{
+    <MCard Class="elevation-0-xs-only mb-4 pa-4"
+           Rounded="@("lg")">
+        <MListItem Class="px-0" Slim>
+            <MListItemIcon Class="align-self-auto my-0">
+                <MIcon Size="24">@Icon</MIcon>
+            </MListItemIcon>
+            <MListItemContent>
+                <MListItemTitle Class="font-weight-bold">
+                    <wc-auto-scroll-text>@(ShowDate ? DateText : GreetingsText)</wc-auto-scroll-text>
+                </MListItemTitle>
+                @if (ShowDate && ShowGreetingsText)
+                {
+                    <MListItemSubtitle>
+                        <wc-auto-scroll-text>@GreetingsText</wc-auto-scroll-text>
+                    </MListItemSubtitle>
+                }
+            </MListItemContent>
+        </MListItem>
+    </MCard>
+}

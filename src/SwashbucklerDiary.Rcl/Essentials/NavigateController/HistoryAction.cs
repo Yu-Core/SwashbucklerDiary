@@ -4,12 +4,8 @@ namespace SwashbucklerDiary.Rcl.Essentials
     {
         public PathString? Path { get; set; }
 
-        public bool PreventNavigation { get; set; } = true;
+        public Func<bool>? Action { get; set; }
 
-        public bool IsDialog { get; set; }
-
-        public Action? Action { get; set; }
-
-        public Func<Task>? Func { get; set; }
+        public Func<Task<bool>>? AsyncAction { get; set; }
     }
 }

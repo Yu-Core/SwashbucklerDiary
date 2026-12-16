@@ -55,7 +55,7 @@ namespace SwashbucklerDiary.Maui.Services
 #else
 
 #if WINDOWS
-            if (_platformIntegration.CurrentPlatform is WinUIUnpackagedAppPlatform)
+            if (_platformIntegration.CurrentPlatform is MauiWinUIUnpackagedAppPlatform)
             {
                 return Task.FromResult(false);
             }

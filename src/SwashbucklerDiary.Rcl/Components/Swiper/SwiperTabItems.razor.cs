@@ -7,14 +7,31 @@ using SwashbucklerDiary.Shared;
 
 namespace SwashbucklerDiary.Rcl.Components
 {
-    public partial class SwiperTabItems : MItemGroup
+    public partial class SwiperTabItems : MasaComponentBase
     {
+        private StringNumber _previousValue = 0;
+
         private bool _isRendered;
+
+        private int _registeredTabItemsIndex;
+
         private DotNetObjectReference<object>? _dotNetObjectReference;
+
         private SwiperJsModule? jsModule;
+
+        private List<SwiperTabItem> ChildTabItems { get; } = [];
 
         [Inject]
         private MasaBlazor MasaBlazor { get; set; } = default!;
+
+        [Parameter]
+        public StringNumber Value { get; set; } = 0;
+
+        [Parameter]
+        public EventCallback<StringNumber> ValueChanged { get; set; }
+
+        [Parameter]
+        public RenderFragment? ChildContent { get; set; }
 
         [Parameter]
         public Dictionary<string, object>? Options { get; set; }
@@ -22,11 +39,32 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public bool Pagination { get; set; }
 
+        public SwiperTabItem? ActiveItem
+            => ChildTabItems.ElementAtOrDefault(Value.ToInt32());
+
         [JSInvokable]
         public async Task UpdateValue(int value)
         {
-            if (value == Value) return;
-            await ToggleAsync(value);
+            Value = value;
+            _previousValue = value;
+            if (ValueChanged.HasDelegate)
+            {
+                await ValueChanged.InvokeAsync(value);
+            }
+        }
+
+        public void RegisterTabItem(SwiperTabItem tabItem)
+        {
+            tabItem.Value ??= _registeredTabItemsIndex++;
+
+            if (ChildTabItems.Any(item => item.Value != null && item.Value.Equals(tabItem.Value))) return;
+
+            ChildTabItems.Add(tabItem);
+        }
+
+        public void UnregisterTabItem(SwiperTabItem tabItem)
+        {
+            ChildTabItems.Remove(tabItem);
         }
 
         protected override void OnInitialized()
@@ -36,11 +74,11 @@ namespace SwashbucklerDiary.Rcl.Components
             MasaBlazor.RTLChanged += HandleRTLChanged;
         }
 
-        protected override void OnParametersSet()
+        protected override async Task OnParametersSetAsync()
         {
-            base.OnParametersSet();
+            await base.OnParametersSetAsync();
 
-            Mandatory = true;
+            await SlideToAsync();
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -63,17 +101,9 @@ namespace SwashbucklerDiary.Rcl.Components
             await jsModule.TryDisposeAsync();
         }
 
-        protected override void OnInternalValuesChanged()
+        protected override IEnumerable<string?> BuildComponentClass()
         {
-            base.OnInternalValuesChanged();
-
-            if (jsModule is null || Value is null) return;
-            _ = jsModule.SlideToAsync(Ref, Value.ToInt32());
-        }
-
-        protected override IEnumerable<string> BuildComponentClass()
-        {
-            return base.BuildComponentClass().Concat(["swiper"]);
+            yield return "swiper";
         }
 
         protected override IEnumerable<string?> BuildComponentStyle()
@@ -108,7 +138,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 ["observeParents"] = true,
                 ["observeSlideChildren"] = true,
                 ["simulateTouch"] = false,
-                ["initialSlide"] = Value?.ToInt32() ?? 0,
+                ["initialSlide"] = Value.ToInt32(),
                 ["resistanceRatio"] = 0.7,
                 ["speed"] = 250,
             };
@@ -118,6 +148,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 options["pagination"] = new Dictionary<string, object>()
                 {
                     ["el"] = ".swiper-pagination",
+                    ["clickable"] = true,
                     //["dynamicBullets"] = true,
                 };
             }
@@ -133,5 +164,16 @@ namespace SwashbucklerDiary.Rcl.Components
             await jsModule.Init(_dotNetObjectReference, Ref, options);
         }
 
+        private async Task SlideToAsync()
+        {
+            if (jsModule is null || _previousValue == Value)
+            {
+                return;
+            }
+
+            _previousValue = Value;
+
+            await jsModule.SlideToAsync(Ref, Value.ToInt32());
+        }
     }
 }

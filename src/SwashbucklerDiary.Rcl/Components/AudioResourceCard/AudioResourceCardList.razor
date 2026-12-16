@@ -1,13 +1,28 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits MediaResourceListComponentBase
 
+@if (Value.Count == 0)
+{
+    <AppEmptyState Title="@I18n.T("No related audio was found.")"
+                   Text="@I18n.T("Record sound with audio and add your first audio.")">
+        <ActionsContent>
+            <CustomMButton Rounded
+                           Tonal
+                           Color="primary"
+                           Href="write">
+                @I18n.T("To add")
+            </CustomMButton>
+        </ActionsContent>
+    </AppEmptyState>
+}
+
 <div>
     <div class="adaptive-card-container">
         @foreach (var item in loadedItems)
         {
             <AudioResourceCard @key="item.ResourceUri"
-                       Value="item"
-                       OnMenu="OpenMenu">
+                               Value="item"
+                               OnMenu="OpenMenu">
             </AudioResourceCard>
         }
     </div>
@@ -27,14 +42,15 @@
     </MInfiniteScroll>
 </div>
 
-<EmptyResult Show="Value.Count == 0"
-             Text="@(I18n.T("No audio"))">
-</EmptyResult>
-
 <MultiSizeMenu @bind-Visible="showMenu"
-           DynamicListItems="menuItems"
-           ActivatorAttributes="menuActivatorAttributes"
-           MenuOffsetX
-           MenuNudgeLeft="52"
-           MenuNudgeBottom="24">
+               EntryListItems="menuItems"
+               ActivatorAttributes="menuActivatorAttributes"
+               MenuOffsetX
+               MenuNudgeLeft="52"
+               MenuNudgeBottom="24">
 </MultiSizeMenu>
+
+<QueryDiaryDialog @bind-Visible="showUsedSituation"
+                  Title="@I18n.T("Used situation")"
+                  CustomQuery="BuildUsedSituationExpression">
+</QueryDiaryDialog>

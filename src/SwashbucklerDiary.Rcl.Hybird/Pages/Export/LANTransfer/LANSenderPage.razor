@@ -2,12 +2,13 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("Send"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Send"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
-    <MCard Elevation="0"
+<ScrollContainer Class="overflow-sm-initial">
+    <MCard Class="elevation-0-xs-only"
            Rounded="@("lg")">
         <MList>
             <MSubheader>
@@ -41,11 +42,6 @@
                             </MListItemSubtitle>
                         </MListItemContent>
                     </MListItem>
-
-                    @if (item != lanDeviceInfoListItems.Last())
-                    {
-                        <MDivider Class="mx-5"></MDivider>
-                    }
                 }
             </div>
 

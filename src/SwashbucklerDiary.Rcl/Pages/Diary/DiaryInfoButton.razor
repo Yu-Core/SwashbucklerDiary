@@ -1,0 +1,25 @@
+@namespace SwashbucklerDiary.Rcl.Pages
+
+<MButton Class="@InternalClass"
+         Style="letter-spacing:unset;text-transform:none;"
+         Rounded
+         Plain
+         Text
+         Small
+         Ripple="false"
+         OnClick="@OnClick">
+    <MIcon Class="me-1" Size="14">
+        @Icon
+    </MIcon>
+    <wc-auto-scroll-text>@Text</wc-auto-scroll-text>
+</MButton>
+
+@code {
+    string InternalClass => new CssBuilder()
+        .Add(Class)
+        .Add("diary-info-btn")
+        .Add("px-0")
+        .Add("text--secondary")
+        .Add("m-btn--readonly", ReadOnly)
+        .ToString();
+}

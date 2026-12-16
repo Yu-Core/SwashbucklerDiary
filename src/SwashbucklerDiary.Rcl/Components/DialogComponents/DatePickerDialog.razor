@@ -1,13 +1,13 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits DialogComponentBase
 
-<CustomMDialog MyValue="Visible"
-               MyValueChanged="InternalVisibleChanged"
+<CustomMDialog Value="Visible"
+               ValueChanged="InternalVisibleChanged"
                ContentClass="rounded-lg"
                MaxWidth="420"
                OnBeforeShowContent="BeforeShowContent">
     <MDatePicker @bind-Value="internalValue"
-                 Class="rounded-lg pt-4 my-picker"
+                 Class="rounded-lg pt-4"
                  FullWidth="true"
                  NoTitle="true"
                  Scrollable="true"

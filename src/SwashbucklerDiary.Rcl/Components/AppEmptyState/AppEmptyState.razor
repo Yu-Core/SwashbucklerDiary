@@ -1,0 +1,15 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+
+<MCard Class="elevation-0-xs-only" Rounded="@("lg")">
+    <MEmptyState Title="@Title"
+                 Text="@Text">
+        <MediaContent>
+            <MAvatar Size="72" Color="rgba(var(--m-theme-primary),var(--m-activated-opacity))">
+                <MIcon Icon="@("search")" Size="30"></MIcon>
+            </MAvatar>
+        </MediaContent>
+        <ActionsContent>
+            @ActionsContent
+        </ActionsContent>
+    </MEmptyState>
+</MCard>

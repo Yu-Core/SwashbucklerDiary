@@ -2,14 +2,23 @@
 {
     public class TabListItem
     {
-        public TabListItem(string text, string queryParameterValue)
+        public TabListItem(string title, string value)
         {
-            Text = text;
-            QueryParameterValue = queryParameterValue;
+            Title = title;
+            Value = value;
         }
 
-        public string? Text { get; set; }
+        public TabListItem(string icon, string title, string value)
+        {
+            Icon = icon;
+            Title = title;
+            Value = value;
+        }
 
-        public string? QueryParameterValue { get; set; }
+        public string? Icon { get; set; }
+
+        public string? Title { get; set; }
+
+        public string? Value { get; set; }
     }
 }

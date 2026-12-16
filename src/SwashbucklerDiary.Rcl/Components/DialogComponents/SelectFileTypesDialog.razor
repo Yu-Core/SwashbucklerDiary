@@ -3,16 +3,16 @@
 
 <MultiSizeDisplay>
     <MobileContent>
-        <CustomMBottomSheet MyValue="Visible"
-                            MyValueChanged="InternalVisibleChanged"
-                            ContentClass="rounded-t-lg"
+        <CustomMBottomSheet Value="Visible"
+                            ValueChanged="InternalVisibleChanged"
+                            ContentClass="rounded-t-lg surface-container-low"
                             OnBeforeShowContent="HandleBeforeShowContent">
             @GenCard(GenMobileCardActionsContent())
         </CustomMBottomSheet>
     </MobileContent>
     <DesktopContent>
-        <CustomMDialog MyValue="Visible"
-                       MyValueChanged="InternalVisibleChanged"
+        <CustomMDialog Value="Visible"
+                       ValueChanged="InternalVisibleChanged"
                        ContentClass="rounded-lg"
                        MaxWidth="420"
                        OnBeforeShowContent="HandleBeforeShowContent">
@@ -24,7 +24,8 @@
 @code {
     private RenderFragment GenCard(RenderFragment cardActionsContent) => __builder =>
     {
-        <MCard Class="rounded-t-lg">
+        <MCard Class="rounded-t-lg"
+               Elevation="0">
             <MCardTitle Class="font-weight-bold flex-nowrap">
                 <wc-auto-scroll-text>@(I18n.T("Select file types"))</wc-auto-scroll-text>
                 <MSpacer></MSpacer>
@@ -37,7 +38,7 @@
                 <MList Class="py-0">
                     @foreach (var item in items)
                     {
-                        <MListItem Class="px-10"
+                        <MListItem Class="px-6"
                                    OnClick="@item.OnClick">
                             <MListItemIcon>
                                 <MIcon>
@@ -46,7 +47,7 @@
                             </MListItemIcon>
                             <MListItemContent>
                                 <MListItemTitle>
-                                    <wc-auto-scroll-text>@(I18n.T(item.Text))</wc-auto-scroll-text>
+                                    <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
                                 </MListItemTitle>
                             </MListItemContent>
                             <MListItemAction>

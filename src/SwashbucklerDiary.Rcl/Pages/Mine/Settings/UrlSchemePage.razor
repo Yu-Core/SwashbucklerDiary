@@ -2,57 +2,93 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MToolbar Elevation="0" Extended>
-    <ChildContent>
-        <MButton Icon="true"
-                 OnClick="NavigateToBack">
-            <MIcon>arrow_back</MIcon>
-        </MButton>
-        <MToolbarTitle Class="font-weight-bold flex-grow-1">
-            <wc-auto-scroll-text>Url Scheme</wc-auto-scroll-text>
-        </MToolbarTitle>
-    </ChildContent>
-    <ExtensionContent>
-        <MChipGroup @bind-Value="UrlScheme"
-                    Class="mb-2"
-                    Mandatory>
-            @foreach (var item in SchemeConstants.Schemes)
-            {
-                <MChip Value="item"
-                       Filter>
-                    @item
-                </MChip>
-            }
-        </MChipGroup>
-    </ExtensionContent>
-</MToolbar>
+<AppBar Mobile
+        Title="Url Scheme"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
-    <MCard Class="mb-5"
-           Elevation="0"
-           Rounded="@("lg")">
-        <MList Class="py-0">
-            @foreach (var item in urlSchemePaths)
-            {
-                <MListItem @key="item"
-                           OnClick="()=>CopyAsync(item.Path)">
-                    <MListItemContent>
-                        <MListItemTitle>
-                            <wc-auto-scroll-text>@(I18n.T(item.Name))</wc-auto-scroll-text>
-                        </MListItemTitle>
-                        <MListItemSubtitle>
-                            <wc-auto-scroll-text text-ltr>@($"{UrlScheme}://{item.Path}")</wc-auto-scroll-text>
-                        </MListItemSubtitle>
-                    </MListItemContent>
-                    <MListItemAction>
-                        <MIcon>content_copy</MIcon>
-                    </MListItemAction>
-                </MListItem>
+<div class="px-4 hidden-sm-and-up">
+    <MChipGroup @bind-Value="UrlScheme"
+                Class="mb-2"
+                Mandatory>
+        @foreach (var item in SchemeConstants.Schemes)
+        {
+            <MChip Value="item"
+                   Filter>
+                @item
+            </MChip>
+        }
+    </MChipGroup>
+</div>
 
-                <MDivider Class="mx-5"></MDivider>
-            }
+<div class="page-layout">
+    <nav class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>Url Scheme</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
 
-        </MList>
-    </MCard>
-</ScrollContainer>
+            <MList Class="pa-4 pt-0"
+                   Dense
+                   Slim=false
+                   Nav>
+                <MListItemGroup @bind-Value="UrlScheme"
+                                Color="primary"
+                                Mandatory>
+                    @foreach (var item in tabListItems)
+                    {
+                        <MListItem Class="rounded"
+                                   Ripple="false"
+                                   Value="item.Value">
+                            <ItemContent>
+                                <MListItemContent>
+                                    <MListItemTitle>
+                                        <wc-auto-scroll-text>@($"{item.Title}://")</wc-auto-scroll-text>
+                                    </MListItemTitle>
+                                </MListItemContent>
+                                <MListItemAction>
+                                    <MIcon If="@context.Active">
+                                        check
+                                    </MIcon>
+                                </MListItemAction>
+                            </ItemContent>
+                        </MListItem>
+                    }
+                </MListItemGroup>
+            </MList>
 
+            <MSpacer></MSpacer>
+        </MCard>
+    </nav>
+
+    <div class="page-layout__main">
+        <ScrollContainer>
+            <MCard Class="elevation-0-xs-only"
+                   Rounded="@("lg")">
+                <MList Class="py-0">
+                    @foreach (var item in urlSchemePaths)
+                    {
+                        <MListItem @key="item"
+                                   OnClick="()=>CopyAsync(item.Path)">
+                            <MListItemContent>
+                                <MListItemTitle>
+                                    <wc-auto-scroll-text>@(I18n.T(item.Name))</wc-auto-scroll-text>
+                                </MListItemTitle>
+                                <MListItemSubtitle>
+                                    <wc-auto-scroll-text text-ltr>@($"{UrlScheme}://{item.Path}")</wc-auto-scroll-text>
+                                </MListItemSubtitle>
+                            </MListItemContent>
+                            <MListItemAction>
+                                <MIcon>content_copy</MIcon>
+                            </MListItemAction>
+                        </MListItem>
+                    }
+
+                </MList>
+            </MCard>
+        </ScrollContainer>
+    </div>
+</div>

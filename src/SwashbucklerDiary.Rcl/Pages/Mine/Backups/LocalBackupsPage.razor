@@ -1,8 +1,7 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MCard Class="mb-5"
-       Elevation="0"
+<MCard Class="mb-5 elevation-0-xs-only"
        Rounded="@("lg")">
     <MList Class="py-0">
         <MListItem OnClick="()=>showBackups=true">
@@ -23,8 +22,6 @@
                 <MIcon>chevron_right</MIcon>
             </MListItemAction>
         </MListItem>
-
-        <MDivider Class="mx-5"></MDivider>
 
         <MListItem OnClick="Restore">
             <MListItemIcon>
@@ -47,7 +44,7 @@
     </MList>
 </MCard>
 
-<CustomMDialog @bind-MyValue="showBackups"
+<CustomMDialog @bind-Value="showBackups"
                   ContentClass="rounded-lg"
                   MaxWidth="420">
     <MCard>
@@ -77,7 +74,7 @@
     </MCard>
 </CustomMDialog>
 
-<CustomMDialog @bind-MyValue="showRestore"
+<CustomMDialog @bind-Value="showRestore"
                   ContentClass="rounded-lg"
                   MaxWidth="420">
     <MCard>

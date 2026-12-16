@@ -1,27 +1,27 @@
 [
   {
-    "Name": "User Setting",
+    "Name": "Edit profile",
     "Icon": "manage_accounts",
-    "Path": "User Setting",
-    "Href": "user"
+    "Path": "Edit profile",
+    "Href": "editProfile"
   },
   {
     "Name": "Avatar",
     "Icon": "account_circle",
-    "Path": "User Setting / Avatar",
-    "Href": "user"
+    "Path": "Edit profile / Avatar",
+    "Href": "editProfile"
   },
   {
     "Name": "NickName",
     "Icon": "id_card",
-    "Path": "User Setting / NickName",
-    "Href": "user"
+    "Path": "Edit profile / NickName",
+    "Href": "editProfile"
   },
   {
     "Name": "Sign",
     "Icon": "mdi:mdi-file-sign",
-    "Path": "User Setting / Sign",
-    "Href": "user"
+    "Path": "Edit profile / Sign",
+    "Href": "editProfile"
   },
   {
     "Name": "Local backup",
@@ -91,7 +91,7 @@
     "Name": "LAN",
     "Icon": "lan",
     "Path": "Export / LAN",
-    "Href": "export?tabs=LAN",
+    "Href": "export?tabs=lan",
     "HidePlatforms": [ { "$platform": "Browser" } ]
   },
   {
@@ -303,7 +303,7 @@
     "Name": "Location",
     "Icon": "location_on",
     "Path": "Location",
-    "Href": "locationSetting"
+    "Href": "location"
   },
   {
     "Name": "Snackbars",

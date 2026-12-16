@@ -1,0 +1,582 @@
+@page "/write"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<AppBar Mobile>
+    <MButton Icon="true"
+             OnClick="NavigateToBack">
+        <MIcon>
+            keyboard_arrow_left
+        </MIcon>
+    </MButton>
+
+    <MSpacer></MSpacer>
+
+    <MButton Icon="true"
+             OnClick="InsertTimestamp"
+             __internal_preventDefault_onmousedown>
+        <MIcon>
+            schedule
+        </MIcon>
+    </MButton>
+
+    <MButton Icon="true"
+             OnClick="() => showTemplate = true">
+        <MIcon>
+            space_dashboard
+        </MIcon>
+    </MButton>
+
+    <MButton Icon="true"
+             OnClick="() => showSelectTag = true">
+        <MIcon>
+            label
+        </MIcon>
+    </MButton>
+
+    <MultiSizeMenu @bind-Visible="showMenu"
+                   EntryListItems="menuItems">
+        <ActivatorContent>
+            <MButton @attributes="@context.Attrs"
+                     Icon="true">
+                <MultiSizeDisplay>
+                    <DesktopContent>
+                        <MIcon>more_horiz</MIcon>
+                    </DesktopContent>
+                    <MobileContent>
+                        <MIcon>more_vert</MIcon>
+                    </MobileContent>
+                </MultiSizeDisplay>
+            </MButton>
+        </ActivatorContent>
+    </MultiSizeMenu>
+</AppBar>
+
+<div class="@PageLayoutClass">
+    <div class="@NavClass">
+        <MCard Class="@NavCardClass"
+               Rounded="@("lg")">
+
+            @if (enableTitle)
+            {
+                <MSubheader>
+                    <span class="flex-none me-2">@I18n.T("Title")</span>
+                    <MTextField @bind-Value="diary.Title"
+                                Class="diary-title user-select font-weight-bold rounded-lg"
+                                TValue="string"
+                                Solo
+                                Flat
+                                Color=""
+                                BackgroundColor="transparent"
+                                HideDetails="@("auto")"
+                                Dense="true"
+                                spellcheck="false"
+                                maxlength="50"
+                                Placeholder="@(I18n.T("Please enter title"))">
+                        <AppendContent>
+                            <MTooltip Bottom>
+                                <ActivatorContent>
+                                    <MButton @attributes="context.Attrs"
+                                             Class="text--secondary"
+                                             Icon="true">
+                                        <MIcon Size="20">
+                                            edit
+                                        </MIcon>
+                                    </MButton>
+                                </ActivatorContent>
+                                <ChildContent>
+                                    <span>@I18n.T("Edit")</span>
+                                </ChildContent>
+                            </MTooltip>
+                            
+                        </AppendContent>
+                    </MTextField>
+                </MSubheader>
+            }
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Time")</span>
+                <MSpacer></MSpacer>
+                <div class="text-end text--primary">
+                    @if (diaryTimeFormat?.Contains("yyyy/MM/dd") ?? false)
+                    {
+                        <button class="me-1" @onclick="() => showDate = true">
+                            @(diary.CreateTime.ToString("yyyy/MM/dd"))
+                        </button>
+                    }
+
+                    @if (diaryTimeFormat?.Contains("HH:mm") ?? false)
+                    {
+                        <button class="me-1" @onclick="() => showTime = true">
+                            @(diary.CreateTime.ToString("HH:mm"))
+                        </button>
+                    }
+
+                    @if (diaryTimeFormat?.Contains("dddd") ?? false)
+                    {
+                        <span>
+                            @(I18n.ToWeek(diary.CreateTime))
+                        </span>
+                    }
+                </div>
+            </MSubheader>
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Word count")</span>
+                <MSpacer></MSpacer>
+                <wc-auto-scroll-text class="text--primary">@($"{wordCount} {I18n.T("Word count unit")}")</wc-auto-scroll-text>
+            </MSubheader>
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Tag")</span>
+                <MSpacer></MSpacer>
+
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="() => showSelectTag = true">
+                            <MIcon Size="20">
+                                edit
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Edit")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
+
+            @if (SelectedTags.Count > 0)
+            {
+                <ExpandableChipGroup Class="px-4">
+                    @foreach (var tag in SelectedTags)
+                    {
+                        <MChip @key="tag.Id"
+                               Small
+                               Close
+                               CloseIcon="close"
+                               OnCloseClick="() => RemoveSelectedTag(tag)">
+                            <wc-auto-scroll-text>@tag.Name</wc-auto-scroll-text>
+                        </MChip>
+                    }
+                </ExpandableChipGroup>
+            }
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Weather")</span>
+                <MSpacer></MSpacer>
+                @if (!string.IsNullOrEmpty(diary.Weather))
+                {
+                    <button class="d-flex" @onclick="() => showWeather = true">
+                        <MIcon Class="me-1 text--primary" Small>
+                            @WeatherIcon
+                        </MIcon>
+                        <wc-auto-scroll-text class="text--primary">@I18n.T(diary.Weather)</wc-auto-scroll-text>
+                    </button>
+                }
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="() => showWeather = true">
+                            <MIcon Size="20">
+                                edit
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Edit")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Mood")</span>
+                <MSpacer></MSpacer>
+                @if (!string.IsNullOrEmpty(diary.Mood))
+                {
+                    <button class="d-flex" @onclick="() => showMood = true">
+                        <MIcon Class="me-1 text--primary" Small>
+                            @MoodIcon
+                        </MIcon>
+                        <wc-auto-scroll-text class="text--primary">@I18n.T(diary.Mood)</wc-auto-scroll-text>
+                    </button>
+                }
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="() => showMood = true">
+                            <MIcon Size="20">
+                                edit
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Edit")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Location")</span>
+                <MSpacer></MSpacer>
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="() => showLocation = true">
+                            <MIcon Size="20">
+                                edit
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Edit")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
+
+            @if (!string.IsNullOrEmpty(diary.Location))
+            {
+                <div class="px-4 py-2">
+                    <MChip Small OnClick="() => showLocation = true">
+                        <wc-auto-scroll-text>@LocationText</wc-auto-scroll-text>
+                    </MChip>
+                </div>
+            }
+            
+            <MSpacer></MSpacer>
+            <div class="nav-card__actions pa-4" style="display: grid;grid-template-columns: 1fr;gap: 8px;">
+
+                <CardMenu Left="rightOutline == MasaBlazor.RTL"
+                          Right="rightOutline != MasaBlazor.RTL"
+                          Top
+                          NudgeLeft="16"
+                          NudgeRight="16"
+                          OffsetX
+                          EntryListItems="menuItems">
+                    <ActivatorContent>
+                        <CustomMButton @attributes="context.Attrs"
+                                       Class="rounded"
+                                       Block
+                                       Tonal
+                                       Color="primary">
+                            <wc-auto-scroll-text>@I18n.T("More")</wc-auto-scroll-text>
+                        </CustomMButton>
+                    </ActivatorContent>
+                </CardMenu>
+            </div>
+        </MCard>
+    </div>
+
+    <div class="page-layout__main">
+        <ScrollContainer Class="d-flex flex-column"
+                         Style="height:100%;position:relative;">
+            @if (showOtherInfo && BreakpointService.Breakpoint.XsOnly)
+            {
+                <div>
+                    <div class="d-flex align-baseline overflow-x-auto">
+                        @if (diaryTimeFormat?.Contains("yyyy/MM/dd") ?? false)
+                        {
+                            <button class="text-h6 font-weight-bold me-3 flex-none" @onclick="() => showDate = true">
+                                @(diary.CreateTime.ToString("yyyy/MM/dd"))
+                            </button>
+                        }
+
+                        @if (diaryTimeFormat?.Contains("HH:mm") ?? false)
+                        {
+                            <button class="font-weight-bold me-5 flex-none" @onclick="() => showTime = true">
+                                @(diary.CreateTime.ToString("HH:mm"))
+                            </button>
+                        }
+
+                        @if (diaryTimeFormat?.Contains("dddd") ?? false)
+                        {
+                            <span class="text-subtitle-2 flex-none">
+                                @(I18n.ToWeek(diary.CreateTime))
+                            </span>
+                        }
+
+                        <MSpacer></MSpacer>
+
+                        <span class="text-subtitle-2 flex-none" style="direction:ltr;">
+                            @($"{wordCount} {I18n.T("Word count unit")}")
+                        </span>
+                    </div>
+
+                    <div class="d-flex overflow-x-auto">
+                        <DiaryInfoButton Class="me-4 flex-none"
+                                         Icon="@WeatherIcon"
+                                         Text="@WeatherText"
+                                         OnClick="() => showWeather = true">
+                        </DiaryInfoButton>
+
+                        <DiaryInfoButton Class="me-4 flex-none"
+                                         Icon="@MoodIcon"
+                                         Text="@MoodText"
+                                         OnClick="() => showMood = true">
+                        </DiaryInfoButton>
+
+                        <DiaryInfoButton Class="flex-fill justify-start"
+                                         Icon="location_on"
+                                         Text="@LocationText"
+                                         OnClick="() => showLocation = true">
+                        </DiaryInfoButton>
+                    </div>
+
+                    @if (SelectedTags.Count > 0)
+                    {
+                        <ExpandableChipGroup Class="text--secondary">
+                            @foreach (var tag in SelectedTags)
+                            {
+                                <MChip @key="tag.Id"
+                                       Small
+                                       Close
+                                       CloseIcon="close"
+                                       OnCloseClick="() => RemoveSelectedTag(tag)">
+                                    <wc-auto-scroll-text>@tag.Name</wc-auto-scroll-text>
+                                </MChip>
+                            }
+                        </ExpandableChipGroup>
+                    }
+
+                    @if (enableTitle)
+                    {
+                        <MTextField @bind-Value="diary.Title"
+                                    Class="diary-title pb-0 mb-sm-4 user-select text-h6 font-weight-bold flex-grow-0 rounded-lg"
+                                    Solo="true"
+                                    Flat="true"
+                                    TValue="string"
+                                    BackgroundColor="transparent"
+                                    HideDetails="@("auto")"
+                                    Dense="true"
+                                    spellcheck="false"
+                                    maxlength="50"
+                                    Placeholder="@(I18n.T("Please enter title"))">
+                        </MTextField>
+                    }
+                </div>
+
+            }
+
+            <div class="d-flex flex-column flex-column-fill user-select">
+                <MCard Class="d-flex flex-column flex-column-fill elevation-0-xs-only transparent-xs-only pa-sm-4"
+                       Rounded="@("lg")">
+                    @if (enableMarkdown)
+                    {
+                        <MarkdownEditor @ref="markdownEditor"
+                                        Value="@diary.Content"
+                                        ValueChanged="HandleDiaryContentChanged"
+                                        @bind-MobileOutline="showMobileOutline"
+                                        OutlineElement="outlineElement"
+                                        WrapClass="d-flex flex-column flex-column-fill"
+                                        Class="rounded-lg flex-column-fill"
+                                        Autofocus="autofocus"
+                                        Outline="outline"
+                                        OnAfter="HandleAppActivation">
+                        </MarkdownEditor>
+                    }
+                    else
+                    {
+                        <TextareaEdit @ref="textareaEdit"
+                                      Value="@diary.Content"
+                                      ValueChanged="HandleDiaryContentChanged"
+                                      Class="text-editor rounded-lg"
+                                      Autofocus="autofocus"
+                                      OnAfter="HandleAppActivation">
+                        </TextareaEdit>
+                    }
+                </MCard>
+            </div>
+
+            @if (enableMarkdown)
+            {
+                <div class="vditor-toolbar-help"></div>
+            }
+
+            <MultiSizeDisplay>
+                <DesktopContent>
+                    <FloatArea Absolute Row Bottom Right Class="pa-4">
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="info"
+                                             OnClick="()=> SettingChange(nameof(Setting.OtherInfo), ref showOtherInfo)">
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T(OtherInfoSwitchText())</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="format_list_bulleted"
+                                             Show="enableMarkdown"
+                                             OnClick="OpenCloseOutline">
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T(OutlineText())</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="schedule"
+                                             OnClick="InsertTimestamp"
+                                             __internal_preventDefault_onmousedown>
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T("Insert Time")</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="space_dashboard"
+                                             OnClick="() => showTemplate = true">
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T("Select Template")</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <CardMenu Top
+                                  Right
+                                  NudgeRight="-164"
+                                  OffsetY
+                                  NudgeTop="16"
+                                  EntryListItems="menuItems">
+                            <ActivatorContent Context="c">
+                                <MTooltip Top
+                                          Class="d-none">
+                                    <ActivatorContent Context="t">
+                                        <FloatButton @attributes="@c.MergeAttrs(t.Attrs)"
+                                                     Icon="more_horiz"
+                                                     Show="!showOtherInfo">
+                                        </FloatButton>
+                                    </ActivatorContent>
+                                    <ChildContent>
+                                        <span>@I18n.T("More")</span>
+                                    </ChildContent>
+                                </MTooltip>
+                            </ActivatorContent>
+                        </CardMenu>
+                    </FloatArea>
+                </DesktopContent>
+            </MultiSizeDisplay>
+        </ScrollContainer>
+    </div>
+
+    <aside class="@AsideClass" style="display: flex;">
+        <MCard Class="sidebar-card"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Outline"))</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
+            <ScrollContainer Class="pt-0">
+                <div @ref="outlineElement"
+                     class="vditor-outline">
+                </div>
+            </ScrollContainer>
+        </MCard>
+    </aside>
+</div>
+
+<MultiSizeDisplay>
+    <MobileContent>
+        <FloatArea Style="@MobileFloatAreaStyle"
+                   Fixed
+                   Right
+                   Bottom>
+            <FloatButton Icon="format_list_bulleted"
+                         Show="enableMarkdown && outline"
+                         OnClick="()=>showMobileOutline=true">
+            </FloatButton>
+        </FloatArea>
+    </MobileContent>
+</MultiSizeDisplay>
+
+<SelectTemplateDialog @bind-Visible="showTemplate"
+                      ExcludeItem="diary"
+                      OnOK="UseTemplate">
+</SelectTemplateDialog>
+
+<SelectTagsDialog @bind-Visible="showSelectTag"
+                  @bind-Value="SelectedTags">
+</SelectTagsDialog>
+
+<SelectWeatherDialog @bind-Visible="showWeather"
+                     @bind-Value="@diary.Weather"
+                     @bind-ShowText="showIconText">
+</SelectWeatherDialog>
+
+<SelectMoodDialog @bind-Visible="showMood"
+                  @bind-Value="@diary.Mood"
+                  @bind-ShowText="showIconText">
+</SelectMoodDialog>
+
+<SelectLocationDialog @bind-Visible="showLocation"
+                      @bind-Value="diary.Location">
+</SelectLocationDialog>
+
+<MultiSizeDatePicker @bind-Visible="showDate"
+                     @bind-Value="SelectedDate">
+</MultiSizeDatePicker>
+
+<MultiSizeTimePicker @bind-Visible="showTime"
+                     @bind-Value="SelectedTime">
+</MultiSizeTimePicker>
+
+<SelectDiaryDialog @bind-Visible="showReference"
+                   ExcludeItem="diary"
+                   OnOK="InsertReferenceAsync">
+</SelectDiaryDialog>
+
+<MOverlay Value="overlay"
+          Opacity="0">
+</MOverlay>
+
+@code {
+    string? PageLayoutClass => new CssBuilder()
+        .Add("page-layout")
+        .Add("flex-row-reverse", !rightOutline)
+        .ToString();
+
+    string NavClass => new CssBuilder()
+        .Add("page-layout__nav")
+        .Add("d-none", !showOtherInfo)
+        .ToString();
+
+    string AsideClass => new CssBuilder()
+        .Add("page-layout__aside")
+        .Add("pa-4")
+        .Add("d-none", !enableMarkdown || !outline)
+        .ToString();
+
+    string ContentToolBarClass => new CssBuilder()
+        .Add("font-weight-bold")
+        .Add("text-subtitle-1")
+        .Add("flex-row-reverse", !rightOutline)
+        .ToString();
+
+    string NavCardClass => new CssBuilder()
+        .Add("nav-card")
+        .Add("elevation-0-xs-only")
+        .Add("pt-4")
+        .ToString();
+
+    string? MobileFloatAreaStyle => new StyleBuilder()
+        .AddIf("--mobile-bottom-height", "var(--vditor-toolbar-height)", enableMarkdown)
+        .ToString();
+}

@@ -1,12 +1,13 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits DialogComponentBase
 
-<CustomMDialog MyValue="Visible"
-               MyValueChanged="InternalVisibleChanged"
+<CustomMDialog Value="Visible"
+               ValueChanged="InternalVisibleChanged"
                ContentClass="rounded-lg"
                MaxWidth="420"
                Scrollable="true"
-               OnBeforeShowContent="BeforeShowContent">
+               OnBeforeShowContent="HandleOnBeforeShowContent"
+               OnClose="HandleOnClose">
     <MCard>
         <MCardTitle Class="font-weight-bold flex-nowrap">
             <wc-auto-scroll-text>@(I18n.T("Select tags"))</wc-auto-scroll-text>
@@ -38,7 +39,7 @@
                                   PrependInnerIcon="search">
                 </CustomMTextField>
             }
-            <div class="scroll-show flex-grow-1" style="overflow-y:auto;">
+            <div class="flex-grow-1" style="overflow-y:auto;">
                 <MChipGroup @bind-Values="SelectedTagIds"
                             Column="true"
                             Multiple="true">
@@ -47,7 +48,7 @@
                         <MChip @key="item.Id"
                                Value="@(item.Id.ToString())"
                                Filter="true">
-                            @(item.Name)
+                            <wc-auto-scroll-text>@(item.Name)</wc-auto-scroll-text>
                         </MChip>
                     }
                 </MChipGroup>

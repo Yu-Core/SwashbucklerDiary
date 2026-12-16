@@ -2,11 +2,12 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("Receive"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Receive"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
+<ScrollContainer Class="overflow-sm-initial">
     @if (LANReceiverService.IsMulticasting)
     {
         <MRow Style="margin-top:20vh;"

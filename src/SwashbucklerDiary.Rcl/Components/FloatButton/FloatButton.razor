@@ -1,0 +1,27 @@
+@namespace SwashbucklerDiary.Rcl.Components
+
+<CustomExpandTransition X="Row">
+    <MSheet Style="background-color:transparent;overflow: visible !important;"
+            Show="Show">
+        <MButton @ref="mButton"
+                 @attributes="@Attributes"
+                 Class="@InternalClass"
+                 Width="@Size"
+                 Height="@Size"
+                 Fab
+                 OnClick="OnClick">
+            <MIcon>
+                @Icon
+            </MIcon>
+        </MButton>
+    </MSheet>
+</CustomExpandTransition>
+
+@code {
+
+    protected string InternalClass => new CssBuilder()
+                .Add(Class)
+                .Add("float-button")
+                .Add("surface-container")
+                .ToString();
+}

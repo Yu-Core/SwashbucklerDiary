@@ -1,27 +1,17 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Essentials;
+using System.Runtime.CompilerServices;
 
 namespace SwashbucklerDiary.Rcl.Components
 {
     public class CustomMBottomSheet : MBottomSheet
     {
+        private const int HiddenZIndex = -1;
+        private int _originalZIndex;
+
         [Inject]
         protected INavigateController NavigateController { get; set; } = default!;
-
-        [Parameter]
-        public bool MyValue
-        {
-            get => base.Value;
-            set => SetValue(value);
-        }
-
-        [Parameter]
-        public EventCallback<bool> MyValueChanged
-        {
-            get => base.ValueChanged;
-            set => base.ValueChanged = value;
-        }
 
         [Parameter]
         public EventCallback<bool> OnAfterShowContent { get; set; }
@@ -29,16 +19,64 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback OnBeforeShowContent { get; set; }
 
+        [Parameter]
+        public EventCallback OnClose { get; set; }
+
         protected override void OnInitialized()
         {
             base.OnInitialized();
 
             AfterShowContent = HandleOnAfterShowContent;
             BeforeShowContent = HandleOnBeforeShowContent;
+            NavigateController.AddAboutNavigationAction(HandleAboutNavigationAction);
+        }
+
+        private async Task HandleAboutNavigationAction(NavigationActionContext context)
+        {
+            await InvokeAsync(async () =>
+            {
+                if (!IsActive)
+                    return;
+
+                if (context.Path == context.CurrentPath)
+                {
+                    UpdateZIndexWhenPageHidden();
+                    return;
+                }
+
+                if (context.Path == context.TargetPath)
+                {
+                    await UpdateZIndexWhenPageVisible();
+                }
+            });
+        }
+
+        private void UpdateZIndexWhenPageHidden()
+        {
+            if (ZIndex == HiddenZIndex)
+                return;
+
+            _originalZIndex = ZIndex;
+            ZIndex = HiddenZIndex;
+            StateHasChanged();
+        }
+
+        private async Task UpdateZIndexWhenPageVisible()
+        {
+            if (ZIndex != HiddenZIndex)
+                return;
+
+            ZIndex = _originalZIndex;
+            _originalZIndex = 0;
+
+            await HandleOnBeforeShowContent();
+            StateHasChanged();
+            await HandleOnAfterShowContent(false);
         }
 
         protected override ValueTask DisposeAsyncCore()
         {
+            NavigateController.RemoveAboutNavigationAction(HandleAboutNavigationAction);
             if (Value)
             {
                 NavigateController.RemoveHistoryAction(Close);
@@ -47,34 +85,47 @@ namespace SwashbucklerDiary.Rcl.Components
             return base.DisposeAsyncCore();
         }
 
-        private void SetValue(bool value)
+        protected override async Task OnActiveUpdatedAsync(bool firstActive, bool active)
         {
-            if (base.Value == value)
+            if (Eager || !firstActive)
             {
-                return;
+                if (active)
+                {
+                    NavigateController.AddHistoryAction(Close);
+                }
+                else
+                {
+                    NavigateController.RemoveHistoryAction(Close);
+                }
             }
 
-            base.Value = value;
-            if (value)
+            if (!firstActive && !active && OnClose.HasDelegate)
             {
-                NavigateController.AddHistoryAction(Close, isDialog: true);
+                await OnClose.InvokeAsync();
             }
-            else
-            {
-                NavigateController.RemoveHistoryAction(Close);
-            }
+
+            await base.OnActiveUpdatedAsync(firstActive, active);
         }
 
-        private void Close()
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ZIndex")]
+        private static extern int GetZIndex(MDialog mdialog);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ZIndex")]
+        private static extern void SetZIndex(MDialog mdialog, int value);
+        private int ZIndex
         {
-            InvokeAsync(async () =>
+            get => GetZIndex(this);
+            set => SetZIndex(this, value);
+        }
+
+        private bool Close()
+        {
+            InvokeAsync(() =>
             {
-                MyValue = false;
-                if (MyValueChanged.HasDelegate)
-                {
-                    await MyValueChanged.InvokeAsync(false);
-                }
+                RunDirectly(false);
             });
+
+            return true;
         }
 
         private async Task HandleOnAfterShowContent(bool value)

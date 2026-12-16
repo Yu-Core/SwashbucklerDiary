@@ -6,7 +6,7 @@ namespace SwashbucklerDiary.Rcl.Extensions
     {
         public static bool IsInAppStore(this AppPlatform platform)
         {
-            return platform is WinUIPackagedAppPlatform
+            return platform is MauiWinUIPackagedAppPlatform
                 || (platform.OS == AppOperatingSystem.Android);
         }
     }

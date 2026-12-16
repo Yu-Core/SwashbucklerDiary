@@ -9,11 +9,18 @@ namespace SwashbucklerDiary.Rcl.Essentials
     [JsonDerivedType(typeof(MacOSAppPlatform), "macOS")]
     [JsonDerivedType(typeof(BrowserAppPlatform), "Browser")]
     [JsonDerivedType(typeof(LinuxAppPlatform), "Linux")]
-    [JsonDerivedType(typeof(WinUIPackagedAppPlatform), "WinUIPackaged")]
-    [JsonDerivedType(typeof(WinUIUnpackagedAppPlatform), "WinUIUnpackaged")]
     [JsonDerivedType(typeof(BlazorWebAssemblyAppPlatform), "BlazorWebAssembly")]
     [JsonDerivedType(typeof(BlazorServerAppPlatform), "BlazorServer")]
-    public abstract record AppPlatform(AppOperatingSystem OS);
+    [JsonDerivedType(typeof(MauiWinUIPackagedAppPlatform), "MauiWinUIPackaged")]
+    [JsonDerivedType(typeof(MauiWinUIUnpackagedAppPlatform), "MauiWinUIUnpackaged")]
+    [JsonDerivedType(typeof(MauiAndroidAppPlatform), "MauiAndroid")]
+    [JsonDerivedType(typeof(MauiIOSAppPlatform), "MauiIOS")]
+    [JsonDerivedType(typeof(MauiMacCatalystAppPlatform), "MauiMacCatalyst")]
+    [JsonDerivedType(typeof(GtkLinuxAppPlatform), "GtkLinux")]
+    public abstract record AppPlatform(AppOperatingSystem OS)
+    {
+        public sealed override string ToString() => GetType().Name.TrimEnd("AppPlatform").ToString();
+    }
 
     public record UnknownAppPlatform() : AppPlatform(AppOperatingSystem.Unknown);
     public record WindowsAppPlatform() : AppPlatform(AppOperatingSystem.Windows);
@@ -23,11 +30,16 @@ namespace SwashbucklerDiary.Rcl.Essentials
     public record BrowserAppPlatform() : AppPlatform(AppOperatingSystem.Browser);
     public record LinuxAppPlatform() : AppPlatform(AppOperatingSystem.Linux);
 
-    public record WinUIPackagedAppPlatform() : WindowsAppPlatform;
-    public record WinUIUnpackagedAppPlatform() : WindowsAppPlatform;
+    public record MauiWinUIPackagedAppPlatform() : WindowsAppPlatform;
+    public record MauiWinUIUnpackagedAppPlatform() : WindowsAppPlatform;
+    public record MauiAndroidAppPlatform() : AndroidAppPlatform;
+    public record MauiIOSAppPlatform() : IOSAppPlatform;
+    public record MauiMacCatalystAppPlatform() : MacOSAppPlatform;
 
     public record BlazorWebAssemblyAppPlatform() : BrowserAppPlatform;
     public record BlazorServerAppPlatform() : BrowserAppPlatform;
+
+    public record GtkLinuxAppPlatform() : LinuxAppPlatform;
 
     public enum AppOperatingSystem
     {

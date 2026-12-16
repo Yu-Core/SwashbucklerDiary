@@ -1,0 +1,18 @@
+@namespace SwashbucklerDiary.Rcl.Components
+@inherits QueryParameterTabsBase
+@inject II18nService I18n
+
+<MTabs Value="Value"
+       ValueChanged="ValueChanged"
+       Style="min-width: 0;"
+       ActiveClass="text-h6 font-weight-bold"
+       HideSlider>
+    @foreach (var item in Items)
+    {
+        <MTab @key="item"
+              Class="app-tab"
+              Ripple="false">
+            <wc-auto-scroll-text style="max-width: 30vw;">@(I18n.T(item.Title))</wc-auto-scroll-text>
+        </MTab>
+    }
+</MTabs>

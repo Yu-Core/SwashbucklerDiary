@@ -1,12 +1,13 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits DialogComponentBase
 
-<CustomMDialog MyValue="Visible"
-               MyValueChanged="InternalVisibleChanged"
+<CustomMDialog Value="Visible"
+               ValueChanged="InternalVisibleChanged"
                ContentClass="rounded-lg"
                MaxWidth="420"
                Scrollable="true"
-               OnBeforeShowContent="BeforeShowContent">
+               OnBeforeShowContent="HandleOnBeforeShowContent"
+               OnClose="HandleOnClose">
     <MCard>
         <MCardTitle Class="font-weight-bold flex-nowrap">
             <wc-auto-scroll-text>@(I18n.T("Select location"))</wc-auto-scroll-text>
@@ -45,7 +46,7 @@
                    Flat>
                 <MListItemGroup @bind-Value="internalValue"
                                 @bind-Values="internalValues"
-                                Class="scroll-show flex-grow-1"
+                                Class="flex-grow-1"
                                 Style="overflow-y:auto;"
                                 Multiple="Multiple">
                     <Virtualize Items="internalItems"
@@ -53,21 +54,19 @@
                                 Context="item"
                                 OverscanCount="30">
                         <MListItem @key="item.Id"
-                                   Class="px-10"
-                                   TwoLine
+                                   Class="px-6"
                                    Value="item.Name">
                             <ItemContent>
                                 <MListItemContent>
-                                    @(item.Name)
+                                    <MListItemTitle Class="two-line">
+                                        @(item.Name)
+                                    </MListItemTitle>
                                 </MListItemContent>
 
                                 <MListItemAction>
-                                    @if (context.Active)
-                                    {
-                                        <MIcon>
-                                            check
-                                        </MIcon>
-                                    }
+                                    <MIcon If="@context.Active">
+                                        check
+                                    </MIcon>
                                 </MListItemAction>
                             </ItemContent>
                         </MListItem>

@@ -1,3 +1,4 @@
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Repository;
 using System.Linq.Expressions;
 
@@ -105,6 +106,16 @@ namespace SwashbucklerDiary.Rcl.Services
         public Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression)
         {
             return _iBaseRepository.IsAnyAsync(expression);
+        }
+
+        public Task<List<TEntity>> QueryVirtualizeListAsync(VirtualizeQueryParameters parameters, SortOption<TEntity> sortOption, Expression<Func<TEntity, bool>>? expression = null)
+        {
+            return _iBaseRepository.GetVirtualizeListAsync(parameters, sortOption, expression);
+        }
+
+        public Task<List<TEntity>> QueryVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<TEntity>> sortOptions, Expression<Func<TEntity, bool>>? expression = null)
+        {
+            return _iBaseRepository.GetVirtualizeListAsync(parameters, sortOptions, expression);
         }
     }
 }

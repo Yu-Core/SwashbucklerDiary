@@ -16,7 +16,7 @@ namespace SwashbucklerDiary.WebAssembly.Extensions
             services.AddSingleton<IStaticWebAssets, Essentials.StaticWebAssets>();
             services.AddSingleton<IPreferences, Essentials.Preferences>();
             services.AddSingleton<ISettingService, Services.SettingService>();
-            services.AddSingleton<RouteMatcher>(_ => new RouteMatcher(App.Assemblies));
+            services.AddSingleton<RouteMatcher>(_ => new RouteMatcher(Routes.Assemblies));
             services.AddSingleton<INavigateController, NavigateController>();
             services.AddSingleton<IGlobalConfiguration, GlobalConfiguration>();
             services.AddSingleton<IAlertService, AlertService>();

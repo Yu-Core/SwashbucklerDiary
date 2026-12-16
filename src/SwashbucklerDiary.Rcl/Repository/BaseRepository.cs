@@ -1,4 +1,6 @@
 using SqlSugar;
+using SwashbucklerDiary.Rcl.Extensions;
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using System.Linq.Expressions;
 
@@ -42,6 +44,27 @@ namespace SwashbucklerDiary.Rcl.Repository
         public Task<bool> UpdateAsync(List<T> updateObjs, Expression<Func<T, object>> columns)
         {
             return Context.Updateable(updateObjs).UpdateColumns(columns).ExecuteCommandHasChangeAsync();
+        }
+
+        public Task<List<T>> GetVirtualizeListAsync(VirtualizeQueryParameters parameters, SortOption<T> sortOption, Expression<Func<T, bool>>? expression)
+        {
+            return GetVirtualizeListAsync(parameters, [sortOption], expression);
+        }
+
+        public virtual Task<List<T>> GetVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<T>> sortOptions, Expression<Func<T, bool>>? expression)
+        {
+            return Context.Queryable<T>()
+                .WhereIF(expression != null, expression)
+                .OrderBy(sortOptions)
+                .ToVirtualizeListAsync(parameters);
+        }
+
+        public virtual Task<List<T>> GetListAsync(Expression<Func<T, bool>>? expression, List<SortOption<T>>? sortOptions)
+        {
+            return Context.Queryable<T>()
+                .WhereIF(expression != null, expression)
+                .OrderByIF(sortOptions != null, sortOptions!)
+                .ToListAsync();
         }
     }
 }

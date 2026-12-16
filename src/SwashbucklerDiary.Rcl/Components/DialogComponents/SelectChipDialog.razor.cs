@@ -57,6 +57,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private bool InternalShowText => ShowText ?? true;
 
+        private int IconSize => InternalShowText ? 20 : 24;
+
         protected override void RegisterWatchers(PropertyWatcher watcher)
         {
             base.RegisterWatchers(watcher);

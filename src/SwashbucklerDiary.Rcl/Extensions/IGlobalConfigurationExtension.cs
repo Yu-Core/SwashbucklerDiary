@@ -5,13 +5,11 @@ namespace SwashbucklerDiary.Rcl.Extensions
 {
     public static class IGlobalConfigurationExtension
     {
-        private readonly static string errorIcon = "close";
-
         public static string GetWeatherIcon(this IGlobalConfiguration globalConfiguration, string key)
         {
             if (string.IsNullOrEmpty(key) || !globalConfiguration.WeatherIcons.TryGetValue(key, out string? value))
             {
-                return errorIcon;
+                return string.Empty;
             }
 
             return value;
@@ -21,7 +19,7 @@ namespace SwashbucklerDiary.Rcl.Extensions
         {
             if (string.IsNullOrEmpty(key) || !globalConfiguration.MoodIcons.TryGetValue(key, out string? value))
             {
-                return errorIcon;
+                return string.Empty;
             }
 
             return value;
@@ -39,7 +37,7 @@ namespace SwashbucklerDiary.Rcl.Extensions
                 return value2;
             }
 
-            return errorIcon;
+            return string.Empty;
         }
     }
 }

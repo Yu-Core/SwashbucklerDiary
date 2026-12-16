@@ -143,10 +143,11 @@
 
 ## 🙏 感谢以下开源项目
 - [.NET MAUI](https://github.com/dotnet/maui)
+- [Apache ECharts](https://github.com/apache/echarts)
 - [ASP.NET Core](https://github.com/dotnet/aspnetcore)
+- [AspNetCore.Components.WebView.Gtk](https://github.com/Yu-Core/AspNetCore.Components.WebView.Gtk)
 - [betterSearch](https://github.com/jayZOU/betterSearch)
 - [Blazored LocalStorage](https://github.com/Blazored/LocalStorage)
-- [AspNetCore.Components.WebView.Gtk](https://github.com/Yu-Core/AspNetCore.Components.WebView.Gtk)
 - [Brotli](https://github.com/google/brotli)
 - [ClosedXML](https://github.com/ClosedXML/ClosedXML)
 - [CommunityToolkit.Maui](https://github.com/CommunityToolkit/Maui)

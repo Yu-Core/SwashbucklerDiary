@@ -1,17 +1,18 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits DialogComponentBase
 
-<CustomMDialog MyValue="Visible"
-               MyValueChanged="InternalVisibleChanged"
+<CustomMDialog Value="Visible"
+               ValueChanged="InternalVisibleChanged"
                Fullscreen="true"
+               Eager
                Transition=""
-               OnBeforeShowContent="BeforeShowContent">
+               OnClose="HandleOnClose">
     <MToolbar Class="preview-image-dialog__toolbar"
               Elevation="0">
         <MButton Icon="true"
                  OnClick="() => InternalVisibleChanged(false)">
             <MIcon>
-                arrow_back
+                keyboard_arrow_left
             </MIcon>
         </MButton>
 

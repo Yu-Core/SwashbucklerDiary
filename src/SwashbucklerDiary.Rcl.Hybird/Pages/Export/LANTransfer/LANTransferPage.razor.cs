@@ -8,17 +8,21 @@ namespace SwashbucklerDiary.Rcl.Pages
     {
         private bool ShowConfig;
 
-        private List<DynamicListItem> DynamicLists = [];
+        private List<EntryListItem> entryLists = [];
 
         private LANConfigForm configModel = new();
 
         private string? defaultDeviceName;
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
+            base.InitializeDefaults();
 
-            LoadView();
+            entryLists =
+            [
+                new(this,"send","Send",()=>To("lanSender")),
+                new(this,"print","Receive",()=>To("lanReceiver")),
+            ];
         }
 
         protected override void ReadSettings()
@@ -34,15 +38,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             configModel.ScanPort = SettingService.Get(s => s.LANScanPort);
             configModel.TransmissionPort = SettingService.Get(s => s.LANTransmissionPort);
-        }
-
-        private void LoadView()
-        {
-            DynamicLists =
-            [
-                new(this,"Send","send",()=>To("lanSender")),
-                new(this,"Receive","print",()=>To("lanReceiver")),
-            ];
         }
 
         private async Task SaveConfig(LANConfigForm value)

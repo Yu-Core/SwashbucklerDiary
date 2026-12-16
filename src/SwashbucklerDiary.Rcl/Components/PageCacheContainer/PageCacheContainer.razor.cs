@@ -19,6 +19,7 @@ namespace SwashbucklerDiary.Rcl.Components
         protected List<PathString> permanentPaths = [];
         protected List<PathString> NotUpdatePagePaths = [];
         protected readonly List<HistoryAction> historyActions = [];
+        protected readonly List<AboutNavigationAction> aboutNavigationActions = [];
         protected PathString? secondaryBackTargetUri;
         protected PathString? stackBottomPath;
 
@@ -43,6 +44,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
             NavigateController.OnHistoryActionAdded += AddHistoryAction;
             NavigateController.OnHistoryActionRemoved += RemoveHistoryAction;
+            NavigateController.OnAboutNavigationActionAdded += AddAboutNavigationAction;
+            NavigateController.OnAboutNavigationActionRemoved += RemoveAboutNavigationAction;
             NavigateController.OnPageCacheRemoved += RemovePageCache;
 
             Init();
@@ -56,6 +59,8 @@ namespace SwashbucklerDiary.Rcl.Components
             NavigationManager.LocationChanged -= OnLocationChanged;
             NavigateController.OnHistoryActionAdded -= AddHistoryAction;
             NavigateController.OnHistoryActionRemoved -= RemoveHistoryAction;
+            NavigateController.OnAboutNavigationActionAdded -= AddAboutNavigationAction;
+            NavigateController.OnAboutNavigationActionRemoved -= RemoveAboutNavigationAction;
             NavigateController.OnPageCacheRemoved -= RemovePageCache;
         }
 
@@ -88,7 +93,7 @@ namespace SwashbucklerDiary.Rcl.Components
             // Insert a uri on the previous page. This can ensure that OnLocationChanging will definitely trigger
             var uri = NavigationManager.Uri;
             PathString absolutePath = new PathString(new Uri(uri).AbsolutePath);
-            var stackBottomUri = NavigationManager.ToAbsoluteUri(NavigateControllerHelper.StackBottomRelativePath);
+            var stackBottomUri = NavigationManager.ToAbsoluteUri(Rcl.Essentials.NavigateController.StackBottomRelativePath);
             stackBottomPath = new PathString(stackBottomUri.AbsolutePath);
 
             allowPageUpdate = false;
@@ -221,6 +226,8 @@ namespace SwashbucklerDiary.Rcl.Components
                         firstEnter = true;
                         historyPaths.Remove(currentPath);
                         historyPaths.Add(targetPath);
+
+                        await HandleAboutNavigationActionsAsync(currentPath, targetPath);
                     }
                 }
             }
@@ -237,7 +244,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 // 触发返回事件
                 waitNavigate = true;
                 bool backPrevious = currentHistoryIndex - targetHistoryIndex == 1;
-                if (backPrevious && await HandleNavigateActionAsync())
+                if (backPrevious && await HandleHistoryActionsAsync())
                 {
                     context.PreventNavigation();
                 }
@@ -282,6 +289,8 @@ namespace SwashbucklerDiary.Rcl.Components
                             pageCachePaths.RemoveWhere(clearPaths.Contains);
                             AddPageCache(targetPath);
                             historyActions.RemoveAll(it => !string.IsNullOrEmpty(it.Path) && clearPaths.Contains(it.Path));
+
+                            await HandleAboutNavigationActionsAsync(currentPath, targetPath);
                         }
                     }
                 }
@@ -297,11 +306,6 @@ namespace SwashbucklerDiary.Rcl.Components
                     return;
                 }
 
-                historyActions.Where(it => it.IsDialog).ToList().ForEach(historyAction =>
-                {
-                    historyAction.Action?.Invoke();
-                });
-
                 if (context.HistoryEntryState == "replace")
                 {
                     historyPaths.Remove(currentPath);
@@ -310,25 +314,53 @@ namespace SwashbucklerDiary.Rcl.Components
 
                 historyPaths.Add(targetPath);
                 AddPageCache(targetPath);
+
+                await HandleAboutNavigationActionsAsync(currentPath, targetPath);
             }
         }
 
-        private async ValueTask<bool> HandleNavigateActionAsync()
+        private async ValueTask<bool> HandleHistoryActionsAsync()
         {
             var path = NavigationManager.GetAbsolutePath();
-            var historyAction = historyActions.LastOrDefault(it => it.Path == path);
-            if (historyAction is null)
+            var historyActions = this.historyActions.Where(it => it.Path == path).Reverse();
+            foreach (var historyAction in historyActions)
             {
-                return false;
+                bool preventNavigation = false;
+                if (historyAction.Action is not null)
+                {
+                    preventNavigation = historyAction.Action.Invoke();
+                }
+                else if (historyAction.AsyncAction is not null)
+                {
+                    preventNavigation = await historyAction.AsyncAction.Invoke();
+                }
+
+                if (preventNavigation)
+                {
+                    return true;
+                }
             }
 
-            historyAction.Action?.Invoke();
-            if (historyAction.Func is not null)
-            {
-                await historyAction.Func.Invoke();
-            }
+            return false;
+        }
 
-            return historyAction.PreventNavigation;
+        private async Task HandleAboutNavigationActionsAsync(PathString? currentPath, PathString? targetPath)
+        {
+            var aboutNavigationActions = this.aboutNavigationActions.Where(it => (it.Path == currentPath || it.Path == targetPath)).Reverse();
+            foreach (var aboutNavigationAction in aboutNavigationActions)
+            {
+                var context = new NavigationActionContext()
+                {
+                    Path = aboutNavigationAction.Path,
+                    CurrentPath = currentPath,
+                    TargetPath = targetPath
+                };
+                aboutNavigationAction.Action?.Invoke(context);
+                if (aboutNavigationAction.Func is not null)
+                {
+                    await aboutNavigationAction.Func.Invoke(context);
+                }
+            }
         }
 
         protected async Task HandleNavigateToStackBottomPath(LocationChangingContext context)
@@ -376,6 +408,21 @@ namespace SwashbucklerDiary.Rcl.Components
             if (index >= 0)
             {
                 historyActions.RemoveAt(index);
+            }
+        }
+
+        private void AddAboutNavigationAction(AboutNavigationAction aboutNavigationAction)
+        {
+            aboutNavigationAction.Path = NavigationManager.GetAbsolutePath();
+            aboutNavigationActions.Add(aboutNavigationAction);
+        }
+
+        private void RemoveAboutNavigationAction(Func<AboutNavigationAction, bool> func)
+        {
+            var index = aboutNavigationActions.FindIndex(func.Invoke);
+            if (index >= 0)
+            {
+                aboutNavigationActions.RemoveAt(index);
             }
         }
     }

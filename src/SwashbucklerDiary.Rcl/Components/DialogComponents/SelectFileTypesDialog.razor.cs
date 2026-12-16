@@ -6,7 +6,7 @@ namespace SwashbucklerDiary.Rcl.Components
 {
     public partial class SelectFileTypesDialog : DialogComponentBase
     {
-        private List<DynamicListItem<MediaResource>> items = [];
+        private List<EntryListItem<MediaResource>> items = [];
 
         private List<MediaResource> internalValue = [];
 
@@ -19,19 +19,15 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback<List<MediaResource>> OnOK { get; set; }
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
-            LoadView();
-        }
+            base.InitializeDefaults();
 
-        private void LoadView()
-        {
             items =
             [
-                new(this,"Image","image",UpdateInternalValue,MediaResource.Image),
-                new(this,"Audio","mdi:mdi-music",UpdateInternalValue,MediaResource.Audio),
-                new(this,"Video","mdi:mdi-movie-open-outline",UpdateInternalValue,MediaResource.Video),
+                new(this, "image", "Image", UpdateInternalValue, MediaResource.Image),
+                new(this, "mdi:mdi-music", "Audio", UpdateInternalValue, MediaResource.Audio),
+                new(this, "mdi:mdi-movie-open-outline", "Video", UpdateInternalValue, MediaResource.Video),
             ];
         }
 

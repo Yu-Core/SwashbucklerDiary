@@ -2,109 +2,32 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("Fix Tool"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Fix Tool"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
-    <MCard Class="mb-5"
-           Elevation="0"
-           Rounded="@("lg")">
-        <MList Class="py-0">
-            <MListItem OnClick="FixEarlyImagesNotDisplay">
-                <MListItemContent>
-                    <MListItemTitle>
-                        <wc-auto-scroll-text>@(I18n.T("Fix early images not displaying"))</wc-auto-scroll-text>
-                    </MListItemTitle>
-                    <MListItemSubtitle>
-                        <wc-auto-scroll-text>@(I18n.T("This situation may occur with diaries before version 0.65.5"))</wc-auto-scroll-text>
-                    </MListItemSubtitle>
-                </MListItemContent>
+<ScrollContainer Class="overflow-sm-initial">
+    @foreach (var item in entryLists)
+    {
+        <MCard Class="mb-4 elevation-0-xs-only"
+               Rounded="@("lg")">
+            <MList Class="py-0">
+                <MListItem Class="py-2" OnClick="item.OnClick">
+                    <MListItemContent>
+                        <MListItemTitle Class="mb-2">
+                            <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
+                        </MListItemTitle>
+                        <MListItemSubtitle>
+                            <wc-auto-scroll-text>@(I18n.T(item.Subtitle))</wc-auto-scroll-text>
+                        </MListItemSubtitle>
+                    </MListItemContent>
 
-                <MListItemAction>
-                    <MIcon>chevron_right</MIcon>
-                </MListItemAction>
-            </MListItem>
-        </MList>
-    </MCard>
-
-    <MCard Class="mb-5"
-           Elevation="0"
-           Rounded="@("lg")">
-        <MList Class="py-0">
-            <MListItem OnClick="FixPrivacyModeDisplayError">
-                <MListItemContent>
-                    <MListItemTitle>
-                        <wc-auto-scroll-text>@(I18n.T("Fix privacy mode diary to display in normal mode"))</wc-auto-scroll-text>
-                    </MListItemTitle>
-                    <MListItemSubtitle>
-                        <wc-auto-scroll-text>@(I18n.T("This situation may occur with diaries before version 1.3.9"))</wc-auto-scroll-text>
-                    </MListItemSubtitle>
-                </MListItemContent>
-                <MListItemAction>
-                    <MIcon>chevron_right</MIcon>
-                </MListItemAction>
-            </MListItem>
-        </MList>
-    </MCard>
-
-    <MCard Class="mb-5"
-           Elevation="0"
-           Rounded="@("lg")">
-        <MList Class="py-0">
-            <MListItem OnClick="FixAudioVdieoRecord">
-                <MListItemContent>
-                    <MListItemTitle>
-                        <wc-auto-scroll-text>@(I18n.T("Fix audio and video files not being recorded"))</wc-auto-scroll-text>
-                    </MListItemTitle>
-                    <MListItemSubtitle>
-                        <wc-auto-scroll-text>@(I18n.T("This situation only occurs when adding diaries containing audio and video files in version 1.25.9"))</wc-auto-scroll-text>
-                    </MListItemSubtitle>
-                </MListItemContent>
-                <MListItemAction>
-                    <MIcon>chevron_right</MIcon>
-                </MListItemAction>
-            </MListItem>
-        </MList>
-    </MCard>
-
-    <MCard Class="mb-5"
-           Elevation="0"
-           Rounded="@("lg")">
-        <MList Class="py-0">
-            <MListItem OnClick="FixDiaryReferenceLink">
-                <MListItemContent>
-                    <MListItemTitle>
-                        <wc-auto-scroll-text>@(I18n.T("Align the old version diary reference link with the new version"))</wc-auto-scroll-text>
-                    </MListItemTitle>
-                    <MListItemSubtitle>
-                        <wc-auto-scroll-text>@(I18n.T("Before version 1.33.9, diaries that have inserted diary references may experience this situation. Of course, the old version diary citation link can still work"))</wc-auto-scroll-text>
-                    </MListItemSubtitle>
-                </MListItemContent>
-                <MListItemAction>
-                    <MIcon>chevron_right</MIcon>
-                </MListItemAction>
-            </MListItem>
-        </MList>
-    </MCard>
-    
-    <MCard Class="mb-5"
-           Elevation="0"
-           Rounded="@("lg")">
-        <MList Class="py-0">
-            <MListItem OnClick="FixMediaFileRecordAfterDiaryMerged">
-                <MListItemContent>
-                    <MListItemTitle>
-                        <wc-auto-scroll-text>@(I18n.T("Fix media files not recorded after diary merge"))</wc-auto-scroll-text>
-                    </MListItemTitle>
-                    <MListItemSubtitle>
-                        <wc-auto-scroll-text>@(I18n.T("Before version 1.33.9, diaries that used merged diaries may experience this situation"))</wc-auto-scroll-text>
-                    </MListItemSubtitle>
-                </MListItemContent>
-                <MListItemAction>
-                    <MIcon>chevron_right</MIcon>
-                </MListItemAction>
-            </MListItem>
-        </MList>
-    </MCard>
+                    <MListItemAction Class="align-self-auto">
+                        <MIcon>chevron_right</MIcon>
+                    </MListItemAction>
+                </MListItem>
+            </MList>
+        </MCard>
+    }
 </ScrollContainer>

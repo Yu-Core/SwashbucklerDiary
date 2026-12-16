@@ -14,6 +14,7 @@ namespace SwashbucklerDiary.Rcl.Essentials
 
         public RouteMatcher(IEnumerable<Assembly> assemblies)
         {
+            Assemblies = assemblies;
             routeTemplates = GetRouteTemplates(assemblies);
 
             IServiceCollection services = new ServiceCollection();
@@ -22,6 +23,8 @@ namespace SwashbucklerDiary.Rcl.Essentials
             var routeOptions = sp.GetRequiredService<IOptions<RouteOptions>>();
             constraintResolver = new DefaultInlineConstraintResolver(routeOptions, sp);
         }
+
+        public IEnumerable<Assembly> Assemblies { get; }
 
         public bool IsMatch(string path)
         {
@@ -64,7 +67,7 @@ namespace SwashbucklerDiary.Rcl.Essentials
             return false;
         }
 
-        private static List<string> GetRouteTemplates(IEnumerable<Assembly> assemblies)
+        protected virtual List<string> GetRouteTemplates(IEnumerable<Assembly> assemblies)
         {
             var routes = new List<string>();
 

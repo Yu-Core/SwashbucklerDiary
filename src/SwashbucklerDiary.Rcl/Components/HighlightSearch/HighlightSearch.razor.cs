@@ -5,10 +5,8 @@ using SwashbucklerDiary.Rcl.Extensions;
 
 namespace SwashbucklerDiary.Rcl.Components
 {
-    public partial class HighlightSearch : OpenCloseComponentBase
+    public partial class HighlightSearch : MyComponentBase
     {
-        private bool _visible;
-
         private int count;
 
         private int searchIndex;
@@ -24,13 +22,6 @@ namespace SwashbucklerDiary.Rcl.Components
         private DotNetObjectReference<object>? _dotNetObjectReference;
 
         [Parameter]
-        public override bool Visible
-        {
-            get => _visible;
-            set => SetVisible(value);
-        }
-
-        [Parameter]
         public string? Value { get; set; }
 
         [Parameter]
@@ -41,6 +32,9 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Parameter]
         public bool Autofocus { get; set; } = true;
+
+        [Parameter]
+        public EventCallback OnClose { get; set; }
 
         [JSInvokable]
         public void UpdateSearchIndex(int value)
@@ -95,11 +89,10 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             await base.DisposeAsyncCore();
 
-            if (Visible)
+            if (_betterSearchProxy is not null)
             {
-                NavigateController.RemoveHistoryAction(CloseSearch);
+                await _betterSearchProxy.DisposeAsync();
             }
-
             _dotNetObjectReference?.Dispose();
             await jSModule.TryDisposeAsync();
         }
@@ -147,46 +140,22 @@ namespace SwashbucklerDiary.Rcl.Components
             await _betterSearchProxy.Clear();
         }
 
-        private async void SetVisible(bool value)
-        {
-            if (_visible == value)
-            {
-                return;
-            }
-
-            _visible = value;
-
-            if (value)
-            {
-                NavigateController.AddHistoryAction(CloseSearch);
-            }
-            else
-            {
-                NavigateController.RemoveHistoryAction(CloseSearch);
-                Value = string.Empty;
-                if (ValueChanged.HasDelegate)
-                {
-                    await ValueChanged.InvokeAsync(Value);
-                }
-
-                await Clear();
-            }
-        }
-
-        private void CloseSearch()
-        {
-            InvokeAsync(async () =>
-            {
-                await InternalVisibleChanged(false);
-            });
-        }
-
         private async Task HandleValueChanged(string value)
         {
             Value = _previousValue = value;
             if (ValueChanged.HasDelegate)
             {
                 await ValueChanged.InvokeAsync(value);
+            }
+        }
+
+        private async Task Close()
+        {
+            await Clear();
+
+            if (OnClose.HasDelegate)
+            {
+                await OnClose.InvokeAsync();
             }
         }
     }

@@ -2,12 +2,13 @@
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.JSInterop;
 using SwashbucklerDiary.Rcl.Components;
-using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Extensions;
+using SwashbucklerDiary.Rcl.Layout;
 
 namespace SwashbucklerDiary.Rcl.Web.Essentials
 {
-    [Route($"/{NavigateControllerHelper.StackBottomRelativePath}")]
+    [Route($"/{Rcl.Essentials.NavigateController.StackBottomRelativePath}")]
+    [FullscreenPage]
     public partial class StackBottomPage : ImportantComponentBase
     {
         [Inject]

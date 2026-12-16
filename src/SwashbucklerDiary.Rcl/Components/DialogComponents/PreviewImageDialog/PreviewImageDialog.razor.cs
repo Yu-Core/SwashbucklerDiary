@@ -8,8 +8,6 @@ namespace SwashbucklerDiary.Rcl.Components
 {
     public partial class PreviewImageDialog : DialogComponentBase
     {
-        private bool isInitialized;
-
         private string? _previousSrc;
 
         private ElementReference elementReference;
@@ -38,13 +36,14 @@ namespace SwashbucklerDiary.Rcl.Components
             }
         }
 
-        protected override void OnAfterRender(bool firstRender)
+        protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            base.OnAfterRender(firstRender);
+            await base.OnAfterRenderAsync(firstRender);
 
             if (!IsDisposed && firstRender)
             {
                 jSModule = new(JS);
+                await jSModule.Init(elementReference);
             }
         }
 
@@ -55,19 +54,9 @@ namespace SwashbucklerDiary.Rcl.Components
             await jSModule.TryDisposeAsync();
         }
 
-        protected async Task BeforeShowContent()
+        private async Task HandleOnClose()
         {
-            if (!isInitialized && jSModule is not null)
-            {
-                await jSModule.Init(elementReference);
-                isInitialized = true;
-            }
-        }
-
-        protected override async Task InternalVisibleChanged(bool value)
-        {
-            await base.InternalVisibleChanged(value);
-            if (!value && jSModule is not null)
+            if (!IsDisposed && jSModule is not null)
             {
                 await jSModule.Reset(elementReference);
             }

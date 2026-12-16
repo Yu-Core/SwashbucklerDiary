@@ -1,56 +1,46 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits DialogComponentBase
 
-<CustomMDialog MyValue="Visible"
-               MyValueChanged="InternalVisibleChanged"
-               ContentStyle="display: flex;flex-direction: column;"
-               Fullscreen="true"
-               Eager
-               Transition=""
-               OnBeforeShowContent="HandleOnBeforeShowContent"
-               OnAfterShowContent="OnAfterShowContent">
-    <MyAppBar>
-        <MButton Icon="true"
-                 OnClick="HandleOnCancel">
-            <MIcon>
-                arrow_back
-            </MIcon>
-        </MButton>
-
-        @if (!showSearch)
-        {
-            <MToolbarTitle Class="font-weight-bold flex-grow-1">
-                <wc-auto-scroll-text>@(I18n.T("Select template"))</wc-auto-scroll-text>
-            </MToolbarTitle>
-        }
-
-        <VisibleTextField @bind-Visible="showSearch"
-                          @bind-Value="search"
-                          OnInput="UpdateItemsAsync">
-        </VisibleTextField>
-
-        <MButton Icon="true"
-                 OnClick="() => showSearch = !showSearch">
-            <MIcon>
-                search
-            </MIcon>
-        </MButton>
-    </MyAppBar>
+<MultiSizeDrawer Visible="Visible"
+                 VisibleChanged="InternalVisibleChanged"
+                 Title="@(I18n.T("Select template"))"
+                 MobileTransition="dialog-right-transition"
+                 OnBeforeShowContent="HandleOnBeforeShowContent"
+                 OnAfterShowContent="OnAfterShowContent"
+                 OnClose="HandleOnClose">
+    <div class="pa-4 pt-0">
+        <CustomMTextField @bind-Value="search"
+                          OnInput="RefreshTemplateListAsync"
+                          Dense
+                          TValue="string"
+                          Filled
+                          Rounded
+                          Clearable
+                          Color="currentColor"
+                          HideDetails="@("auto")"
+                          spellcheck="false"
+                          Placeholder="@(I18n.T("Search"))"
+                          PrependInnerIcon="search">
+        </CustomMTextField>
+    </div>
 
     <ScrollContainer Id="@scrollContainerId">
         <DiaryCardList @ref="templateList"
-                       @bind-Value="items"
-                       Tags="Tags"
-                       TagsChanged="TagsChanged"
-                       NotFoundText="@(I18n.T("No templates"))"
-                       HideStatisticsCard
                        Template
+                       ItemsProvider="LoadTemplatesAsync"
                        OnClick="OnOK">
+            <EmptyContent>
+                <AppEmptyState Title="@I18n.T("No related templates were found.")"
+                               Text="@I18n.T("Start capturing your moments, create your first template.")">
+                </AppEmptyState>
+            </EmptyContent>
         </DiaryCardList>
     </ScrollContainer>
 
-    <div class="right-bottom-float-area">
+    <FloatArea Absolute
+               Right
+               Bottom>
         <BackTopButton Selector="@($"#{scrollContainerId}")">
         </BackTopButton>
-    </div>
-</CustomMDialog>
+    </FloatArea>
+</MultiSizeDrawer>

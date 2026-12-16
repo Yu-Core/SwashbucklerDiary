@@ -8,8 +8,8 @@ namespace SwashbucklerDiary.Rcl.Pages
     {
         protected readonly List<TabListItem> tabListItems =
         [
-            new("Local backup","local"),
-            new("WebDAV","webDAV"),
+            new("mdi:mdi-folder-arrow-up-down-outline","Local backup","local"),
+            new("mdi:mdi-cloud-sync-outline","WebDAV","webDAV"),
         ];
 
         protected StringNumber tab = 0;

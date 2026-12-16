@@ -9,6 +9,8 @@ namespace SwashbucklerDiary.Rcl.Pages
     {
         private List<UrlSchemePath> urlSchemePaths = [];
 
+        private readonly List<TabListItem> tabListItems = SchemeConstants.Schemes.Select(s => new TabListItem(s, s)).ToList();
+
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();

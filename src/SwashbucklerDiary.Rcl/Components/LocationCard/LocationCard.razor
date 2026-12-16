@@ -1,8 +1,7 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits CardComponentBase<LocationModel>
 
-<MCard Class="mb-5 location-card elevation-sm-2--active"
-       Elevation="0"
+<MCard Class="@InternalClass"
        Ripple="false"
        Rounded="@("lg")"
        @oncontextmenu="OpenMenu"
@@ -16,7 +15,7 @@
             </MListItemIcon>
             <MListItemContent>
                 <MListItemTitle>
-                    @(Value.Name)
+                    <wc-auto-scroll-text>@(Value.Name)</wc-auto-scroll-text>
                 </MListItemTitle>
             </MListItemContent>
             <MListItemAction @onclick:stopPropagation="true">
@@ -30,3 +29,12 @@
         </MListItem>
     </MList>
 </MCard>
+
+@code {
+    private string InternalClass => new CssBuilder()
+            .Add("location-card")
+            .Add("elevation-sm-2--active")
+            .Add("elevation-0-xs-only")
+            .Add(Class)
+            .ToString();
+}

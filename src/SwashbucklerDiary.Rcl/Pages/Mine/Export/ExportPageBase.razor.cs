@@ -8,8 +8,8 @@ namespace SwashbucklerDiary.Rcl.Pages
     {
         protected readonly List<TabListItem> tabListItems =
         [
-            new("Local export","local"),
-            new("LAN","LAN"),
+            new("mdi:mdi-file-arrow-up-down-outline","Local export","local"),
+            new("lan","LAN","lan"),
         ];
 
         protected StringNumber tab = 0;

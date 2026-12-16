@@ -44,7 +44,7 @@ namespace SwashbucklerDiary.Rcl.Extensions
             Increase = "keyboard_arrow_up";
             Decrease = "keyboard_arrow_down";
             Copy = "content_copy";
-            GoBack = "arrow_back";
+            GoBack = "keyboard_arrow_left";
             Search = "search";
             FilterOn = "keyboard_arrow_down";
             FilterOff = "keyboard_arrow_up";

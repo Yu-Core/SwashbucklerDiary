@@ -5,13 +5,10 @@
 
 @code {
     string? InternalClass => new CssBuilder()
-        .Add("pb-3")
         .Add(Class)
         .ToString();
 
     string? InternalStyle => new StyleBuilder()
-        .Add("flex", "1")
-        .Add("min-width", "1px")
         .Add(Style)
         .Build();
 }

@@ -1,0 +1,33 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+@inherits QueryParameterTabsBase
+@inject II18nService I18n
+
+<MList Class="pa-4 pt-0"
+       Dense
+       Slim
+       Nav>
+    <MListItemGroup Value="Value"
+                    ValueChanged="ValueChanged"
+                    Color="primary"
+                    Mandatory>
+        @foreach (var item in Items)
+        {
+            <MListItem Class="rounded"
+                       Ripple="false">
+                @if (item.Icon is not null)
+                {
+                    <MListItemIcon>
+                        <MIcon>
+                            @item.Icon
+                        </MIcon>
+                    </MListItemIcon>
+                }
+                <MListItemContent>
+                    <MListItemTitle>
+                        <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
+                    </MListItemTitle>
+                </MListItemContent>
+            </MListItem>
+        }
+    </MListItemGroup>
+</MList>

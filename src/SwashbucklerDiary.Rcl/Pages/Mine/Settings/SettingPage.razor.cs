@@ -8,8 +8,6 @@ namespace SwashbucklerDiary.Rcl.Pages
     {
         private bool showClearCache;
 
-        private bool showStatisticsCard;
-
         private bool showQuickRecord;
 
         private string? cacheSize;
@@ -28,7 +26,6 @@ namespace SwashbucklerDiary.Rcl.Pages
         {
             base.ReadSettings();
 
-            showStatisticsCard = SettingService.Get(s => s.StatisticsCard);
             showQuickRecord = SettingService.Get(s => s.QuickRecord);
         }
 

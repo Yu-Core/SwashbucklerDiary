@@ -2,14 +2,15 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("System permission"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("System permission"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
-    <MCard Elevation="0"
+<ScrollContainer Class="overflow-sm-initial">
+    <MCard Class="elevation-0-xs-only"
            Rounded="@("lg")">
-        <MList>
+        <MList Class="py-0">
             <MListItem OnClick="OpenSystemPermissionSetting">
                 <MListItemIcon>
                     <MIcon>
@@ -26,13 +27,11 @@
                         <wc-auto-scroll-text class="justify-end" style="width:100%;">@CameraPermission</wc-auto-scroll-text>
                     </MListItemSubtitle>
                 </MListItemContent>
-                
+
                 <MListItemAction>
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-
-            <MDivider Class="mx-5"></MDivider>
 
             <MListItem OnClick="OpenSystemPermissionSetting">
                 <MListItemIcon>

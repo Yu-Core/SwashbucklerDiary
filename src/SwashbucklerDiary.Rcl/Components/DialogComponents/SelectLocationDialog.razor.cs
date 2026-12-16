@@ -68,12 +68,16 @@ namespace SwashbucklerDiary.Rcl.Components
             }
         }
 
-        private void BeforeShowContent()
+        private void HandleOnBeforeShowContent()
         {
-            _searchText = string.Empty;
             internalValue = Value;
             internalValues = [.. Values];
             internalItems = Items;
+        }
+
+        private void HandleOnClose()
+        {
+            _searchText = string.Empty;
         }
 
         private async Task SaveAdd(string name)

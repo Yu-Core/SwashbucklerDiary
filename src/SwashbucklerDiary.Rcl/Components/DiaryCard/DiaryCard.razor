@@ -1,14 +1,13 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits CardComponentBase<DiaryModel>
 
-<MCard Class="diary-card elevation-sm-2--active"
+<MCard Class="@InternalClass"
        OnClick="HandeOnClick"
-       Elevation="0"
        Ripple="false"
        Rounded="@("lg")"
        @oncontextmenu="OpenMenu"
        __internal_preventDefault_oncontextmenu>
-    <MListItem Dense>
+    <MListItem Class="pt-1 mb-n1" Dense>
         <MListItemContent>
             <div class="d-flex align-center">
                 @if (TimeFormat is not null)
@@ -18,8 +17,7 @@
                         @foreach (var item in splits)
                         {
                             bool isFirst = splits.FirstOrDefault() == item;
-                            <span class="@($"me-2 {(isFirst ? "" : "text-caption")}")"
-                                  style="@(isFirst ? "font-size:1.1rem;" : "")">
+                            <span class="@($"me-2 {(isFirst ? "" : "text-caption")}")">
                                 @item
                             </span>
                         }
@@ -55,7 +53,7 @@
         <MListItemAction @onclick:stopPropagation="true">
             @if (Value.Top)
             {
-                <MIcon Style="width:36px;">vertical_align_top</MIcon>
+                <MIcon Style="width:36px;">keep</MIcon>
             }
 
             @if (Value.Template)
@@ -72,7 +70,6 @@
             </MButton>
         </MListItemAction>
     </MListItem>
-    <MDivider Class="mx-4"></MDivider>
     <MListItem ThreeLine>
         <MListItemContent>
             @if (!string.IsNullOrEmpty(title))
@@ -92,32 +89,50 @@
             }
             else
             {
-                <MListItemSubtitle>@text</MListItemSubtitle>
+                <MListItemSubtitle Style="word-break: break-all;">@text</MListItemSubtitle>
             }
 
 
         </MListItemContent>
     </MListItem>
-    @if (Value.Tags is not null && Value.Tags.Count > 0)
-    {
-        <div class="px-4 diary-card__tags">
-            <div style="white-space: nowrap;width:100%;overflow-x:hidden;">
-                @foreach (var item in Value.Tags)
-                {
-                    <MChip @key="item.Id"
-                           Class="me-2">
-                        @(item.Name)
-                    </MChip>
-                }
+
+    <div class="px-4">
+        @if (Value.Tags is not null && Value.Tags.Count > 0)
+        {
+            <div class="diary-card__tags mb-2">
+                <div style="white-space: nowrap;width:100%;overflow-x:hidden;">
+                    @foreach (var item in Value.Tags)
+                    {
+                        <MChip @key="item.Id"
+                               Class="me-2 secondary--text"
+                               Small>
+                            @(item.Name)
+                        </MChip>
+                    }
+                </div>
             </div>
-        </div>
-    }
-    @if (!string.IsNullOrEmpty(Value.Location))
-    {
-        <div class="diary-card__location">
-            <DiaryInfoButton Icon="location_on"
-                             Text="@(Value.Location)">
-            </DiaryInfoButton>
-        </div>
-    }
+        }
+        @if (!string.IsNullOrEmpty(Value.Location))
+        {
+            <div class="diary-card__location mb-2 ">
+                <MChip Class="secondary--text"
+                       Small>
+                    <MIcon Left Size="18">location_on</MIcon>
+                    @(Value.Location)
+                </MChip>
+            </div>
+        }
+    </div>
 </MCard>
+
+@code {
+    private string InternalClass => new CssBuilder()
+            .Add("diary-card")
+            .Add("elevation-sm-2--active")
+            .Add("elevation-0-xs-only")
+            .Add(Class)
+            .ToString();
+    private string MenuIconClass => new CssBuilder()
+                .Add("rotate-icon", IsActive)
+                .ToString();
+}

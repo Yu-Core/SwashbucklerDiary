@@ -35,7 +35,7 @@ namespace SwashbucklerDiary.Rcl.Components
         [Inject]
         private ILogger<AudioResourceCard> Logger { get; set; } = default!;
 
-        private string InputStyle => StyleBuilder.Create()
+        private string? InputStyle => StyleBuilder.Create()
             .Add("--current-width", (CurrentTime / duration * 100).ToString("0.00", CultureInfo.InvariantCulture) + "%")
             .Build();
 

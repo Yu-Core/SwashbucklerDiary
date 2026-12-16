@@ -1,7 +1,8 @@
-using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
+using System.Linq.Expressions;
 
 namespace SwashbucklerDiary.Rcl.Components
 {
@@ -13,26 +14,42 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private bool showExport;
 
-        private readonly TagCardListOptions options = new();
+        private bool showUsedSituation;
 
         private List<DiaryModel> exportDiaries = [];
-
-        private Dictionary<Guid, int> tagsDiaryCount = [];
 
         [Inject]
         private ITagService TagService { get; set; } = default!;
 
         [Parameter]
-        public List<DiaryModel> Diaries
-        {
-            get => GetValue<List<DiaryModel>>() ?? [];
-            set => SetValue(value);
-        }
+        public bool ShowAdd { get; set; }
 
-        protected override void OnInitialized()
+        [Parameter]
+        public EventCallback<bool> ShowAddChanged { get; set; }
+
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
-            LoadView();
+            base.InitializeDefaults();
+
+            sortOptions = new Dictionary<string, SortOption<TagModel>>
+            {
+                ["Count - Reverse order"] = new(it => it.Diaries.Count(), true),
+                ["Count - Positive order"] = new(it => it.Diaries.Count(), false),
+                ["Name - Reverse order"] = new(it => it.Name, true),
+                ["Name - Positive order"] = new(it => it.Name, false),
+                ["Create Time - Reverse order"] = new(it => it.CreateTime, true),
+                ["Create Time - Positive order"] = new(it => it.CreateTime, false),
+                ["Update Time - Reverse order"] = new(it => it.UpdateTime, true),
+                ["Update Time - Positive order"] = new(it => it.UpdateTime, false),
+            };
+
+            menuItems =
+            [
+                new(this, "edit_square", "Rename", Rename),
+                new(this, "mdi:mdi-delete-outline", "Delete", Delete),
+                new(this, "mdi:mdi-export", "Export", Export),
+                new(this, "sort", "Sort", OpenSortDialog),
+            ];
         }
 
         protected override void ReadSettings()
@@ -40,22 +57,14 @@ namespace SwashbucklerDiary.Rcl.Components
             base.ReadSettings();
 
             var tagSort = SettingService.Get(s => s.TagSort);
-            if (!string.IsNullOrEmpty(tagSort))
+            if (!string.IsNullOrEmpty(tagSort) && SortKeys.Contains(tagSort))
             {
-                SortItem = tagSort;
+                sortKey = tagSort;
             }
-        }
-
-        protected override void RegisterWatchers(PropertyWatcher watcher)
-        {
-            base.RegisterWatchers(watcher);
-
-            watcher.Watch<List<DiaryModel>>(nameof(Diaries), async () =>
+            else
             {
-                tagsDiaryCount = await TagService.TagsDiaryCount();
-                UpdateInternalValue();
-                options.NotifyDiariesChanged();
-            }, immediate: true);
+                sortKey = SortKeys.First();
+            }
         }
 
         private async Task ConfirmDelete()
@@ -64,16 +73,43 @@ namespace SwashbucklerDiary.Rcl.Components
             bool flag = await TagService.DeleteAsync(SelectedItem);
             if (flag)
             {
-                if (RemoveSelectedItem())
-                {
-                    await AlertService.SuccessAsync(I18n.T("Delete successfully"));
-                    StateHasChanged();
-                }
+                await InternalRefreshDataAsync();
+                await AlertService.SuccessAsync(I18n.T("Delete successfully"));
             }
             else
             {
                 await AlertService.ErrorAsync(I18n.T("Delete failed"));
             }
+        }
+
+        private async Task SaveAdd(string tagName)
+        {
+            await InternalShowAddChanged(false);
+
+            if (string.IsNullOrWhiteSpace(tagName))
+            {
+                return;
+            }
+
+            bool exist = await TagService.AnyAsync(it => it.Name == tagName);
+            if (exist)
+            {
+                await AlertService.WarningAsync(I18n.T("Tag already exists"), I18n.T("Do not add again"));
+                return;
+            }
+
+            TagModel tag = new()
+            {
+                Name = tagName
+            };
+            var flag = await TagService.AddAsync(tag);
+            if (!flag)
+            {
+                await AlertService.ErrorAsync(I18n.T("Add failed"));
+                return;
+            }
+
+            await InternalRefreshDataAsync();
         }
 
         private async Task ConfirmRename(string tagName)
@@ -84,7 +120,8 @@ namespace SwashbucklerDiary.Rcl.Components
                 return;
             }
 
-            if (Value.Any(it => it.Name == tagName))
+            bool exist = await TagService.AnyAsync(it => it.Name == tagName && it.Id != SelectedItem.Id);
+            if (exist)
             {
                 await AlertService.WarningAsync(I18n.T("Tag already exists"), I18n.T("Do not add again"));
                 return;
@@ -97,34 +134,8 @@ namespace SwashbucklerDiary.Rcl.Components
             {
                 await AlertService.ErrorAsync(I18n.T("Change failed"));
             }
-        }
 
-        private void LoadView()
-        {
-            sortOptions = new()
-            {
-                {"Count - Reverse order", it => it.OrderByDescending(CalcDiaryCount) },
-                {"Count - Positive order", it => it.OrderBy(CalcDiaryCount) },
-                {"Name - Reverse order", it => it.OrderByDescending(t => t.Name) },
-                {"Name - Positive order", it => it.OrderBy(t => t.Name) },
-                {"Create Time - Reverse order", it => it.OrderByDescending(t => t.CreateTime) },
-                {"Create Time - Positive order", it => it.OrderBy(t => t.CreateTime) },
-                {"Update Time - Reverse order",it => it.OrderByDescending(t => t.UpdateTime) },
-                {"Update Time - Positive order",it => it.OrderBy(t => t.UpdateTime) },
-            };
-
-            if (string.IsNullOrEmpty(SortItem))
-            {
-                SortItem = SortItems.First();
-            }
-
-            menuItems =
-            [
-                new(this, "Rename", "edit_square", Rename),
-                new(this, "Delete", "mdi:mdi-delete-outline", Delete),
-                new(this, "Export", "mdi:mdi-export", Export),
-                new(this, "Sort", "sort", OpenSortDialog),
-            ];
+            await InternalRefreshDataAsync();
         }
 
         private void Rename()
@@ -154,16 +165,34 @@ namespace SwashbucklerDiary.Rcl.Components
         private async Task SortChanged(string value)
         {
             await SettingService.SetAsync(s => s.TagSort, value);
+            await InternalRefreshDataAsync();
         }
 
-        private int CalcDiaryCount(TagModel tag)
+        private async Task InternalShowAddChanged(bool value)
         {
-            if (tagsDiaryCount.TryGetValue(tag.Id, out var count))
+            ShowAdd = value;
+            if (ShowAddChanged.HasDelegate)
             {
-                return count;
+                await ShowAddChanged.InvokeAsync(value);
             }
+        }
 
-            return 0;
+        private void ClickCard(TagModel tag)
+        {
+            SelectedItem = tag;
+            showUsedSituation = true;
+        }
+
+        private Expression<Func<DiaryModel, bool>> BuildUsedSituationExpression()
+        {
+            Expression<Func<DiaryModel, bool>> expression
+                = it => it.Tags.Any(t => t.Id == SelectedItem.Id);
+            return expression;
+        }
+
+        private void ToWrite()
+        {
+            NavigationManager.NavigateTo($"write?tagId={SelectedItem.Id}");
         }
     }
 }

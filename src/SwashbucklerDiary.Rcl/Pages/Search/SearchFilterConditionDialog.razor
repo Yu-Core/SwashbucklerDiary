@@ -3,17 +3,17 @@
 
 <MultiSizeDisplay>
     <MobileContent>
-        <CustomMBottomSheet MyValue="Visible"
-                            MyValueChanged="InternalVisibleChanged"
-                            ContentClass="rounded-t-lg"
+        <CustomMBottomSheet Value="Visible"
+                            ValueChanged="InternalVisibleChanged"
+                            ContentClass="rounded-t-lg surface-container-low"
                             Scrollable
                             OnBeforeShowContent="BeforeShowContent">
             @GenCard(GenMobileCardActionsContent())
         </CustomMBottomSheet>
     </MobileContent>
     <DesktopContent>
-        <CustomMDialog MyValue="Visible"
-                       MyValueChanged="InternalVisibleChanged"
+        <CustomMDialog Value="Visible"
+                       ValueChanged="InternalVisibleChanged"
                        ContentClass="rounded-lg"
                        MaxWidth="420"
                        Scrollable
@@ -26,7 +26,8 @@
 @code {
     private RenderFragment GenCard(RenderFragment cardActionsContent) => __builder =>
     {
-        <MCard Class="rounded-t-lg">
+        <MCard Class="rounded-t-lg"
+               Elevation="0">
             <MCardTitle Class="font-weight-bold flex-nowrap">
                 <wc-auto-scroll-text>@(I18n.T("Filter conditions"))</wc-auto-scroll-text>
                 <MSpacer></MSpacer>
@@ -35,15 +36,16 @@
                     <MIcon>close</MIcon>
                 </MButton>
             </MCardTitle>
-            <MCardText Class="pb-0">
+            <MCardText Class="pb-sm-0">
                 <MSubheader>@I18n.T("Tag")</MSubheader>
                 <FilterConditionChipGroup @bind-Value="internalValue.Tags"></FilterConditionChipGroup>
-                <MSubheader>@I18n.T("Weather")</MSubheader>
-                <FilterConditionChipGroup @bind-Value="internalValue.Weathers"></FilterConditionChipGroup>
-                <MSubheader>@I18n.T("Mood")</MSubheader>
-                <FilterConditionChipGroup @bind-Value="internalValue.Moods"></FilterConditionChipGroup>
-                <MSubheader>@I18n.T("Location")</MSubheader>
-                <FilterConditionChipGroup @bind-Value="internalValue.Locations"></FilterConditionChipGroup>
+                <MSubheader>@I18n.T("Weather") | @I18n.T("Mood") | @I18n.T("Location")</MSubheader>
+                <MChipGroup Column
+                            Mandatory>
+                    <MChip Filter>
+                        @I18n.T("Any one")
+                    </MChip>
+                </MChipGroup>
                 <MSubheader>@I18n.T("File")</MSubheader>
                 <FilterConditionChipGroup @bind-Value="internalValue.FileTypes"></FilterConditionChipGroup>
             </MCardText>

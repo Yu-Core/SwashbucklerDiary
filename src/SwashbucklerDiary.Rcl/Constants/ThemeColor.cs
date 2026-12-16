@@ -2,7 +2,7 @@
 {
     public static class ThemeColor
     {
-        public static string LightSurface { get; } = "#f4f7fa";
+        public static string LightSurface { get; } = "#f5f7fb";
 
         public static string DarkSurface { get; } = "#121212";
     }

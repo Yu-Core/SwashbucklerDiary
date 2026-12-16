@@ -10,14 +10,28 @@ namespace SwashbucklerDiary.Rcl.Components
         public T Value { get; set; } = default!;
 
         [Parameter]
+        public string? Class { get; set; }
+
+        [Parameter]
         public EventCallback<(T, Dictionary<string, object>)> OnMenu { get; set; }
 
-        protected virtual void OpenMenu()
+        [Parameter]
+        public EventCallback<T> OnClick { get; set; }
+
+        protected virtual async Task OpenMenu()
         {
             activatorAttributes = [];
             if (OnMenu.HasDelegate)
             {
-                OnMenu.InvokeAsync((Value, activatorAttributes));
+                await OnMenu.InvokeAsync((Value, activatorAttributes));
+            }
+        }
+
+        protected virtual async Task HandeOnClick()
+        {
+            if (OnClick.HasDelegate)
+            {
+                await OnClick.InvokeAsync(Value);
             }
         }
     }

@@ -1,0 +1,90 @@
+﻿@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<AsideCard>
+    <div class="d-flex">
+        <wc-auto-scroll-text class="text-subtitle-2">@I18n.T("Diary word count")</wc-auto-scroll-text>
+        <MSpacer></MSpacer>
+        <ChipMenu @bind-Value="SelectedDiaryWordCountRange"
+                  TItem="int"
+                  TItemValue="int"
+                  Class="ms-2"
+                  Items="diaryWordCountRangeOptions"
+                  ItemText="@(it=>I18n.T("Last {0} days", it))"
+                  OnChange="UpdateDiaryWordCountRangeAsync">
+        </ChipMenu>
+    </div>
+    <div class="d-flex align-baseline">
+        <h1>@diaryWordCount.ToString("N0")</h1>
+        <span class="text-caption font-weight-bold ms-2 @DiaryWordCountGrowthRatioColor">
+            @diaryWordCountGrowthRatio.ToString("+#,##0.#%;-#,##0.#%;0%")
+        </span>
+    </div>
+    <MECharts Style="direction:ltr;" Option="_diaryWordCountOptions" Width="@("100%")" Height="100">
+    </MECharts>
+</AsideCard>
+
+<AsideCard>
+    <div class="d-flex">
+        <wc-auto-scroll-text class="text-subtitle-2">@I18n.T("Mood distribution")</wc-auto-scroll-text>
+        <MSpacer></MSpacer>
+        <ChipMenu @bind-Value="SelectedMoodDistributionRange"
+                  TItem="int"
+                  TItemValue="int"
+                  Class="ms-2"
+                  Items="insightRangeOptions"
+                  ItemText="@(it=>I18n.T("Last {0} days", it))"
+                  OnChange="UpdateMoodDistributionRangeAsync">
+        </ChipMenu>
+    </div>
+    <MRow NoGutters>
+        <MCol>
+            <MECharts Style="direction:ltr;" Option="_moodDistributionOptions" Width="100" Height="100">
+            </MECharts>
+        </MCol>
+        <MCol>
+            <div class="d-flex flex-column justify-center text-caption fill-height">
+                @foreach (var item in moodDistributionInfo)
+                {
+                    <span class="d-flex align-center">
+                        <i class="rounded-circle flex-shrink-0 me-2" style="width: 8px; height: 8px; background-color: @item.Color;"></i>
+                        @item.Name
+                        <span class="ms-2" style="direction:ltr;">@item.Ratio.ToString("0%")</span>
+                    </span>
+                }
+
+                @if (moodDistributionData.Count == 0)
+                {
+                    <span>@I18n.T("No data available")</span>
+                }
+            </div>
+        </MCol>
+    </MRow>
+</AsideCard>
+
+<AsideCard>
+    <div class="d-flex">
+        <wc-auto-scroll-text class="text-subtitle-2">@I18n.T("Active trend")</wc-auto-scroll-text>
+        <MSpacer></MSpacer>
+        <ChipMenu @bind-Value="SelectedActiveTrendRange"
+                  TItem="int"
+                  TItemValue="int"
+                  Class="ms-2"
+                  Items="insightRangeOptions"
+                  ItemText="@(it=>I18n.T("Last {0} days", it))"
+                  OnChange="UpdateActiveTrendRangeAsync">
+        </ChipMenu>
+    </div>
+    <MECharts Style="direction:ltr;" Option="_activeTrendOptions" Width="@("100%")" Height="100">
+    </MECharts>
+    <div class="text-caption">
+        @if (activeTrendDaysInRange > 0)
+        {
+            <span>@I18n.T("Recorded {0} active days in selected range", activeTrendDaysInRange)</span>
+        }
+        else
+        {
+            <span>@I18n.T("No records in selected range, go write a diary!")</span>
+        }
+    </div>
+</AsideCard>

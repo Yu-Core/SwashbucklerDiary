@@ -17,6 +17,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private List<StringNumber> SelectedTagIds = [];
 
+        private List<TagModel> allItems = [];
+
         private List<TagModel> internalItems = [];
 
         [Inject]
@@ -31,17 +33,16 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback OnSave { get; set; }
 
-        [Parameter]
-        public List<TagModel> Items { get; set; } = [];
-
-        [Parameter]
-        public EventCallback<List<TagModel>> ItemsChanged { get; set; }
-
-        private void BeforeShowContent()
+        private async Task HandleOnBeforeShowContent()
         {
-            _searchText = string.Empty;
+            allItems = await TagService.QueryAsync();
             UpdateInternalItems();
             SetSelectedTagIds();
+        }
+
+        private void HandleOnClose()
+        {
+            _searchText = string.Empty;
         }
 
         private async Task HandleOnSave(MouseEventArgs _)
@@ -49,7 +50,7 @@ namespace SwashbucklerDiary.Rcl.Components
             var tagModels = new List<TagModel>();
             foreach (var item in SelectedTagIds)
             {
-                var tagModel = Items.FirstOrDefault(it => it.Id.ToString() == item.ToString());
+                var tagModel = allItems.FirstOrDefault(it => it.Id.ToString() == item.ToString());
                 if (tagModel != null)
                 {
                     tagModels.Add(tagModel);
@@ -71,7 +72,7 @@ namespace SwashbucklerDiary.Rcl.Components
             List<StringNumber> selectedTagIds = [];
             foreach (var item in Value)
             {
-                if (Items.Any(it => it.Id == item.Id))
+                if (allItems.Any(it => it.Id == item.Id))
                 {
                     selectedTagIds.Add(item.Id.ToString());
                 }
@@ -88,7 +89,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 return;
             }
 
-            if (Items.Any(it => it.Name == tagName))
+            if (allItems.Any(it => it.Name == tagName))
             {
                 await AlertService.WarningAsync(I18n.T("Tag already exists"), I18n.T("Do not add again"));
                 return;
@@ -105,24 +106,20 @@ namespace SwashbucklerDiary.Rcl.Components
                 return;
             }
 
-            Items.Insert(0, tag);
+            allItems.Insert(0, tag);
             UpdateInternalItems();
-            Items = [.. Items];
-            if (ItemsChanged.HasDelegate)
-            {
-                await ItemsChanged.InvokeAsync(Items);
-            }
+            allItems = [.. allItems];
 
             StateHasChanged();
         }
 
         private void UpdateInternalItems()
         {
-            Expression<Func<TagModel, bool>> exp = CreateExpression();
-            internalItems = Items.Where(exp.Compile()).ToList();
+            Expression<Func<TagModel, bool>> exp = BuildExpression();
+            internalItems = allItems.Where(exp.Compile()).ToList();
         }
 
-        private Expression<Func<TagModel, bool>> CreateExpression()
+        private Expression<Func<TagModel, bool>> BuildExpression()
         {
             var builder = ExpressionBuilder.Create<TagModel>();
             if (!string.IsNullOrWhiteSpace(_searchText))

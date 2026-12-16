@@ -1,4 +1,6 @@
 using SqlSugar;
+using SwashbucklerDiary.Rcl.Extensions;
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
 using System.Linq.Expressions;
@@ -38,7 +40,7 @@ namespace SwashbucklerDiary.Rcl.Repository
                 .ExecuteCommandAsync();
         }
 
-        public Task<TagModel> GetByIdIncludesAsync(dynamic id)
+        public Task<TagModel> GetByIdIncludesAsync(Guid id)
         {
             Expression<Func<TagModel, List<DiaryModel>>> expression =
                 t => t.Diaries!
@@ -51,21 +53,13 @@ namespace SwashbucklerDiary.Rcl.Repository
                 .InSingleAsync(id);
         }
 
-        public async Task<Dictionary<Guid, int>> TagsDiaryCount()
+        public override Task<List<TagModel>> GetVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<TagModel>> sortOptions, Expression<Func<TagModel, bool>>? expression)
         {
-            var result = await Context.Queryable<TagModel>()
-                .LeftJoin<DiaryTagModel>((t, dt) => t.Id == dt.TagId)
-                .LeftJoin<DiaryModel>((t, dt, d) => dt.DiaryId == d.Id)
-                .Where((t, dt, d) => d.Template == null || d.Template == false)
-                .GroupBy(t => t.Id)
-                .Select((t, dt, d) => new
-                {
-                    TagId = t.Id,
-                    Count = SqlFunc.AggregateCount(d.Id)
-                })
-                .ToListAsync()
-                .ConfigureAwait(false);
-            return result.ToDictionary(it => it.TagId, it => it.Count);
+            return Context.Queryable<TagModel>()
+                .Includes(it => it.Diaries)
+                .WhereIF(expression != null, expression)
+                .OrderBy(sortOptions)
+                .ToVirtualizeListAsync(parameters);
         }
     }
 }

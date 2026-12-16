@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web.Virtualization;
 using SqlSugar;
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
 using System.Linq.Expressions;
@@ -10,20 +12,12 @@ namespace SwashbucklerDiary.Rcl.Components
     {
         private readonly string scrollContainerId = $"scroll-container-{Guid.NewGuid():N}";
 
-        private bool showSearch;
-
         private string? search;
 
-        private List<DiaryModel> items = [];
+        private DiaryCardList? diaryList;
 
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
-
-        [Parameter]
-        public List<TagModel> Tags { get; set; } = [];
-
-        [Parameter]
-        public EventCallback<List<TagModel>> TagsChanged { get; set; }
 
         [Parameter]
         public DiaryModel? ExcludeItem { get; set; }
@@ -36,19 +30,37 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private async void HandleOnBeforeShowContent()
         {
-            search = string.Empty;
-            showSearch = false;
-            await UpdateItemsAsync();
+            diaryList?.UpdateSettings();
+            await RefreshDiaryListAsync();
+
             await InvokeAsync(StateHasChanged);
         }
 
-        private async Task UpdateItemsAsync()
+        private void HandleOnClose()
         {
-            Expression<Func<DiaryModel, bool>> exp = CreateExpression();
-            items = await DiaryService.QueryDiariesAsync(exp);
+            search = string.Empty;
         }
 
-        private Expression<Func<DiaryModel, bool>> CreateExpression()
+        private async Task RefreshDiaryListAsync()
+        {
+            if (diaryList is not null)
+            {
+                await diaryList.RefreshDataAsync();
+            }
+        }
+
+        private async ValueTask<ItemsProviderResult<DiaryModel>> LoadDiariesAsync(ItemsProviderRequest request, List<SortOption<DiaryModel>> sortOptions)
+        {
+            var parameters = new VirtualizeQueryParameters
+            {
+                StartIndex = request.StartIndex,
+                Count = request.Count
+            };
+            var diaries = await DiaryService.QueryDiaryVirtualizeListAsync(parameters, sortOptions, BuildExpression());
+            return new ItemsProviderResult<DiaryModel>(diaries, parameters.TotalItemCount);
+        }
+
+        private Expression<Func<DiaryModel, bool>> BuildExpression()
         {
             var expable = Expressionable.Create<DiaryModel>();
             if (!string.IsNullOrWhiteSpace(search))

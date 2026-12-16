@@ -16,7 +16,7 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private DotNetObjectReference<object>? _dotNetObjectReference;
 
-        private MyFloatButton? myFloatButton;
+        private FloatButton? myFloatButton;
 
         private BackTopButtonJSModule? jSModule;
 
@@ -29,8 +29,11 @@ namespace SwashbucklerDiary.Rcl.Components
         [JSInvokable]
         public async Task UpdateShow(bool value)
         {
-            _show = value;
-            await InvokeAsync(StateHasChanged);
+            await InvokeAsync(() =>
+            {
+                _show = value;
+                StateHasChanged();
+            });
         }
 
         protected override async Task OnParametersSetAsync()

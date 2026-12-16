@@ -9,7 +9,7 @@ namespace SwashbucklerDiary.Rcl.Services
         public bool Markdown { get; set; } = true;
         public string NickName { get; set; } = string.Empty;
         public string Sign { get; set; } = string.Empty;
-        public string Avatar { get; set; } = "_content/SwashbucklerDiary.Rcl/logo/logo.jpg";
+        public string Avatar { get; set; } = "_content/SwashbucklerDiary.Rcl/logo/logo.png";
         public bool HidePrivacyModeEntrance { get; set; }
         public string PrivacyModeEntrancePassword { get; set; } = string.Empty;
         public string PrivacyModeFunctionSearchKey { get; set; } = string.Empty;
@@ -47,7 +47,7 @@ namespace SwashbucklerDiary.Rcl.Services
         public bool OtherInfo { get; set; } = true;
         public bool AutoPlay { get; set; }
         public bool Outline { get; set; }
-        public bool RigthOutline { get; set; } = true;
+        public bool RightOutline { get; set; } = true;
         public bool DiaryCardLocation { get; set; }
         public string UrlScheme { get; set; } = SchemeConstants.SwashbucklerDiary;
         public int FirstDayOfWeek { get; set; } = 0;
@@ -68,5 +68,8 @@ namespace SwashbucklerDiary.Rcl.Services
         public bool OriginalFileName { get; set; }
         public bool LinkCard { get; set; } = true;
         public bool DiaryCardDefaultTitle { get; set; } = true;
+        public int HomeInsightsDiaryWordCountRange { get; set; } = 7;
+        public int HomeInsightsMoodDistributionRange { get; set; } = 30;
+        public int HomeInsightsActiveTrendRange { get; set; } = 90;
     }
 }

@@ -1,0 +1,65 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+@typeparam TItem
+@typeparam TItemValue
+@inherits DialogComponentBase
+
+<MMenu Value="Visible"
+       ValueChanged="InternalVisibleChanged"
+       Rounded="@("lg")"
+       OffsetY
+       NudgeBottom="8"
+       Disabled="Disabled">
+    <ActivatorContent>
+        <MChip @attributes="@context.Attrs"
+               Class="@InternalClass"
+               Disabled="Disabled"
+               Tonal
+               Link>
+            <wc-auto-scroll-text>@ActivatorText</wc-auto-scroll-text>
+            <MIcon Class="@ChipIconClass"
+                   Right>
+                keyboard_arrow_down
+            </MIcon>
+        </MChip>
+    </ActivatorContent>
+    <ChildContent>
+        <MList Dense Nav>
+            <MListItemGroup Value="internalValue"
+                            ValueChanged="InternalValueChanged"
+                            Mandatory="Mandatory">
+                @for (var index = 0; index < internalItems.Count; index++)
+                {
+                    var item = internalItems[index];
+
+                    <MListItem @key="item"
+                               Style="min-height:32px;">
+                        <ItemContent>
+                            <MListItemContent Class="text-caption">
+                                <wc-auto-scroll-text>@InternalItemText(item)</wc-auto-scroll-text>
+                            </MListItemContent>
+                            @if (context.Active)
+                            {
+                                <MListItemAction>
+                                    <MIcon>
+                                        check
+                                    </MIcon>
+                                </MListItemAction>
+                            }
+                        </ItemContent>
+                    </MListItem>
+                }
+            </MListItemGroup>
+        </MList>
+    </ChildContent>
+</MMenu>
+
+@code {
+    private string InternalClass => new CssBuilder()
+            .Add("text-caption")
+            .Add(Class)
+            .ToString();
+
+    private string ChipIconClass => new CssBuilder()
+            .Add("rotate-icon", Visible)
+            .ToString();
+}

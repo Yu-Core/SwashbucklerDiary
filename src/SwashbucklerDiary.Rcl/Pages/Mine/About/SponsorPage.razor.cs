@@ -15,22 +15,32 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private bool showPreviewImage;
 
-        private List<DynamicListItem> sponsorTypeListItems = [];
+        private List<EntryListItem> sponsorTypeListItems = [];
 
         private List<string> sponsors = [];
 
         private readonly List<TabListItem> tabListItems =
         [
-            new("Sponsor us","sponsor"),
-            new("Sponsor list","sponsorList"),
+            new("volunteer_activism","Sponsor us","sponsor"),
+            new("list_alt","Sponsor list","sponsorList"),
         ];
 
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
 
-            await LoadViewAsync();
-            await LoadDataAsync();
+            await InitDataAsync();
+        }
+
+        protected override async Task InitializeDefaultsAsync()
+        {
+            await base.InitializeDefaultsAsync();
+
+            var sponsorTypes = await StaticWebAssets.ReadRclJsonAsync<List<CodeSource>>("json/sponsor/sponsor-type.json");
+            sponsorTypeListItems = sponsorTypes.Select(it => new EntryListItem(this, it.Icon ?? string.Empty, it.Name ?? string.Empty, () => OpenSponsorDialog(it.Url))).ToList();
+            sponsors = await StaticWebAssets.ReadRclJsonAsync<List<string>>("json/sponsor/sponsor-list.json");
+            Random random = new();
+            sponsors = sponsors.OrderBy(x => random.Next()).ToList();
         }
 
         private void OpenSponsorDialog(string? src)
@@ -39,21 +49,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             showPreviewImage = true;
         }
 
-        private async Task LoadViewAsync()
-        {
-            var sponsorTypes = await StaticWebAssets.ReadRclJsonAsync<List<CodeSource>>("json/sponsor/sponsor-type.json");
-            List<DynamicListItem> listItems = [];
-            foreach (var item in sponsorTypes)
-            {
-                DynamicListItem sponsorTypeListItem = new(this, item.Name!, item.Icon!, () => OpenSponsorDialog(item.Url));
-                listItems.Add(sponsorTypeListItem);
-            }
-            sponsorTypeListItems = listItems;
-
-            sponsors = await StaticWebAssets.ReadRclJsonAsync<List<string>>("json/sponsor/sponsor-list.json");
-        }
-
-        private async Task LoadDataAsync()
+        private async Task InitDataAsync()
         {
             whyDevelopDescription = await StaticWebAssets.ReadRclI18nTextAsync("docs/why-develop/{0}.md", I18n.Culture);
         }

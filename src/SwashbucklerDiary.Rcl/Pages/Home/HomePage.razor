@@ -1,79 +1,179 @@
 @page "/"
 @namespace SwashbucklerDiary.Rcl.Pages
-@inherits DiariesPageComponentBase
+@inherits ImportantComponentBase
 
-<MyAppBar>
-    <MyTabs @bind-Value="tab"
-            Items="tabListItems">
-    </MyTabs>
+<AppBar Mobile>
+    <AppTabs @bind-Value="tab"
+             Items="tabListItems">
+    </AppTabs>
 
     <MSpacer></MSpacer>
 
-    <MultiSizeSearch OnSearch="Search"></MultiSizeSearch>
-</MyAppBar>
+    <MButton Large="true"
+             Icon="true"
+             Href="search">
+        <MIcon>search</MIcon>
+    </MButton>
+</AppBar>
 
-<SwiperTabItems @ref="swiperTabItems"
-                @bind-Value="tab">
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <HomeHead ShowDate="showDate"
-                      ShowWelcomeText="showWelcomeText">
-            </HomeHead>
-            <DiaryCardList @bind-Value="Diaries"
-                           @bind-Tags="Tags">
-            </DiaryCardList>
-        </MContainer>
+<div class="page-layout">
+    <nav class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Home"))</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
 
-    </SwiperTabItem>
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <TagCardList @bind-Value="Tags"
-                         Diaries="Diaries">
-            </TagCardList>
-        </MContainer>
-    </SwiperTabItem>
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <DiaryCardList @bind-Value="templates"
-                           @bind-Tags="Tags"
-                           HideStatisticsCard
-                           Template
-                           NotFoundText="@I18n.T("No templates")">
-            </DiaryCardList>
-        </MContainer>
-    </SwiperTabItem>
-</SwiperTabItems>
+            <AppListTabs @bind-Value="tab"
+                         Items="tabListItems">
+            </AppListTabs>
 
-<div class="right-bottom-float-area">
-    <BackTopButton Selector="@SwiperActiveItemSelector">
-    </BackTopButton>
-    <MWindow Value="tab" Style="overflow:unset;" Touchless>
-        <MWindowItem Transition=""
-                     ReverseTransition="">
-            <MyFloatButton Icon="mdi:mdi-pencil"
-                           OnClick="@(()=>To("write"))">
-            </MyFloatButton>
-        </MWindowItem>
-        <MWindowItem Transition=""
-                     ReverseTransition="">
-            <MyFloatButton Icon="add"
-                           OnClick="()=>showAddTag=true">
-            </MyFloatButton>
-        </MWindowItem>
-        <MWindowItem Transition=""
-                     ReverseTransition="">
-            <MyFloatButton Icon="mdi:mdi-pencil"
-                           OnClick="@(() => To("write?Template=true"))">
-            </MyFloatButton>
-        </MWindowItem>
-    </MWindow>
+            <MSpacer></MSpacer>
+
+            <div class="nav-card__actions pa-4">
+                <MWindow Value="tab" Style="overflow:unset;" Touchless>
+                    <MWindowItem Transition=""
+                                 ReverseTransition="">
+                        <CustomMButton Class="rounded"
+                                       Block
+                                       Tonal
+                                       Color="primary"
+                                       Href="write">
+                            <wc-auto-scroll-text>@I18n.T("Create diary")</wc-auto-scroll-text>
+                        </CustomMButton>
+                    </MWindowItem>
+                    <MWindowItem Transition=""
+                                 ReverseTransition="">
+                        <CustomMButton Class="rounded"
+                                       Block
+                                       Tonal
+                                       Color="primary"
+                                       OnClick="()=>showAddTag=true">
+                            <wc-auto-scroll-text>@I18n.T("Add tags")</wc-auto-scroll-text>
+                        </CustomMButton>
+                    </MWindowItem>
+                    <MWindowItem Transition=""
+                                 ReverseTransition="">
+                        <CustomMButton Class="rounded"
+                                       Block
+                                       Tonal
+                                       Color="primary"
+                                       Href="write?Template=true">
+                            <wc-auto-scroll-text>@I18n.T("Create template")</wc-auto-scroll-text>
+                        </CustomMButton>
+                    </MWindowItem>
+                </MWindow>
+            </div>
+        </MCard>
+    </nav>
+
+    <div class="page-layout__main">
+        <MWindow Value="tab" Style="overflow:unset;" Touchless>
+            <MWindowItem Transition=""
+                         ReverseTransition="">
+                <div class="hidden-xs-only pa-4">
+                    <MCard Class=" elevation-0-xs-only" Rounded="@("lg")">
+                        <MTextField @bind-Value="searchText"
+                                    TValue="string"
+                                    Solo="true"
+                                    Flat="true"
+                                    Clearable="true"
+                                    HideDetails="@("auto")"
+                                    Placeholder="@I18n.T("Search diary content or title")"
+                                    PrependInnerIcon="search"
+                                    OnPrependInnerClick="Search"
+                                    OnEnter="Search">
+                        </MTextField>
+                    </MCard>
+                </div>
+            </MWindowItem>
+        </MWindow>
+        <SwiperTabItems @ref="swiperTabItems"
+                        @bind-Value="tab"
+                        Options="SwiperOptions.DesktopDefaultOptions">
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container pt-0">
+                    <HomeGreetings ShowDate="showDate"
+                                   ShowGreetingsText="showWelcomeText">
+                    </HomeGreetings>
+
+                    <DiaryCardList @ref="diaryCardList"
+                                   ItemsProvider="LoadDiariesAsync"
+                                   OnRefreshData="HandleDiaryCardListDataChanged">
+                    </DiaryCardList>
+                </ScrollContainer>
+            </SwiperTabItem>
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <TagCardList @ref="tagCardList"
+                                 @bind-ShowAdd="showAddTag"
+                                 ItemsProvider="LoadTagsAsync">
+                    </TagCardList>
+                </ScrollContainer>
+            </SwiperTabItem>
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <DiaryCardList @ref="templateCardList"
+                                   Template
+                                   ItemsProvider="LoadTemplatesAsync">
+                        <EmptyContent>
+                            <AppEmptyState Title="@I18n.T("No related templates were found.")"
+                                           Text="@I18n.T("Start capturing your moments, create your first template.")">
+                                <ActionsContent>
+                                    <CustomMButton Rounded
+                                                   Tonal
+                                                   Color="primary"
+                                                   Href="write?Template=true">
+                                        @I18n.T("To create")
+                                    </CustomMButton>
+                                </ActionsContent>
+                            </AppEmptyState>
+                        </EmptyContent>
+                    </DiaryCardList>
+                </ScrollContainer>
+            </SwiperTabItem>
+        </SwiperTabItems>
+    </div>
+
+    @if (showStatisticsCard)
+    {
+        <aside class="page-layout__aside">
+            <ScrollContainer Style="display: grid;grid-template-columns: 1fr;gap: 16px;">
+                <HomeInsights @ref="homeInsights"></HomeInsights>
+            </ScrollContainer>
+        </aside>
+    }
 </div>
 
-<InputDialog @bind-Visible="showAddTag"
-             Title="@(I18n.T("Add tags"))"
-             Placeholder="@(I18n.T("Please enter a tag name"))"
-             OnOK="SaveAddTag">
-</InputDialog>
+<FloatArea Fixed
+           Right
+           Bottom>
+    <BackTopButton Selector="@SwiperActiveItemSelector">
+    </BackTopButton>
+    <MultiSizeDisplay>
+        <MobileContent>
+            <MWindow Value="tab" Style="overflow:unset;" Touchless>
+                <MWindowItem Transition=""
+                             ReverseTransition="">
+                    <FloatButton Icon="mdi:mdi-pencil"
+                                 OnClick="@(()=>To("write"))">
+                    </FloatButton>
+                </MWindowItem>
+                <MWindowItem Transition=""
+                             ReverseTransition="">
+                    <FloatButton Icon="add"
+                                 OnClick="()=>showAddTag=true">
+                    </FloatButton>
+                </MWindowItem>
+                <MWindowItem Transition=""
+                             ReverseTransition="">
+                    <FloatButton Icon="mdi:mdi-pencil"
+                                 OnClick="@(() => To("write?Template=true"))">
+                    </FloatButton>
+                </MWindowItem>
+            </MWindow>
+        </MobileContent>
+    </MultiSizeDisplay>
+</FloatArea>

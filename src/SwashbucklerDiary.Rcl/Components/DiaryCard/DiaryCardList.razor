@@ -1,44 +1,60 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits CardListComponentBase<DiaryModel>
 
-<div class="diary-card-list">
-    <div class="card-list__wrap">
-        <div class="@InternalClass">
-            <CascadingValue Value="options"
-                            IsFixed="true">
-                <Virtualize Items="InternalValue"
-                            ItemSize="100"
-                            Context="item"
-                            OverscanCount="30">
-                    <DiaryCard @key="item.Id"
-                               Value="item"
-                               OnClick="ClickCard"
-                               OnMenu="OpenMenu">
-                    </DiaryCard>
-                </Virtualize>
-            </CascadingValue>
-        </div>
-        @if (ShowStatisticsCard)
-        {
-            <MultiSizeDisplay MdAndUp="true">
-                <DesktopContent>
-                    <div class="card-list__sidebar diary-card-list__sidebar">
-                        <DiaryStatisticsCard Value="Value"></DiaryStatisticsCard>
-                    </div>
-                </DesktopContent>
-            </MultiSizeDisplay>
-        }
-    </div>
-
-    <EmptyResult Show="Value.Count == 0"
-                 Text="@(NotFoundText ?? I18n.T("No diary"))">
-    </EmptyResult>
+<div class="@InternalClass">
+    <CascadingValue Value="options"
+                    IsFixed="true">
+        <Virtualize @ref="virtualize"
+                    ItemsProvider="LoadItemsAsync"
+                    ItemSize="100"
+                    Context="item"
+                    OverscanCount="30">
+            <ItemContent>
+                <DiaryCard @key="item.Id"
+                           Value="item"
+                           Class="card-item"
+                           OnClick="ClickCard"
+                           OnMenu="OpenMenu">
+                </DiaryCard>
+            </ItemContent>
+            <EmptyContent>
+                @if (EmptyContent is not null)
+                {
+                    @EmptyContent
+                }
+                else
+                {
+                    <AppEmptyState Title="@I18n.T("No related diaries were found.")"
+                                   Text="@I18n.T("Start capturing your moments, write your first diary.")">
+                        <ActionsContent>
+                            @if (EmptyActionsContent is not null)
+                            {
+                                @EmptyActionsContent
+                            }
+                            else
+                            {
+                                <CustomMButton Rounded
+                                               Tonal
+                                               Color="primary"
+                                               Href="write">
+                                    @I18n.T("To create")
+                                </CustomMButton>
+                            }
+                        </ActionsContent>
+                    </AppEmptyState>
+                }
+            </EmptyContent>
+            <Placeholder>
+                <MSkeletonLoader Class="card-item app-shadow"
+                                 Type="list-item, list-item-three-line">
+                </MSkeletonLoader>
+            </Placeholder>
+        </Virtualize>
+    </CascadingValue>
 </div>
 
 <SelectTagsDialog @bind-Visible="showSelectTag"
                   @bind-Value="SelectedTags"
-                  Items="Tags"
-                  ItemsChanged="TagsChanged"
                   OnSave="SaveSelectTags">
 </SelectTagsDialog>
 
@@ -52,17 +68,26 @@
               Value="exportDiaries">
 </ExportDialog>
 
-<RadioDialog @bind-Value="SortItem"
+<RadioDialog @bind-Value="sortKey"
              @bind-Visible="showSort"
              OnChange="SortChanged"
              TItem="string"
              TItemValue="string"
              Title="@(I18n.T("Sort"))"
-             Items="SortItems"
+             Items="SortKeys"
              ItemText="it => I18n.TForOrder(it)">
 </RadioDialog>
 
-<MultiSizeMenu @bind-Visible="showMenu"
-           DynamicListItems="menuItems"
-           ActivatorAttributes="menuActivatorAttributes">
+<MultiSizeMenu @bind-Visible="ShowMenu"
+               EntryListItems="menuItems"
+               ActivatorAttributes="menuActivatorAttributes">
 </MultiSizeMenu>
+
+@code {
+    private string? InternalClass => new CssBuilder()
+        .Add("card-list")
+        .Add("diary-card-list__icon--hidden", !showIcon)
+        .Add("diary-card-list__tags--hidden", !showTags)
+        .Add("diary-card-list__location--hidden", !showLocation)
+        .ToString();
+}

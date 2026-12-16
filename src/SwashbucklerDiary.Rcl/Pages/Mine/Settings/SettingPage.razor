@@ -2,17 +2,17 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("Setting"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Setting"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
-    <div class="text-h6 setting-title">
-        @(I18n.T("General"))
-    </div>
+<ScrollContainer Class="overflow-sm-initial">
+    <MSubheader>
+        <wc-auto-scroll-text>@(I18n.T("General"))</wc-auto-scroll-text>
+    </MSubheader>
 
-    <MCard Class="mb-5"
-           Elevation="0"
+    <MCard Class="mb-4 elevation-0-xs-only"
            Rounded="@("lg")">
         <MList Class="py-0">
             <MListItem OnClick="@(() => To("updateSetting"))">
@@ -29,8 +29,6 @@
                 </MListItemAction>
             </MListItem>
 
-            <MDivider Class="mx-5"></MDivider>
-
             <MListItem OnClick="@(() => To("permissionSetting"))">
                 <MListItemIcon>
                     <MIcon>
@@ -44,8 +42,6 @@
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-
-            <MDivider Class="mx-5"></MDivider>
 
             <MListItem OnClick="@(() => showClearCache = true)">
                 <MListItemIcon>
@@ -71,12 +67,11 @@
         </MList>
     </MCard>
 
-    <div class="text-h6 setting-title">
-        @(I18n.T("Display"))
-    </div>
+    <MSubheader>
+        <wc-auto-scroll-text>@(I18n.T("Display"))</wc-auto-scroll-text>
+    </MSubheader>
 
-    <MCard Class="mb-5"
-           Elevation="0"
+    <MCard Class="mb-4 elevation-0-xs-only"
            Rounded="@("lg")">
         <MList Class="py-0">
             <MListItem OnClick="@(() => To("indexSetting"))">
@@ -92,7 +87,7 @@
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-            <MDivider Class="mx-5"></MDivider>
+
             <MListItem OnClick="@(() => To("calendarSetting"))">
                 <MListItemIcon>
                     <MIcon>
@@ -106,13 +101,7 @@
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-        </MList>
-    </MCard>
 
-    <MCard Class="mb-5"
-           Elevation="0"
-           Rounded="@("lg")">
-        <MList Class="py-0">
             <MListItem OnClick="@(() => To("diarySetting"))">
                 <MListItemIcon>
                     <MIcon>
@@ -126,7 +115,7 @@
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-            <MDivider Class="mx-5"></MDivider>
+
             <MListItem OnClick="@(() => To("templateSetting"))">
                 <MListItemIcon>
                     <MIcon>
@@ -140,7 +129,7 @@
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-            <MDivider Class="mx-5"></MDivider>
+
             <MListItem OnClick="@(() => To("alertSetting"))">
                 <MListItemIcon>
                     <MIcon>
@@ -154,7 +143,7 @@
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-            <MDivider Class="mx-5"></MDivider>
+
             <MListItem OnClick="@(() => To("diaryCardSetting"))">
                 <MListItemIcon>
                     <MIcon>
@@ -168,31 +157,14 @@
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-            <MDivider Class="mx-5 hidden-sm-and-down"></MDivider>
-            <MListItem Class="hidden-sm-and-down">
-                <MListItemIcon>
-                    <MIcon>
-                        show_chart
-                    </MIcon>
-                </MListItemIcon>
-                <MListItemContent>
-                    <wc-auto-scroll-text>@(I18n.T("Statistics card"))</wc-auto-scroll-text>
-                </MListItemContent>
-                <MListItemAction>
-                    <SettingSwitch @bind-Value="showStatisticsCard"
-                                   SettingKey="@nameof(Setting.StatisticsCard)">
-                    </SettingSwitch>
-                </MListItemAction>
-            </MListItem>
         </MList>
     </MCard>
 
-    <div class="text-h6 setting-title">
-        @(I18n.T("Other"))
-    </div>
+    <MSubheader>
+        <wc-auto-scroll-text>@(I18n.T("Other"))</wc-auto-scroll-text>
+    </MSubheader>
 
-    <MCard Class="mb-5"
-           Elevation="0"
+    <MCard Class="elevation-0-xs-only"
            Rounded="@("lg")">
         <MList Class="py-0">
             <MListItem OnClick="@(() => To("urlScheme"))">
@@ -209,7 +181,7 @@
                 </MListItemAction>
             </MListItem>
 
-            <MDivider Class="mx-5"></MDivider>
+            
 
             <MListItem>
                 <MListItemIcon>
@@ -232,7 +204,7 @@
                 </MListItemAction>
             </MListItem>
 
-            <MDivider Class="mx-5"></MDivider>
+            
 
             <MListItem OnClick="@(() => To("appLockSetting"))">
                 <MListItemIcon>
@@ -249,10 +221,9 @@
             </MListItem>
         </MList>
     </MCard>
-
 </ScrollContainer>
 
-<CustomMDialog @bind-MyValue="showClearCache"
+<CustomMDialog @bind-Value="showClearCache"
                ContentClass="rounded-lg"
                MaxWidth="420">
     <MCard>

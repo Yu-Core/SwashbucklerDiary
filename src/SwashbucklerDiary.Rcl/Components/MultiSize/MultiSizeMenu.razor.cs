@@ -6,11 +6,13 @@ namespace SwashbucklerDiary.Rcl.Components
 {
     public partial class MultiSizeMenu : DialogComponentBase
     {
-        private CustomMBottomSheet? mBottomSheetExtension;
+        private CustomMBottomSheet? customMBottomSheet;
 
         private MMenu? mMenu;
 
-        private List<DynamicListItem> previousDynamicListItems = [];
+        private List<EntryListItem> previousEntryListItems = [];
+
+        private List<EntryListItem> internalEntryListItems = [];
 
         protected Dictionary<string, object> previousActivatorAttributes = [];
 
@@ -21,7 +23,7 @@ namespace SwashbucklerDiary.Rcl.Components
         public RenderFragment<ActivatorProps> ActivatorContent { get; set; } = default!;
 
         [Parameter]
-        public List<DynamicListItem> DynamicListItems { get; set; } = [];
+        public List<EntryListItem> EntryListItems { get; set; } = [];
 
         [Parameter]
         public Dictionary<string, object> ActivatorAttributes { get; set; } = [];
@@ -36,19 +38,25 @@ namespace SwashbucklerDiary.Rcl.Components
         public StringNumber? MenuNudgeBottom { get; set; }
 
         public Dictionary<string, object> InternalActivatorAttributes
-            => (IsDesktop ? mMenu?.ActivatorAttributes : mBottomSheetExtension?.ActivatorAttributes) ?? [];
+            => (IsDesktop ? mMenu?.ActivatorAttributes : customMBottomSheet?.ActivatorAttributes) ?? [];
 
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
-            if (previousDynamicListItems != DynamicListItems)
+
+            if (previousEntryListItems != EntryListItems)
             {
-                DynamicListItems.ForEach(item =>
+                internalEntryListItems = [];
+                foreach (var item in EntryListItems)
                 {
-                    var onClick = item.OnClick;
-                    item.OnClick = EventCallback.Factory.Create(this, () => HandleOnContentClick(onClick));
-                });
-                previousDynamicListItems = DynamicListItems;
+                    var newItem = new EntryListItem(item)
+                    {
+                        OnClick = EventCallback.Factory.Create(this, () => HandleOnContentClick(item.OnClick))
+                    };
+                    internalEntryListItems.Add(newItem);
+                }
+
+                previousEntryListItems = EntryListItems;
             }
 
             if (previousActivatorAttributes != ActivatorAttributes)
@@ -93,9 +101,9 @@ namespace SwashbucklerDiary.Rcl.Components
 
             if (IsDesktop)
             {
-                if (mBottomSheetExtension is not null)
+                if (customMBottomSheet is not null)
                 {
-                    await mBottomSheetExtension.HandleOnOutsideClickAsync();
+                    await customMBottomSheet.HandleOnOutsideClickAsync();
                 }
             }
             else

@@ -3,11 +3,14 @@ namespace SwashbucklerDiary.Rcl.Essentials
     public class NavigateController : INavigateController
     {
         protected IAppLifecycle _appLifecycle;
+        public const string StackBottomRelativePath = "default";
 
         public bool DisableNavigate { get; set; }
 
         public event Action<HistoryAction>? OnHistoryActionAdded;
         public event Action<Func<HistoryAction, bool>>? OnHistoryActionRemoved;
+        public event Action<AboutNavigationAction>? OnAboutNavigationActionAdded;
+        public event Action<Func<AboutNavigationAction, bool>>? OnAboutNavigationActionRemoved;
         public event Action<string>? OnPageCacheRemoved;
         public event Action? OnBackPressed;
 
@@ -16,31 +19,41 @@ namespace SwashbucklerDiary.Rcl.Essentials
             _appLifecycle = appLifecycle;
         }
 
-        public void AddHistoryAction(Action action, bool preventNavigation = true, bool isDialog = false)
-            => AddHistoryAction(action, null, preventNavigation, isDialog);
+        public void AddHistoryAction(Func<bool> action)
+            => AddHistoryAction(action, null);
 
-        public void AddHistoryAction(Func<Task> func, bool preventNavigation = true, bool isDialog = false)
-            => AddHistoryAction(null, func, preventNavigation, isDialog);
+        public void AddHistoryAction(Func<Task<bool>> asyncAction)
+            => AddHistoryAction(null, asyncAction);
 
-        public void RemoveHistoryAction(Action action)
+        public void RemoveHistoryAction(Func<bool> action)
             => RemoveHistoryAction(it => it.Action == action);
 
-        public void RemoveHistoryAction(Func<Task> func)
-            => RemoveHistoryAction(it => it.Func == func);
+        public void RemoveHistoryAction(Func<Task<bool>> asyncAction)
+            => RemoveHistoryAction(it => it.AsyncAction == asyncAction);
+
+        public void AddAboutNavigationAction(Action<NavigationActionContext> action)
+            => AddAboutNavigationAction(action, null);
+
+        public void AddAboutNavigationAction(Func<NavigationActionContext, Task> func)
+            => AddAboutNavigationAction(null, func);
+
+        public void RemoveAboutNavigationAction(Action<NavigationActionContext> action)
+            => RemoveAboutNavigationAction(it => it.Action == action);
+
+        public void RemoveAboutNavigationAction(Func<NavigationActionContext, Task> func)
+            => RemoveAboutNavigationAction(it => it.Func == func);
 
         public void RemovePageCache(string url)
         {
             OnPageCacheRemoved?.Invoke(url);
         }
 
-        private void AddHistoryAction(Action? action = null, Func<Task>? func = null, bool preventNavigation = true, bool isDialog = false)
+        private void AddHistoryAction(Func<bool>? action = null, Func<Task<bool>>? asyncAction = null)
         {
             var historyAction = new HistoryAction()
             {
-                PreventNavigation = preventNavigation,
-                IsDialog = isDialog,
                 Action = action,
-                Func = func
+                AsyncAction = asyncAction
             };
             OnHistoryActionAdded?.Invoke(historyAction);
         }
@@ -48,6 +61,21 @@ namespace SwashbucklerDiary.Rcl.Essentials
         private void RemoveHistoryAction(Func<HistoryAction, bool> func)
         {
             OnHistoryActionRemoved?.Invoke(func);
+        }
+
+        private void AddAboutNavigationAction(Action<NavigationActionContext>? action = null, Func<NavigationActionContext, Task>? func = null)
+        {
+            var aboutNavigationAction = new AboutNavigationAction()
+            {
+                Action = action,
+                Func = func
+            };
+            OnAboutNavigationActionAdded?.Invoke(aboutNavigationAction);
+        }
+
+        private void RemoveAboutNavigationAction(Func<AboutNavigationAction, bool> func)
+        {
+            OnAboutNavigationActionRemoved?.Invoke(func);
         }
 
         public void BackPressed()

@@ -9,7 +9,7 @@ namespace SwashbucklerDiary.Rcl.Components
 {
     public partial class ExportDialog : DialogComponentBase
     {
-        private List<DynamicListItem> items = [];
+        private List<EntryListItem> items = [];
 
         [Inject]
         protected IDiaryFileManager DiaryFileManager { get; set; } = default!;
@@ -23,20 +23,16 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public List<DiaryModel> Value { get; set; } = [];
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
-            LoadView();
-        }
+            base.InitializeDefaults();
 
-        private void LoadView()
-        {
             items =
             [
-                new(this,"Txt", "description", ExportTxtAsync),
-                new(this,"Md", "markdown", ExportMdAsync),
-                new(this,"Json", "file_json", ExportJsonAsync),
-                new(this,"Xlsx", "mdi:mdi-microsoft-excel", ExportXlsxAsync),
+                new(this,"description", "Txt", ExportTxtAsync),
+                new(this,"markdown", "Md", ExportMdAsync),
+                new(this,"file_json", "Json", ExportJsonAsync),
+                new(this,"mdi:mdi-microsoft-excel", "Xlsx", ExportXlsxAsync),
             ];
         }
 

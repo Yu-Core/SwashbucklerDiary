@@ -1,4 +1,5 @@
 using SqlSugar;
+using SwashbucklerDiary.Rcl.Models;
 using System.Linq.Expressions;
 
 namespace SwashbucklerDiary.Rcl.Repository
@@ -13,5 +14,11 @@ namespace SwashbucklerDiary.Rcl.Repository
         Task<bool> UpdateAsync(T entity, Expression<Func<T, object>> columns);
 
         Task<bool> UpdateAsync(List<T> updateObjs, Expression<Func<T, object>> columns);
+
+        Task<List<T>> GetListAsync(Expression<Func<T, bool>>? expression, List<SortOption<T>>? sortOptions);
+
+        Task<List<T>> GetVirtualizeListAsync(VirtualizeQueryParameters parameters, SortOption<T> sortOption, Expression<Func<T, bool>>? expression);
+
+        Task<List<T>> GetVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<T>> sortOptions, Expression<Func<T, bool>>? expression);
     }
 }

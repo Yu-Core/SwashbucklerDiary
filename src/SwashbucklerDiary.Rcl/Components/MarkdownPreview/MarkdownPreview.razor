@@ -14,14 +14,12 @@
                     Src="@previewImageSrc">
 </PreviewImageDialog>
 
-<CustomMNavigationDrawer MyValue="MobileOutline"
-                         MyValueChanged="InternalMobileOutlineChanged"
-                         Right="RightOutline"
-                         Fixed
-                         Temporary
-                         Touchless>
-    <div style="display: flex;flex-direction: column;height:100%;">
-        <MyAppBar>
+<CustomMDialogDrawer Value="MobileOutline"
+                     ValueChanged="MobileOutlineChanged"
+                     Right="RightOutline"
+                     Eager>
+    <div class="d-flex flex-column fill-height">
+        <AppBar>
             <MToolbarTitle Class="font-weight-bold flex-grow-1">
                 <wc-auto-scroll-text>@I18n.T("Outline")</wc-auto-scroll-text>
             </MToolbarTitle>
@@ -29,14 +27,14 @@
                      OnClick="CloseMobileOutline">
                 <MIcon>close</MIcon>
             </MButton>
-        </MyAppBar>
-        <ScrollContainer ContentClass="pa-0">
-            <div @ref="moblieOutlineElement"
+        </AppBar>
+        <ScrollContainer>
+            <div @ref="mobileOutlineElement"
                  style="display: block !important;">
             </div>
         </ScrollContainer>
     </div>
-</CustomMNavigationDrawer>
+</CustomMDialogDrawer>
 
 @code {
     private string? InternalClass => new CssBuilder()

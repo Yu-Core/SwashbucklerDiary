@@ -1,0 +1,56 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+@inherits DialogComponentBase
+
+<MMenu Value="Visible"
+       ValueChanged="InternalVisibleChanged"
+       Rounded="@("lg")"
+       MaxWidth="384"
+       Auto="Auto"
+       Top="Top"
+       Bottom="Bottom"
+       Left="Left"
+       Right="Right"
+       OffsetX="OffsetX"
+       OffsetY="OffsetY"
+       NudgeTop="@InternalNudgeTop"
+       NudgeBottom="@InternalNudgeBottom"
+       NudgeLeft="@InternalNudgeLeft"
+       NudgeRight="@InternalNudgeRight"
+       CloseOnContentClick="false"
+       Eager>
+    <ActivatorContent>
+        @ActivatorContent(context)
+    </ActivatorContent>
+    <ChildContent>
+        <MCard Rounded="@("lg")">
+            <SwiperTabItems Pagination>
+                @foreach (var items in internalEntryListItems.Where(it => it.Show).Chunk(10))
+                {
+                    <SwiperTabItem Style="height:auto;">
+                        <div class="mobile-menu-container">
+                            @foreach (var item in items)
+                            {
+                                <div class="menu-item">
+                                    <div class="content-container"
+                                         @onclick="item.OnClick">
+                                        <MButton Class="surface mb-2"
+                                                 Width="56"
+                                                 Height="56"
+                                                 Icon="true">
+                                            <MIcon Class="text--secondary">@(item.Icon)</MIcon>
+                                        </MButton>
+                                        <div class="title-container text-caption" style="width:100%;">
+                                            <wc-auto-scroll-text class="justify-center" style="width:100%;">
+                                                @(I18n.T(item.Title))
+                                            </wc-auto-scroll-text>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </SwiperTabItem>
+                }
+            </SwiperTabItems>
+        </MCard>
+    </ChildContent>
+</MMenu>

@@ -1,0 +1,73 @@
+@namespace SwashbucklerDiary.Rcl.Components
+
+<MultiSizeDisplay>
+    <MobileContent>
+        @if (InternalMobile)
+        {
+            @GenToolbar()
+        }
+    </MobileContent>
+    <DesktopContent>
+        @if (InternalDesktop)
+        {
+            if (DesktopOnlyTitle)
+            {
+                <MCard Class="@DesktopClass"
+                       Style="@Style"
+                       Elevation="0"
+                       Color="transparent">
+                    @if (ChildContent is not null)
+                    {
+                        @ChildContent
+                    }
+                    else if (!string.IsNullOrEmpty(Title))
+                    {
+                        <MCardTitle Class="pb-0" Style="margin-top:10px;">
+                            <wc-auto-scroll-text>@Title</wc-auto-scroll-text>
+                        </MCardTitle>
+                    }
+                </MCard>
+            }
+            else
+            {
+                @GenToolbar()
+            }
+        }
+    </DesktopContent>
+</MultiSizeDisplay>
+
+@code {
+    private string DesktopClass => new CssBuilder()
+                .Add("pa-4")
+                .Add(Class)
+                .ToString();
+
+    private string? ToolbarStyle => StyleBuilder.Create()
+                .Add("flex-grow:0;")
+                .Add(Style)
+                .ToString();
+
+    private RenderFragment GenToolbar() => __builder =>
+    {
+        <MToolbar Class="@Class" Style="@ToolbarStyle" Elevation="0">
+            @if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else
+            {
+                <MButton Icon="true"
+                         IconName="keyboard_arrow_left"
+                         OnClick="OnClick">
+                </MButton>
+
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <MToolbarTitle Class="font-weight-bold flex-grow-1">
+                        <wc-auto-scroll-text>@Title</wc-auto-scroll-text>
+                    </MToolbarTitle>
+                }
+            }
+        </MToolbar>
+    };
+}

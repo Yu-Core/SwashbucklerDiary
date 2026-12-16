@@ -1,4 +1,3 @@
-using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Extensions;
 using SwashbucklerDiary.Rcl.Services;
@@ -29,9 +28,6 @@ namespace SwashbucklerDiary.Rcl.Components
         [CascadingParameter]
         public DiaryCardListOptions DiaryCardListOptions { get; set; } = default!;
 
-        [Parameter]
-        public EventCallback<DiaryModel> OnClick { get; set; }
-
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -53,12 +49,8 @@ namespace SwashbucklerDiary.Rcl.Components
             SetContent();
         }
 
-        private string MenuIconClass => new CssBuilder()
-            .Add("card__menu")
-            .Add("card-list__selected-menu", IsActive)
-            .ToString();
-
-        private bool IsActive => Value.Id == DiaryCardListOptions.SelectedItemValue.Id;
+        private bool IsActive => Value.Id == DiaryCardListOptions.SelectedItemValue.Id
+            && DiaryCardListOptions.ShowMenu;
 
         private string? TimeFormat => DiaryCardListOptions.TimeFormat;
 
@@ -74,14 +66,6 @@ namespace SwashbucklerDiary.Rcl.Components
                 (title, text) = Value.GetDisplayTitleAndContent(Markdown || !AutoTitle);
                 weatherIcon = string.IsNullOrWhiteSpace(Value.Weather) ? null : GlobalConfiguration.GetWeatherIcon(Value.Weather);
                 moodIcon = string.IsNullOrWhiteSpace(Value.Mood) ? null : GlobalConfiguration.GetMoodIcon(Value.Mood);
-            }
-        }
-
-        private async Task HandeOnClick()
-        {
-            if (OnClick.HasDelegate)
-            {
-                await OnClick.InvokeAsync(Value);
             }
         }
     }

@@ -3,13 +3,14 @@
 
 <MultiSizeDisplay>
     <MobileContent>
-        <CustomMBottomSheet MyValue="Visible"
-                            MyValueChanged="InternalVisibleChanged"
-                            ContentClass="rounded-t-lg">
-            <MCard Class="rounded-t-lg py-2">
+        <CustomMBottomSheet Value="Visible"
+                            ValueChanged="InternalVisibleChanged"
+                            ContentClass="rounded-t-lg surface-container-low">
+            <MCard Class="rounded-t-lg py-2"
+                   Elevation="0">
                 <MList>
                     <div @onclick="HandleOnCancel">
-                        @foreach (var item in DynamicListItems)
+                        @foreach (var item in EntryListItems)
                         {
                             @if (item.Show)
                             {
@@ -21,11 +22,9 @@
                                         </MIcon>
                                     </MListItemIcon>
                                     <MListItemContent>
-                                        <wc-auto-scroll-text>@(I18n.T(item.Text))</wc-auto-scroll-text>
+                                        <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
                                     </MListItemContent>
                                 </MListItem>
-
-                                <MDivider></MDivider>
                             }
                         }
                     </div>
@@ -35,7 +34,7 @@
                                  Depressed="true"
                                  Large="true"
                                  Class="text-subtitle-1"
-                                 Color="rgba(var(--m-theme-surface-container-high))"
+                                 Color="surface-container-high"
                                  OnClick="HandleOnCancel">
                             @(I18n.T("Cancel"))
                         </MButton>
@@ -45,8 +44,8 @@
         </CustomMBottomSheet>
     </MobileContent>
     <DesktopContent>
-        <CustomMDialog MyValue="Visible"
-                       MyValueChanged="InternalVisibleChanged"
+        <CustomMDialog Value="Visible"
+                       ValueChanged="InternalVisibleChanged"
                        ContentClass="rounded-lg"
                        MaxWidth="420">
             <MCard>
@@ -58,14 +57,14 @@
                         <MIcon>close</MIcon>
                     </MButton>
                 </MCardTitle>
-                <MCardText>
-                    <div @onclick="HandleOnCancel">
-                        @foreach (var item in DynamicListItems)
+                <MCardText Class="px-0">
+                    <MList Class="py-0" @onclick="HandleOnCancel">
+                        @foreach (var item in EntryListItems)
                         {
                             @if (item.Show)
                             {
                                 <MListItem @key="item"
-                                           Class="px-0"
+                                           Class="px-6"
                                            OnClick="item.OnClick">
                                     <MListItemIcon Class="my-3">
                                         <MIcon>
@@ -74,13 +73,13 @@
                                     </MListItemIcon>
                                     <MListItemContent>
                                         <MListItemTitle>
-                                            <wc-auto-scroll-text>@(I18n.T(item.Text))</wc-auto-scroll-text>
+                                            <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
                                         </MListItemTitle>
                                     </MListItemContent>
                                 </MListItem>
                             }
                         }
-                    </div>
+                    </MList>
                 </MCardText>
             </MCard>
         </CustomMDialog>

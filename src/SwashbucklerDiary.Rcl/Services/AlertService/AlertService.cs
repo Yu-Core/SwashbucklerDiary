@@ -24,38 +24,38 @@ namespace SwashbucklerDiary.Rcl.Services
             _navigateController = navigateController;
         }
 
-        public Task EnqueueSnackbarAsync(string? message) => EnqueueSnackbarAsync(null, message);
+        public Task EnqueueSnackbarAsync(string? message, int? timeout = null) => EnqueueSnackbarAsync(null, message, AlertTypes.None, timeout);
 
-        public Task EnqueueSnackbarAsync(string? title, string? message) => EnqueueSnackbarAsync(title, message, AlertTypes.None);
+        public Task EnqueueSnackbarAsync(string? title, string? message, int? timeout = null) => EnqueueSnackbarAsync(title, message, AlertTypes.None, timeout);
 
-        private async Task EnqueueSnackbarAsync(string? title, string? message, AlertTypes type)
+        private async Task EnqueueSnackbarAsync(string? title, string? message, AlertTypes type, int? timeout = null)
         {
-            int timeout = _settingService.Get(s => s.AlertTimeout);
+            int timeout2 = timeout ?? _settingService.Get(s => s.AlertTimeout);
             await _popupService.EnqueueSnackbarAsync(new()
             {
                 Title = title,
                 Content = message,
                 Type = type,
-                Timeout = timeout < 1 ? 2000 : timeout,
+                Timeout = timeout2,
                 Closeable = _breakpointService.Breakpoint.SmAndUp
             }).ConfigureAwait(false);
         }
 
-        public Task ErrorAsync(string? message) => ErrorAsync(null, message);
+        public Task ErrorAsync(string? message, int? timeout = null) => ErrorAsync(null, message, timeout);
 
-        public Task ErrorAsync(string? title, string? message) => EnqueueSnackbarAsync(title, message, AlertTypes.Error);
+        public Task ErrorAsync(string? title, string? message, int? timeout = null) => EnqueueSnackbarAsync(title, message, AlertTypes.Error, timeout);
 
-        public Task InfoAsync(string? message) => InfoAsync(null, message);
+        public Task InfoAsync(string? message, int? timeout = null) => InfoAsync(null, message, timeout);
 
-        public Task InfoAsync(string? title, string? message) => EnqueueSnackbarAsync(title, message, AlertTypes.Info);
+        public Task InfoAsync(string? title, string? message, int? timeout = null) => EnqueueSnackbarAsync(title, message, AlertTypes.Info, timeout);
 
-        public Task SuccessAsync(string? message) => SuccessAsync(null, message);
+        public Task SuccessAsync(string? message, int? timeout = null) => SuccessAsync(null, message, timeout);
 
-        public Task SuccessAsync(string? title, string? message) => EnqueueSnackbarAsync(title, message, AlertTypes.Success);
+        public Task SuccessAsync(string? title, string? message, int? timeout = null) => EnqueueSnackbarAsync(title, message, AlertTypes.Success, timeout);
 
-        public Task WarningAsync(string? message) => WarningAsync(null, message);
+        public Task WarningAsync(string? message, int? timeout = null) => WarningAsync(null, message, timeout);
 
-        public Task WarningAsync(string? title, string? message) => EnqueueSnackbarAsync(title, message, AlertTypes.Warning);
+        public Task WarningAsync(string? title, string? message, int? timeout = null) => EnqueueSnackbarAsync(title, message, AlertTypes.Warning, timeout);
 
         public void StartLoading(string? content = null, bool opacity = true)
         {

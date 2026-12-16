@@ -10,6 +10,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [EditorRequired]
         [Parameter]
-        public List<DynamicListItem> DynamicListItems { get; set; } = [];
+        public List<EntryListItem> EntryListItems { get; set; } = [];
     }
 }

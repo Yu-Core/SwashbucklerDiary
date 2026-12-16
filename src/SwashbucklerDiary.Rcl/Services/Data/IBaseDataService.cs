@@ -1,3 +1,4 @@
+using SwashbucklerDiary.Rcl.Models;
 using System.Linq.Expressions;
 
 namespace SwashbucklerDiary.Rcl.Services
@@ -43,5 +44,9 @@ namespace SwashbucklerDiary.Rcl.Services
         Task<int> CountAsync(Expression<Func<TEntity, bool>> expression);
 
         Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression);
+
+        Task<List<TEntity>> QueryVirtualizeListAsync(VirtualizeQueryParameters parameters, SortOption<TEntity> sortOption, Expression<Func<TEntity, bool>>? expression = null);
+
+        Task<List<TEntity>> QueryVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<TEntity>> sortOptions, Expression<Func<TEntity, bool>>? expression = null);
     }
 }

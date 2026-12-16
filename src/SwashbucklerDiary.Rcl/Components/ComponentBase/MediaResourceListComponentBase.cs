@@ -5,12 +5,15 @@ using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
+using System.Linq.Expressions;
 
 namespace SwashbucklerDiary.Rcl.Components
 {
     public abstract class MediaResourceListComponentBase : MyComponentBase
     {
         protected bool showMenu;
+
+        protected bool showUsedSituation;
 
         protected readonly int loadCount = 20;
 
@@ -22,7 +25,7 @@ namespace SwashbucklerDiary.Rcl.Components
 
         protected List<ResourceModel> loadedItems = [];
 
-        protected List<DynamicListItem> menuItems = [];
+        protected List<EntryListItem> menuItems = [];
 
         protected Dictionary<string, object> menuActivatorAttributes = [];
 
@@ -68,11 +71,16 @@ namespace SwashbucklerDiary.Rcl.Components
             }
         }
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
+            base.InitializeDefaults();
 
-            LoadView();
+            menuItems =
+            [
+                new(this, "file_export", "View Used", ViewUsed),
+                new(this, "mdi:mdi-tray-arrow-down", "Save", Save),
+                new(this, "mdi:mdi-delete-outline", "Delete", Delete)
+            ];
         }
 
         protected void OnLoad(InfiniteScrollLoadEventArgs args)
@@ -94,16 +102,6 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             return Value.Skip(loadedItems.Count).Take(requestCount).ToList();
-        }
-
-        private void LoadView()
-        {
-            menuItems =
-            [
-                new(this, "View Used", "file_export", ViewReferenced),
-                new(this, "Save", "mdi:mdi-tray-arrow-down", Save),
-                new(this, "Delete", "mdi:mdi-delete-outline", Delete)
-            ];
         }
 
         private async Task Delete()
@@ -151,7 +149,7 @@ namespace SwashbucklerDiary.Rcl.Components
             await PlatformIntegration.SaveFileAsync(filePath);
         }
 
-        private async Task ViewReferenced()
+        private async Task ViewUsed()
         {
             if (SelectedItem.ResourceUri is null)
             {
@@ -172,7 +170,7 @@ namespace SwashbucklerDiary.Rcl.Components
             }
             else if (count > 1)
             {
-                To($"resourceDetails?id={SelectedItem.ResourceUri}");
+                showUsedSituation = true;
             }
         }
 
@@ -184,6 +182,13 @@ namespace SwashbucklerDiary.Rcl.Components
             SelectedItem = args.value;
             menuActivatorAttributes = args.activatorAttributes;
             showMenu = true;
+        }
+
+        protected Expression<Func<DiaryModel, bool>> BuildUsedSituationExpression()
+        {
+            Expression<Func<DiaryModel, bool>> expression
+                = it => it.Resources.Any(r => r.ResourceUri == SelectedItem.ResourceUri);
+            return expression;
         }
     }
 }

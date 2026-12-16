@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Options;
-using SwashbucklerDiary.Rcl.Services;
+﻿using Microsoft.Extensions.Options;
 using SwashbucklerDiary.Shared;
 
 namespace SwashbucklerDiary.Rcl.Pages
@@ -15,27 +13,12 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private bool showDefaultTemplate;
 
-        private List<TagModel> tags = [];
-
         private static readonly Dictionary<string, UseTemplateKind> useTemplateKindItems = new()
         {
             { "Cover", UseTemplateKind.Cover },
             { "Insert", UseTemplateKind.Insert },
         };
 
-        [Inject]
-        private ITagService TagService { get; set; } = default!;
-
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-
-            if (firstRender)
-            {
-                tags = await TagService.QueryAsync();
-                StateHasChanged();
-            }
-        }
 
         protected override void ReadSettings()
         {

@@ -1,15 +1,17 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web.Virtualization;
 using SqlSugar;
 using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Rcl.Extensions;
 using SwashbucklerDiary.Rcl.Models;
+using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
 using System.Linq.Expressions;
 
 namespace SwashbucklerDiary.Rcl.Pages
 {
-    public partial class SearchPage : DiariesPageComponentBase
+    public partial class SearchPage : ImportantComponentBase
     {
         private bool showTags;
 
@@ -29,11 +31,23 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private string? search;
 
+        private DateOnly minDate;
+
+        private DateOnly maxDate;
+
         private readonly string scrollContainerId = $"scroll-container-{Guid.NewGuid():N}";
 
         private string scrollContainerSelector = string.Empty;
 
-        private List<DynamicListItem> filterItems = [];
+        private List<EntryListItem> filterItems = [];
+
+        private DiaryCardList? diaryCardList;
+
+        [Inject]
+        private IDiaryService DiaryService { get; set; } = default!;
+
+        [Inject]
+        private IGlobalConfiguration GlobalConfiguration { get; set; } = default!;
 
         [Parameter]
         [SupplyParameterFromQuery]
@@ -43,22 +57,35 @@ namespace SwashbucklerDiary.Rcl.Pages
         {
             base.OnInitialized();
 
+            InitQuery();
+        }
+
+        protected override void InitializeDefaults()
+        {
+            base.InitializeDefaults();
+
             scrollContainerSelector = $"#{scrollContainerId}";
-            LoadQuery();
-            LoadView();
+            filterItems =
+            [
+                new(this,"Tag",()=>showTags=true,()=>IsTagsFiltered),
+                new(this,"Weather",()=>showWeather=true,()=>IsWeatherFiltered),
+                new(this,"Mood",()=>showMood=true,()=>IsMoodFiltered),
+                new(this,"Location",()=>showLocation=true,()=>IsLocationFiltered),
+                new(this,"File",()=>showFileTypes=true,()=>IsFileTypeFiltered),
+                new(this,"Time",()=>showTime=true,()=>IsTimeFiltered),
+            ];
         }
 
         protected override void RegisterWatchers(PropertyWatcher watcher)
         {
             base.RegisterWatchers(watcher);
 
-            watcher.Watch<List<TagModel>>(nameof(SelectedTags), UpdateDiariesAndStateHasChangedAsync)
-                   .Watch<List<string>>(nameof(SelectedWeathers), UpdateDiariesAndStateHasChangedAsync)
-                   .Watch<List<string>>(nameof(SelectedMoods), UpdateDiariesAndStateHasChangedAsync)
-                   .Watch<List<string>>(nameof(SelectedLocations), UpdateDiariesAndStateHasChangedAsync)
-                   .Watch<List<MediaResource>>(nameof(SelectedFileTypes), UpdateDiariesAndStateHasChangedAsync)
-                   .Watch<DateFilterForm>(nameof(DateFilterForm), UpdateDiariesAndStateHasChangedAsync)
-                   .Watch<SearchFilterConditionForm>(nameof(SearchFilterConditionForm), UpdateDiariesAndStateHasChangedAsync);
+            watcher.Watch<List<TagModel>>(nameof(SelectedTags), UpdateDiariesAsync)
+                   .Watch<List<string>>(nameof(SelectedWeathers), UpdateDiariesAsync)
+                   .Watch<List<string>>(nameof(SelectedMoods), UpdateDiariesAsync)
+                   .Watch<List<string>>(nameof(SelectedLocations), UpdateDiariesAsync)
+                   .Watch<List<MediaResource>>(nameof(SelectedFileTypes), UpdateDiariesAsync)
+                   .Watch<SearchFilterConditionForm>(nameof(SearchFilterConditionForm), UpdateDiariesAsync);
         }
 
         protected override void ReadSettings()
@@ -68,18 +95,16 @@ namespace SwashbucklerDiary.Rcl.Pages
             showIconText = SettingService.Get(it => it.DiaryIconText);
         }
 
-        protected override async Task UpdateDiariesAsync()
+        protected override async Task OnResume()
         {
-            Expression<Func<DiaryModel, bool>> exp = CreateExpression();
-            var diaries = await DiaryService.QueryDiariesAsync(exp);
+            await base.OnResume();
 
-            Diaries = diaries.OrderByDescending(it => it.CreateTime)
-                .ToList();
+            await RefreshDiaryCardListAsync();
         }
 
-        private DateOnly MinDate => DateFilterForm.GetDateMinValue();
+        private DateOnly MinDate => minDate;
 
-        private DateOnly MaxDate => DateFilterForm.GetDateMaxValue();
+        private DateOnly MaxDate => maxDate;
 
         private bool IsTagsFiltered => SelectedTags.Count > 0;
 
@@ -127,20 +152,13 @@ namespace SwashbucklerDiary.Rcl.Pages
             set => SetValue(value);
         }
 
-        private DateFilterForm DateFilterForm
-        {
-            get => GetValue<DateFilterForm>(new())!;
-            set => SetValue(value);
-        }
-
-
         private SearchFilterConditionForm SearchFilterConditionForm
         {
             get => GetValue<SearchFilterConditionForm>(new())!;
             set => SetValue(value);
         }
 
-        private void LoadQuery()
+        private void InitQuery()
         {
             if (!string.IsNullOrEmpty(Query))
             {
@@ -148,24 +166,8 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
         }
 
-        private void LoadView()
-        {
-            filterItems =
-            [
-                new(this,"Tag",()=>showTags=true,()=>IsTagsFiltered),
-                new(this,"Weather",()=>showWeather=true,()=>IsWeatherFiltered),
-                new(this,"Mood",()=>showMood=true,()=>IsMoodFiltered),
-                new(this,"Location",()=>showLocation=true,()=>IsLocationFiltered),
-                new(this,"File",()=>showFileTypes=true,()=>IsFileTypeFiltered),
-                new(this,"Time",()=>showTime=true,()=>IsTimeFiltered),
-            ];
-        }
-
-        private async Task UpdateDiariesAndStateHasChangedAsync()
-        {
-            await UpdateDiariesAsync();
-            StateHasChanged();
-        }
+        private Task UpdateDiariesAsync()
+            => RefreshDiaryCardListAsync();
 
         private async Task ClearFilter()
         {
@@ -174,11 +176,24 @@ namespace SwashbucklerDiary.Rcl.Pages
             SetValueWithNoEffect<List<string>>([], nameof(SelectedMoods));
             SetValueWithNoEffect<List<string>>([], nameof(SelectedLocations));
             SetValueWithNoEffect<List<MediaResource>>([], nameof(SelectedFileTypes));
-            SetValueWithNoEffect<DateFilterForm>(new(), nameof(DateFilterForm));
-            await UpdateDiariesAsync();
+            minDate = default;
+            maxDate = default;
+            await RefreshDiaryCardListAsync();
         }
 
-        private Expression<Func<DiaryModel, bool>> CreateExpression()
+        private async ValueTask<ItemsProviderResult<DiaryModel>> LoadDiariesAsync(ItemsProviderRequest request, List<SortOption<DiaryModel>> sortOptions)
+        {
+            var parameters = new VirtualizeQueryParameters
+            {
+                StartIndex = request.StartIndex,
+                Count = request.Count
+            };
+            var expression = BuildQueryExpression();
+            var diaries = await DiaryService.QueryVirtualizeListAsync(parameters, sortOptions, expression);
+            return new ItemsProviderResult<DiaryModel>(diaries, parameters.TotalItemCount);
+        }
+
+        private Expression<Func<DiaryModel, bool>> BuildQueryExpression()
         {
             var expable = Expressionable.Create<DiaryModel>();
 
@@ -275,6 +290,45 @@ namespace SwashbucklerDiary.Rcl.Pages
         {
             showFilterCondition = false;
             SearchFilterConditionForm = form;
+        }
+
+        private async Task RefreshDiaryCardListAsync()
+        {
+            if (diaryCardList is not null)
+            {
+                await diaryCardList.RefreshDataAsync();
+            }
+        }
+
+        private async Task RemoveSelectedTag(TagModel tag)
+        {
+            SelectedTags.Remove(tag);
+            await UpdateDiariesAsync();
+        }
+
+        private async Task RemoveSelectedWeather(string weather)
+        {
+            SelectedWeathers.Remove(weather);
+            await UpdateDiariesAsync();
+        }
+
+        private async Task RemoveSelectedMood(string mood)
+        {
+            SelectedMoods.Remove(mood);
+            await UpdateDiariesAsync();
+        }
+
+        private async Task RemoveSelectedLocation(string location)
+        {
+            SelectedLocations.Remove(location);
+            await UpdateDiariesAsync();
+        }
+
+        private Task ResetTimeFilter()
+        {
+            minDate = default;
+            maxDate = default;
+            return UpdateDiariesAsync();
         }
     }
 }

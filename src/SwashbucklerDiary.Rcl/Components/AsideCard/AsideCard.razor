@@ -1,0 +1,11 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+
+<MCard Class="sidebar-card elevation-0-xs-only pa-4"
+       Rounded="@("lg")">
+    @ChildContent
+</MCard>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

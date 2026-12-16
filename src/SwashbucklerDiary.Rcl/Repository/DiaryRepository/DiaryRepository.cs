@@ -1,4 +1,6 @@
 using SqlSugar;
+using SwashbucklerDiary.Rcl.Extensions;
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
 using System.Linq.Expressions;
@@ -73,24 +75,22 @@ namespace SwashbucklerDiary.Rcl.Repository
                 .ToListAsync();
         }
 
-        public override Task<List<DiaryModel>> GetListAsync()
+        public override Task<List<DiaryModel>> GetVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<DiaryModel>> sortOptions, Expression<Func<DiaryModel, bool>>? expression)
         {
             return Context.Queryable<DiaryModel>()
                 .Includes(it => it.Tags)
                 .Includes(it => it.Resources)
-                .OrderByDescending(it => it.CreateTime)
-                .ToListAsync();
+                .WhereIF(expression != null, expression)
+                .OrderBy(sortOptions)
+                .ToVirtualizeListAsync(parameters);
         }
 
-        public override Task<List<DiaryModel>> GetListAsync(Expression<Func<DiaryModel, bool>> expression)
-            => InternalGetListAsync(Context, expression);
-
-        private static Task<List<DiaryModel>> InternalGetListAsync(ISqlSugarClient context, Expression<Func<DiaryModel, bool>> expression)
+        private static Task<List<DiaryModel>> InternalGetListAsync(ISqlSugarClient context, Expression<Func<DiaryModel, bool>>? expression = null)
         {
             return context.Queryable<DiaryModel>()
                 .Includes(it => it.Tags)
                 .Includes(it => it.Resources)
-                .Where(expression)
+                .WhereIF(expression != null, expression)
                 .OrderByDescending(it => it.CreateTime)
                 .ToListAsync();
         }
@@ -266,6 +266,38 @@ namespace SwashbucklerDiary.Rcl.Repository
 
             return true;
         }
+
+        public Task<List<DiaryModel>> GetListIncludesAsync()
+            => GetListIncludesAsync(null, null);
+
+        public Task<List<DiaryModel>> GetListIncludesAsync(Expression<Func<DiaryModel, bool>> expression)
+            => GetListIncludesAsync(expression, null);
+
+        public Task<List<DiaryModel>> GetListIncludesAsync(List<SortOption<DiaryModel>> sortOptions)
+            => GetListIncludesAsync(null, sortOptions);
+
+        public Task<List<DiaryModel>> GetListIncludesAsync(Expression<Func<DiaryModel, bool>>? expression, List<SortOption<DiaryModel>>? sortOptions)
+        {
+            return Context.Queryable<DiaryModel>()
+                .Includes(it => it.Tags)
+                .Includes(it => it.Resources)
+                .WhereIF(expression != null, expression)
+                .OrderByIF(sortOptions != null, sortOptions!)
+                .ToListAsync();
+        }
+
+        public async Task<DateOnly[]> GetDistinctDatesAsync(Expression<Func<DiaryModel, bool>>? expression = null)
+        {
+            var query = await Context.Queryable<DiaryModel>()
+                .WhereIF(expression != null, expression)
+                .OrderBy(it => it.CreateTime)
+                .Select(it => it.CreateTime.Date)   // 按天截断
+                .Distinct()
+                .ToListAsync();
+
+            return query.Select(DateOnly.FromDateTime).ToArray();
+        }
+
 #pragma warning restore CS0618 // 类型或成员已过时
     }
 }

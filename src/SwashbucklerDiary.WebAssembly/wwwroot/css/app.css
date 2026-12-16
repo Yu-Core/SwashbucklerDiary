@@ -35,7 +35,7 @@ code {
     color: #c02d76;
 }
 
-@media screen and (max-width:600px) {
+@media screen and (max-width: 599px) {
     .m-snackbar--pwa .m-snack__wrapper {
         border-radius: 12px !important;
         min-width: 344px !important;

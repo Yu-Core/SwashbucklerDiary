@@ -68,12 +68,14 @@ namespace SwashbucklerDiary.Rcl.Components
             }
         }
 
-        private void CloseSearch()
+        private bool CloseSearch()
         {
             InvokeAsync(async () =>
             {
                 await InternalVisibleChanged(false);
             });
+
+            return true;
         }
     }
 }

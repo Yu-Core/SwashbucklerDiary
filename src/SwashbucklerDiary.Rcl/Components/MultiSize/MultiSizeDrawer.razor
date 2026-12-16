@@ -1,0 +1,49 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+@inherits DialogComponentBase
+
+<MultiSizeDisplay>
+    <MobileContent>
+        <CustomMDialog Value="Visible"
+                       ValueChanged="InternalVisibleChanged"
+                       ContentStyle="display: flex;flex-direction: column;"
+                       Fullscreen="true"
+                       Eager="Eager"
+                       Transition="@MobileTransition"
+                       OnAfterShowContent="OnAfterShowContent"
+                       OnBeforeShowContent="OnBeforeShowContent"
+                       OnClose="OnClose">
+            @if (Title is not null)
+            {
+                <AppBar Title="@Title"
+                        OnClick="HandleOnCancel">
+                </AppBar>
+            }
+            @ChildContent
+        </CustomMDialog>
+    </MobileContent>
+    <DesktopContent>
+        <CustomMDialogDrawer Value="Visible"
+                             ValueChanged="InternalVisibleChanged"
+                             ContentStyle="display: flex;flex-direction: column;"
+                             Width="375"
+                             Right="true"
+                             Eager="Eager"
+                             OnAfterShowContent="OnAfterShowContent"
+                             OnBeforeShowContent="OnBeforeShowContent"
+                             OnClose="OnClose">
+            @if (Title is not null)
+            {
+                <AppBar>
+                    <MToolbarTitle Class="font-weight-bold flex-grow-1">
+                        <wc-auto-scroll-text>@Title</wc-auto-scroll-text>
+                    </MToolbarTitle>
+                    <MButton Icon="true"
+                             OnClick="HandleOnCancel">
+                        <MIcon>close</MIcon>
+                    </MButton>
+                </AppBar>
+            }
+            @ChildContent
+        </CustomMDialogDrawer>
+    </DesktopContent>
+</MultiSizeDisplay>

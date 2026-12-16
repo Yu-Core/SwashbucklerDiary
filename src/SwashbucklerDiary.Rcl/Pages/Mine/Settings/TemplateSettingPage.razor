@@ -2,13 +2,13 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("Template"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Template"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
-    <MCard Class="mb-5"
-           Elevation="0"
+<ScrollContainer Class="overflow-sm-initial">
+    <MCard Class="mb-4 elevation-0-xs-only"
            Rounded="@("lg")">
         <MList Class="py-0">
             <MListItem OnClick="() => showDefaultTemplate = true">
@@ -29,8 +29,6 @@
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-
-            <MDivider Class="mx-5"></MDivider>
 
             <MListItem>
                 <MListItemIcon>
@@ -54,8 +52,7 @@
             </MListItem>
         </MList>
     </MCard>
-    <MCard Class="mb-5"
-           Elevation="0"
+    <MCard Class="elevation-0-xs-only"
            Rounded="@("lg")">
         <MList Class="py-0">
             <MListItem OnClick="() => showUseTemplateMethod = true">
@@ -76,7 +73,7 @@
                         </wc-auto-scroll-text>
                     </MListItemSubtitle>
                 </MListItemContent>
-                
+
                 <MListItemAction>
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
@@ -95,6 +92,5 @@
 </RadioDialog>
 
 <SelectTemplateDialog @bind-Visible="showDefaultTemplate"
-                      @bind-Tags="tags"
                       OnOK="SetDefaultTemplateAsync">
 </SelectTemplateDialog>

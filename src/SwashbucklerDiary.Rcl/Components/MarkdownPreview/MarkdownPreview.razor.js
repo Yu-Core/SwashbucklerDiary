@@ -1,6 +1,5 @@
 import { previewImage } from '../../js/previewMediaElement.js';
-import { fixMobileOutlientClick } from '../../js/markdown/fixMarkdownOutline.js'
-import { renderOutline } from './VditorMarkdownPreview.razor.js'
+import { fixOutineClick, fixMobileOutlientClick } from '../../js/markdown/fixMarkdownOutline.js'
 import { renderLinkCards } from '../../js/link-card.js'
 
 function handleCopy(dotNetCallbackRef, element) {
@@ -30,7 +29,7 @@ function afterMarkdown(dotNetCallbackRef, element, options) {
     handleUrlScheme(element, options.schemes);
 
     renderOutline(element, options.outlineElement);
-    renderMobileOutline(dotNetCallbackRef, element, options.moblieOutlineElement);
+    renderMobileOutline(dotNetCallbackRef, element, options.mobileOutlineElement);
 
     if (options.linkCard) {
         handleLinkCard(element, options.proxyUrl);
@@ -93,13 +92,22 @@ function handleLinkBase(element, linkBase) {
     })
 }
 
-function renderMobileOutline(dotNetCallbackRef, previewElement, moblieOutlineElement) {
-    if (!previewElement || !moblieOutlineElement) {
+function renderOutline(previewElement, outlineElement) {
+    if (!previewElement || !outlineElement) {
         return;
     }
 
-    Vditor.outlineRender(previewElement, moblieOutlineElement);
-    fixMobileOutlientClick(dotNetCallbackRef, moblieOutlineElement.firstElementChild, previewElement);
+    Vditor.outlineRender(previewElement, outlineElement);
+    fixOutineClick(outlineElement.firstElementChild, previewElement);
+}
+
+function renderMobileOutline(dotNetCallbackRef, previewElement, mobileOutlineElement) {
+    if (!previewElement || !mobileOutlineElement) {
+        return;
+    }
+
+    Vditor.outlineRender(previewElement, mobileOutlineElement);
+    fixMobileOutlientClick(dotNetCallbackRef, mobileOutlineElement.firstElementChild, previewElement);
 }
 
 function handleLinkCard(element, proxyUrl) {
@@ -130,4 +138,4 @@ function handleLinkCard(element, proxyUrl) {
     renderLinkCards(links, options);
 }
 
-export { afterMarkdown, renderOutline }
+export { afterMarkdown }

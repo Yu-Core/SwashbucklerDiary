@@ -1,0 +1,17 @@
+::deep .screenshot {
+    background-color: rgba(var(--m-theme-surface));
+}
+
+::deep .vditor-reset {
+    overflow: initial;
+}
+
+    ::deep .vditor-reset img {
+        cursor: pointer;
+    }
+
+@media (min-width: 600px) {
+    ::deep .body-card {
+        min-height: calc(var(--safe-area-height) - 56px - 16px * 3);
+    }
+}

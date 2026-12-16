@@ -1,0 +1,51 @@
+@namespace SwashbucklerDiary.Rcl.Components
+@using Masa.Blazor.Components.ItemGroup
+@inherits MyComponentBase
+
+<div class="@InternalClass">
+    <CustomMChipGroup Style="min-width: 0;"
+                      Column="column"
+                      CenterActive
+                      ShowArrows="true"
+                      Max="0"
+                      IsOverflowingChanged="HandleIsOverflowingChanged">
+        @ChildContent
+        @if (column)
+        {
+            <CascadingValue TValue="MItemGroupBase" Value="null">
+                <MChip Class="px-1"
+                       Small
+                       IsActive="false"
+                       OnClick="ExpandOrCollapse">
+                    <MIcon Class="@IconClass"
+                           Size="18">
+                        keyboard_arrow_down
+                    </MIcon>
+                </MChip>
+            </CascadingValue>
+        }
+    </CustomMChipGroup>
+
+    @if (!column && isOverflowing)
+    {
+        <MChip Class="my-2 ms-2 px-1 flex-none"
+               Small
+               IsActive="false"
+               OnClick="ExpandOrCollapse">
+            <MIcon Class="@IconClass"
+                   Size="18">
+                keyboard_arrow_down
+            </MIcon>
+        </MChip>
+    }
+</div>
+
+@code {
+    string InternalClass => new CssBuilder()
+        .Add(Class)
+        .Add("d-flex")
+        .ToString();
+    string IconClass => new CssBuilder()
+        .Add("rotate-icon", column)
+        .ToString();
+}

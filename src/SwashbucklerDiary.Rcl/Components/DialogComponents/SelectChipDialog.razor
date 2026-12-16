@@ -2,8 +2,8 @@
 @typeparam TValue
 @inherits DialogComponentBase
 
-<CustomMDialog MyValue="Visible"
-               MyValueChanged="InternalVisibleChanged"
+<CustomMDialog Value="Visible"
+               ValueChanged="InternalVisibleChanged"
                ContentClass="rounded-lg"
                MaxWidth="420"
                Scrollable="true">
@@ -23,7 +23,7 @@
                 <MIcon>close</MIcon>
             </MButton>
         </MCardTitle>
-        <MCardText Class="scroll-show pb-0 mb-5">
+        <MCardText Class="pb-0 mb-5">
             <MChipGroup Value="internalValue"
                         ValueChanged="InternalValueChanged"
                         Values="internalValues"
@@ -39,7 +39,8 @@
                            Filter="InternalShowText"
                            Outlined="!InternalShowText"
                            OnClick="CloseOnContentClick">
-                        <MIcon Left="InternalShowText">
+                        <MIcon Left="InternalShowText"
+                               Size="@IconSize">
                             @InternalItemIcon(item)
                         </MIcon>
                         @InternalItemText(item)

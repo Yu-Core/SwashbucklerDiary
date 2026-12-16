@@ -1,4 +1,5 @@
 using SqlSugar;
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Repository;
 using SwashbucklerDiary.Shared;
 using System.Linq.Expressions;
@@ -9,6 +10,11 @@ namespace SwashbucklerDiary.Rcl.Services
     public class DiaryService : BaseDataService<DiaryModel>, IDiaryService
     {
         private readonly IDiaryRepository _iDiaryRepository;
+
+        private readonly List<SortOption<DiaryModel>> _defaultSortOptions =
+        [
+            new(it => it.CreateTime, false)
+        ];
 
         public DiaryService(IDiaryRepository iDiaryRepository)
         {
@@ -61,30 +67,56 @@ namespace SwashbucklerDiary.Rcl.Services
             return _iDiaryRepository.MovePrivacyDiariesAsync();
         }
 
-        public Task<List<DiaryModel>> QueryDiariesAsync()
+        public Task<List<DiaryModel>> QueryDiariesAsync(Expression<Func<DiaryModel, bool>>? expression = null)
         {
-            return QueryAsync(it => it.Template == null || it.Template == false);
+            return _iDiaryRepository.GetListIncludesAsync(BuildFilter(false, expression), _defaultSortOptions);
         }
 
-        public Task<List<DiaryModel>> QueryDiariesAsync(Expression<Func<DiaryModel, bool>> expression)
+        public Task<List<DiaryModel>> QueryDiariesAsync(Expression<Func<DiaryModel, bool>>? expression, List<SortOption<DiaryModel>> sortOptions)
+        {
+            return _iDiaryRepository.GetListIncludesAsync(BuildFilter(false, expression), sortOptions);
+        }
+
+        public Task<List<DiaryModel>> QueryTemplatesAsync(Expression<Func<DiaryModel, bool>>? expression = null)
+        {
+            return _iDiaryRepository.GetListIncludesAsync(BuildFilter(true, expression), _defaultSortOptions);
+        }
+
+        public Task<List<DiaryModel>> QueryTemplatesAsync(Expression<Func<DiaryModel, bool>>? expression, List<SortOption<DiaryModel>> sortOptions)
+        {
+            return _iDiaryRepository.GetListIncludesAsync(BuildFilter(true, expression), sortOptions);
+        }
+
+        public Task<List<DiaryModel>> QueryDiaryVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<DiaryModel>> sortOptions, Expression<Func<DiaryModel, bool>>? expression = null)
+        {
+            return QueryVirtualizeListAsync(parameters, sortOptions, BuildFilter(false, expression));
+        }
+
+        public Task<List<DiaryModel>> QueryTemplateVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<DiaryModel>> sortOptions, Expression<Func<DiaryModel, bool>>? expression = null)
+        {
+            return QueryVirtualizeListAsync(parameters, sortOptions, BuildFilter(true, expression));
+        }
+
+        private static Expression<Func<DiaryModel, bool>> BuildFilter(
+            bool isTemplate,
+            Expression<Func<DiaryModel, bool>>? expression = null)
         {
             var expable = Expressionable.Create<DiaryModel>();
-            expable.And(expression);
-            expable.And(it => it.Template == null || it.Template == false);
-            return QueryAsync(expable.ToExpression());
+
+            if (isTemplate)
+                expable.And(it => it.Template);
+            else
+                expable.And(it => it.Template == null || it.Template == false);
+
+            if (expression != null)
+                expable.And(expression);
+
+            return expable.ToExpression();
         }
 
-        public Task<List<DiaryModel>> QueryTemplatesAsync()
+        public Task<DateOnly[]> QueryDistinctDatesAsync(Expression<Func<DiaryModel, bool>>? expression = null)
         {
-            return QueryAsync(it => it.Template);
-        }
-
-        public Task<List<DiaryModel>> QueryTemplatesAsync(Expression<Func<DiaryModel, bool>> expression)
-        {
-            var expable = Expressionable.Create<DiaryModel>();
-            expable.And(expression);
-            expable.And(it => it.Template);
-            return QueryAsync(expable.ToExpression());
+            return _iDiaryRepository.GetDistinctDatesAsync(expression);
         }
     }
 }

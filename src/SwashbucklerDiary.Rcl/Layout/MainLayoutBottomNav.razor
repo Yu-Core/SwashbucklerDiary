@@ -1,36 +1,29 @@
 @namespace SwashbucklerDiary.Rcl.Layout
 @inherits MainLayoutNavBase
 
-@if (IsPermanentPath)
-{
-    <link href="@cssHref" rel="stylesheet" />
-}
-
 <MBottomNavigation InputValue="Show"
                    Class="@Class"
-                   ActiveClass="material-symbols_active"
-                   Style="background-color:rgba(var(--m-theme-surface));"
+                   ActiveClass="material-symbols_active font-weight-bold"
+                   Style="background-color:rgba(var(--m-theme-surface));justify-content:space-evenly;"
                    Mandatory="true"
                    Routable
                    App="true">
     @foreach (var item in Items)
     {
-        <MButton Ripple="false"
+        <MButton Class="text-subtitle-1"
+                 Ripple="false"
+                 Text
                  Href="@item.Href">
-            <MIcon>
-                @item.Icon
-            </MIcon>
+            <wc-auto-scroll-text>@I18n.T(item.Title)</wc-auto-scroll-text>
         </MButton>
     }
 </MBottomNavigation>
 
 @code {
-    private readonly static string cssHref = $"./_content/{Rcl.Essentials.StaticWebAssets.RclAssemblyName}/css/extend/masa-blazor-extend-enqueued-snackbars.css";
-
     private bool Show => BreakpointService.Breakpoint.Xs && IsPermanentPath;
 
     private string Class => new CssBuilder()
-        .Add("justify-space-around")
+        .Add("elevation-0")
         .Add("m-bottom-navigation-hidden", !Show)
         .ToString();
 }

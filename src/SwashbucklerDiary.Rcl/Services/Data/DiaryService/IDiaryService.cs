@@ -1,3 +1,4 @@
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Shared;
 using System.Linq.Expressions;
 
@@ -19,12 +20,15 @@ namespace SwashbucklerDiary.Rcl.Services
 
         Task<bool> MovePrivacyDiariesAsync();
 
-        Task<List<DiaryModel>> QueryDiariesAsync();
+        Task<List<DiaryModel>> QueryDiariesAsync(Expression<Func<DiaryModel, bool>>? expression = null);
+        Task<List<DiaryModel>> QueryDiariesAsync(Expression<Func<DiaryModel, bool>>? expression, List<SortOption<DiaryModel>> sortOptions);
 
-        Task<List<DiaryModel>> QueryDiariesAsync(Expression<Func<DiaryModel, bool>> expression);
+        Task<List<DiaryModel>> QueryTemplatesAsync(Expression<Func<DiaryModel, bool>>? expression = null);
+        Task<List<DiaryModel>> QueryTemplatesAsync(Expression<Func<DiaryModel, bool>>? expression, List<SortOption<DiaryModel>> sortOptions);
 
-        Task<List<DiaryModel>> QueryTemplatesAsync();
+        Task<List<DiaryModel>> QueryDiaryVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<DiaryModel>> sortOptions, Expression<Func<DiaryModel, bool>>? expression = null);
+        Task<List<DiaryModel>> QueryTemplateVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<DiaryModel>> sortOptions, Expression<Func<DiaryModel, bool>>? expression = null);
 
-        Task<List<DiaryModel>> QueryTemplatesAsync(Expression<Func<DiaryModel, bool>> expression);
+        Task<DateOnly[]> QueryDistinctDatesAsync(Expression<Func<DiaryModel, bool>>? expression = null);
     }
 }

@@ -23,6 +23,8 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private string? privacyModeEntrancePasswordSalt;
 
+        private string? searchText;
+
         private bool showLanguage;
 
         private bool showTheme;
@@ -37,21 +39,17 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private bool showprivacyModeEntrancePasswordDialog;
 
-        private int diaryCount;
-
-        private long wordCount;
-
-        private int activeDayCount;
-
-        private int imageCount;
-
-        private int audioCount;
-
-        private int videoCount;
+        private Dictionary<string, int> statisticalData = new()
+        {
+            { "Diary count", 0 },
+            { "Total word count", 0 },
+            { "Active days", 0 },
+            { "Image count", 0 },
+            { "Audio count", 0 },
+            { "Video count", 0 },
+        };
 
         private MediaResourcePath? avatarResourceInfo;
-
-        private ScrollContainer scrollContainer = default!;
 
         private static readonly Dictionary<string, Theme> themeItems = new()
         {
@@ -60,11 +58,11 @@ namespace SwashbucklerDiary.Rcl.Pages
             { "Dark", Theme.Dark },
         };
 
-        private Dictionary<string, List<DynamicListItem>> ViewLists = [];
+        private List<EntryListItem> entryLists = [];
 
-        private List<DynamicListItem> FeedbackTypes = [];
+        private List<EntryListItem> feedbackTypes = [];
 
-        private Dictionary<string, string> FeedbackTypeDatas = [];
+        private Dictionary<string, string> feedbackTypeDatas = [];
 
         [Inject]
         protected IDiaryService DiaryService { get; set; } = default!;
@@ -87,20 +85,6 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Inject]
         private IMediaResourceManager MediaResourceManager { get; set; } = default!;
 
-        protected override void OnInitialized()
-        {
-            base.OnInitialized();
-
-            LoadView();
-        }
-
-        protected override async Task OnInitializedAsync()
-        {
-            await LoadViewAsync();
-
-            await base.OnInitializedAsync();
-        }
-
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             await base.OnAfterRenderAsync(firstRender);
@@ -111,6 +95,39 @@ namespace SwashbucklerDiary.Rcl.Pages
 
                 StateHasChanged();
             }
+        }
+
+        protected override void InitializeDefaults()
+        {
+            base.InitializeDefaults();
+
+            entryLists =
+            [
+                new(this, "mdi:mdi-folder-sync-outline", "Backup", () => To("backups")),
+                new(this, "mdi:mdi-export", "Export", () => To("export")),
+                new(this, "mdi:mdi-hexagon-slice-3", "Privacy mode", TryToPrivacyMode, ()=>!hidePrivacyModeEntrance || privacyMode),
+                new(this, "mdi:mdi-cog-outline", "Setting", () => To("setting")),
+                new(this, "language", "Language", () => showLanguage = true),
+                new(this, "dark_mode", "Night mode", () => showTheme = true),
+                new(this, "trophy", "Achievement", () => To("achievement")),
+                new(this, "location_on", "Location", () => To("location")),
+                new(this, "build", "Fix Tool", () => To("fixTool")),
+                new(this, "mail", "Contact us", () => showFeedback = true),
+                new(this, "info", "About", () => To("about")),
+            ];
+            feedbackTypes =
+            [
+                new(this, "mail", "Email", SendMail),
+                new(this, "mdi:mdi-github", "Github", ToGithub),
+                new(this, "mdi:mdi-qqchat", "QQ Group", OpenQQGroup),
+            ];
+        }
+
+        protected override async Task InitializeDefaultsAsync()
+        {
+            await base.InitializeDefaultsAsync();
+
+            feedbackTypeDatas = await StaticWebAssets.ReadRclJsonAsync<Dictionary<string, string>>("json/feedback-type/feedback-type.json");
         }
 
         protected override async Task OnResume()
@@ -135,59 +152,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             privacyModeEntrancePasswordSalt = SettingService.Get(s => s.PrivacyModeEntrancePasswordSalt);
         }
 
-        private void LoadView()
-        {
-            ViewLists = new()
-            {
-                {
-                    "Data",
-                    new()
-                    {
-                        new(this, "Backup","mdi:mdi-folder-sync-outline",() => To("backups")),
-                        new(this, "Export","mdi:mdi-export",() => To("export")),
-                        new(this, "Privacy mode","mdi:mdi-hexagon-slice-3",TryToPrivacyMode,()=>!hidePrivacyModeEntrance || privacyMode),
-                    }
-                },
-                {
-                    "Setting",
-                    new()
-                    {
-                        new(this,"Setting","mdi:mdi-cog-outline",() => To("setting")),
-                        new(this,"Language","language",() => showLanguage = true),
-                        new(this,"Night mode","dark_mode",() => showTheme = true),
-                    }
-                },
-                {
-                    "Feature",
-                    new()
-                    {
-                        new(this, "Achievement","trophy",() => To("achievement")),
-                        new(this, "Location","location_on",() => To("locationSetting")),
-                    }
-                },
-                {
-                    "Other",
-                    new()
-                    {
-                        new(this,"Fix Tool","build",() => To("fixTool")),
-                        new(this,"Contact us","mail",() => showFeedback = true),
-                        new(this,"About","info",() => To("about")),
-                    }
-                }
-            };
-            FeedbackTypes =
-            [
-                new(this, "Email","mail",SendMail),
-                new(this, "Github","mdi:mdi-github",ToGithub),
-                new(this, "QQ Group","mdi:mdi-qqchat",OpenQQGroup),
-            ];
-        }
-
-        private async Task LoadViewAsync()
-        {
-            FeedbackTypeDatas = await StaticWebAssets.ReadRclJsonAsync<Dictionary<string, string>>("json/feedback-type/feedback-type.json");
-        }
-
         private async Task LanguageChanged(string value)
         {
             I18n.SetCulture(new(value));
@@ -196,7 +160,7 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task SendMail()
         {
-            var mail = FeedbackTypeDatas["Email"];
+            var mail = feedbackTypeDatas["Email"];
             try
             {
                 bool isSuccess = await PlatformIntegration.SendEmail(I18n.T("Swashbuckler diary feedback"), null, [mail]);
@@ -216,7 +180,7 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task ToGithub()
         {
-            var githubUrl = FeedbackTypeDatas["Github"];
+            var githubUrl = feedbackTypeDatas["Github"];
             await PlatformIntegration.OpenBrowser(githubUrl);
         }
 
@@ -241,13 +205,15 @@ namespace SwashbucklerDiary.Rcl.Pages
                 Logger.LogError(e, "JoinQQGroupError");
             }
 
-            var qqGroup = FeedbackTypeDatas["QQ Group"];
+            var qqGroup = feedbackTypeDatas["QQ Group"];
             await PlatformIntegration.SetClipboardAsync(qqGroup);
             await AlertService.SuccessAsync(I18n.T("The QQ group number has been copied to the clipboard."));
         }
 
-        private void Search(string? value)
+        private void Search()
         {
+            string? value = searchText;
+            searchText = null;
             string? queryParameters = string.IsNullOrWhiteSpace(value) ? null : $"?query={value}";
             To($"searchAppFeatures{queryParameters}");
         }
@@ -261,17 +227,17 @@ namespace SwashbucklerDiary.Rcl.Pages
         private async Task UpdateDiaryStatisticalDataAsync()
         {
             var diries = await DiaryService.QueryDiariesAsync();
-            diaryCount = diries.Count;
-            wordCount = diries.GetWordCount();
-            activeDayCount = diries.Select(it => DateOnly.FromDateTime(it.CreateTime)).Distinct().Count();
+            statisticalData["Diary count"] = diries.Count;
+            statisticalData["Total word count"] = diries.GetWordCount();
+            statisticalData["Active days"] = diries.Select(it => DateOnly.FromDateTime(it.CreateTime)).Distinct().Count();
         }
 
         private async Task UpdateResourceStatisticalDataAsync()
         {
             var resources = await ResourceService.QueryAsync();
-            imageCount = resources.Count(it => it.ResourceType == MediaResource.Image);
-            audioCount = resources.Count(it => it.ResourceType == MediaResource.Audio);
-            videoCount = resources.Count(it => it.ResourceType == MediaResource.Video);
+            statisticalData["Image count"] = resources.Count(it => it.ResourceType == MediaResource.Image);
+            statisticalData["Audio count"] = resources.Count(it => it.ResourceType == MediaResource.Audio);
+            statisticalData["Video count"] = resources.Count(it => it.ResourceType == MediaResource.Video);
         }
 
         private void TryToPrivacyMode()

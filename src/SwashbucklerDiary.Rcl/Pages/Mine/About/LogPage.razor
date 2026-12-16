@@ -2,11 +2,11 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar>
+<AppBar Mobile>
     <MButton Icon="true"
              OnClick="NavigateToBack">
         <MIcon>
-            arrow_back
+            keyboard_arrow_left
         </MIcon>
     </MButton>
 
@@ -36,52 +36,141 @@
         </MIcon>
     </MButton>
 
-    <MultiSizeMenu @bind-Visible="showMenu"
-               DynamicListItems="menuItems">
-        <ActivatorContent>
-            <MButton @attributes="@context.Attrs"
-                     Icon="true">
-                <MultiSizeDisplay>
-                    <DesktopContent>
-                        <MIcon>more_horiz</MIcon>
-                    </DesktopContent>
-                    <MobileContent>
-                        <MIcon>more_vert</MIcon>
-                    </MobileContent>
-                </MultiSizeDisplay>
-            </MButton>
-        </ActivatorContent>
-    </MultiSizeMenu>
-</MyAppBar>
+    <MButton Icon="true" OnClick="() => showMenu = true">
+        <MultiSizeDisplay>
+            <DesktopContent>
+                <MIcon>more_horiz</MIcon>
+            </DesktopContent>
+            <MobileContent>
+                <MIcon>more_vert</MIcon>
+            </MobileContent>
+        </MultiSizeDisplay>
+    </MButton>
+</AppBar>
 
-<ScrollContainer>
-    <div class="px-4 text-subtitle-1 user-select" style="word-wrap:break-word;">
-        <Virtualize Items="logs"
-                    ItemSize="150"
-                    Context="item"
-                    OverscanCount="30">
-            <div @key="item.Id">
-                <div class="mb-4 font-weight-bold">
-                    <span>@item.Timestamp</span>
-                    <span>[@item.LevelName]</span>
-                </div>
-                <div class="mb-10">
-                    @item.Message
-                    <br />
-                    @item.Exception
-                </div>
+<div class="page-layout">
+    <div class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Log file"))</wc-auto-scroll-text>
+                </MSubheader>
             </div>
-        </Virtualize>
+
+            <MList Class="pa-2 pt-0"
+                   Dense
+                   Slim>
+                @foreach (var item in statisticalData)
+                {
+                    <MListItem Class="rounded" Ripple="false">
+                        <MListItemContent Style="flex-basis:50%;">
+                            <MListItemTitle Class="text--secondary">
+                                <wc-auto-scroll-text>@(I18n.T(item.Key))</wc-auto-scroll-text>
+                            </MListItemTitle>
+                        </MListItemContent>
+
+                        <MListItemContent Class="ms-2" Style="flex-basis:50%;">
+                            <MListItemSubtitle>
+                                <wc-auto-scroll-text class="justify-end" style="width:100%;" text-ltr>@item.Value</wc-auto-scroll-text>
+                            </MListItemSubtitle>
+                        </MListItemContent>
+                    </MListItem>
+                }
+            </MList>
+
+            <MSpacer></MSpacer>
+
+            <div class="nav-card__actions pa-4" style="display: grid;grid-template-columns: 1fr;gap: 8px;">
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="()=>showFilter=!showFilter">
+                    <wc-auto-scroll-text>@I18n.T("Filter")</wc-auto-scroll-text>
+                </CustomMButton>
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="() => showMenu = true">
+                    <wc-auto-scroll-text>@I18n.T("More")</wc-auto-scroll-text>
+                </CustomMButton>
+            </div>
+        </MCard>
     </div>
+    <div class="page-layout__main">
+        <div class="hidden-xs-only pa-4">
+            <MCard Class="elevation-0-xs-only" Rounded="@("lg")">
+                <CustomMTextField @bind-Value="search"
+                                  TValue="string"
+                                  Solo="true"
+                                  Flat="true"
+                                  Clearable="true"
+                                  HideDetails="@("auto")"
+                                  Placeholder="@I18n.T("Search log content")"
+                                  PrependInnerIcon="search"
+                                  OnInput="UpdateLogsAsync">
+                </CustomMTextField>
+            </MCard>
+        </div>
+        <ScrollContainer Class="pt-0">
+            <div class="card-list text-subtitle-1 user-select" style="word-wrap:break-word;">
+                <Virtualize Items="logs"
+                            ItemSize="150"
+                            Context="item"
+                            OverscanCount="30">
+                    <ItemContent>
+                        <MCard @key="item.Id" Class="card-item pa-4 elevation-0-xs-only" Rounded="@("lg")">
+                            <div class="mb-2 font-weight-bold d-flex align-center flex-wrap">
+                                <span>@item.Timestamp</span>
+                                <MChip Class="ms-2 text-uppercase"
+                                       Small
+                                       Tonal
+                                       Color="@GetLevelColor(item.LevelName)">
+                                    @GetLevelName(item.LevelName)
+                                </MChip>
+                                <MSpacer></MSpacer>
+                                <MButton Icon
+                                         IconName="content_copy"
+                                         OnClick="() => CopyLogAsync(item)">
+                                </MButton>
+                            </div>
+                            <div>
+                                @item.Message
+                                <br />
+                                @item.Exception
+                            </div>
+                        </MCard>
+                    </ItemContent>
+                    <EmptyContent>
+                        @if (!IsSearchFiltered)
+                        {
+                            <AppEmptyState Title="@I18n.T("No related logs were found.")"
+                                           Text="@I18n.T("No bugs or key events have been captured yet.")">
+                            </AppEmptyState>
+                        }
+                    </EmptyContent>
+                    <Placeholder>
+                        <MSkeletonLoader Class="card-item app-shadow"
+                                         Type="list-item-three-line">
+                        </MSkeletonLoader>
+                    </Placeholder>
+                </Virtualize>
+            </div>
 
-    <EmptyResult Show="!logs.Any()"
-                 Text="@(IsSearchFiltered ? null:I18n.T("No logs"))">
-    </EmptyResult>
+        </ScrollContainer>
+    </div>
+</div>
 
-</ScrollContainer>
+<MultiSizeListDialog @bind-Visible="showMenu"
+                     Title="@(I18n.T("More"))"
+                     EntryListItems="menuItems">
+</MultiSizeListDialog>
 
 <DateFilterDialog @bind-Visible="showFilter"
-                  @bind-Value="dateFilterForm"
+                  @bind-MinDate="minDate"
+                  @bind-MaxDate="maxDate"
                   OnOK="UpdateLogsAsync"
                   OnReset="UpdateLogsAsync">
 </DateFilterDialog>
@@ -93,6 +182,6 @@
 </DeleteDialog>
 
 <MultiSizeListDialog @bind-Visible="showShare"
-                 Title="@(I18n.T("Choose how to Share"))"
-                 DynamicListItems="shareItems">
+                     Title="@(I18n.T("Choose how to Share"))"
+                     EntryListItems="shareItems">
 </MultiSizeListDialog>

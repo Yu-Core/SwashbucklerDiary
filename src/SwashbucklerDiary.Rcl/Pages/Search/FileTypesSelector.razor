@@ -1,0 +1,18 @@
+@namespace SwashbucklerDiary.Rcl.Pages.Search
+@inherits MyComponentBase
+
+<MChipGroup CenterActive
+            ShowArrows="true"
+            Max="0">
+    @foreach (var item in items)
+    {
+        bool isActive = Value.Contains(item.Value);
+        <MChip @key="item.Title"
+               Outlined="isActive"
+               Color="@(isActive ? "primary" : null)"
+               OnClick="item.OnClick"
+               IsActive="isActive">
+            <wc-auto-scroll-text>@I18n.T(item.Title)</wc-auto-scroll-text>
+        </MChip>
+    }
+</MChipGroup>

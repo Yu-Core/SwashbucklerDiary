@@ -2,87 +2,101 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar>
+<AppBar Mobile>
     <MButton Icon
              OnClick="NavigateToBack">
         <MIcon>
-            arrow_back
+            keyboard_arrow_left
         </MIcon>
     </MButton>
 
-    <MyTabs @bind-Value="tab"
+    <AppTabs @bind-Value="tab"
             Items="tabListItems">
-    </MyTabs>
+    </AppTabs>
 
     <MSpacer></MSpacer>
-</MyAppBar>
+</AppBar>
 
-<SwiperTabItems @bind-Value="tab">
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <MCard Class="mb-5 user-select pt-2"
-                   Elevation="0"
-                   Rounded="@("lg")">
-                <MCardTitle Class="text-h5 font-weight-bold py-sm-10" Style="justify-content:center;">
-                    @(I18n.T("Support the development of Swashbuckler Diary"))
-                </MCardTitle>
-                <MCardText Style="text-indent: 2em;">
-                    <SimpleMarkdownPreview Class="user-select text-body-2 text--secondary" 
-                                           Value="@whyDevelopDescription">
-                    </SimpleMarkdownPreview>
-                </MCardText>
-            </MCard>
+<div class="page-layout">
+    <nav class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Sponsor us"))</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
 
-            <MCard Class="mb-5"
-                   Elevation="0"
-                   Rounded="@("lg")">
-                <MList>
-                    @foreach (var item in sponsorTypeListItems)
-                    {
-                        <MListItem @key="item"
-                                   OnClick="item.OnClick">
-                            <MListItemIcon>
-                                <MIcon>
-                                    @(item.Icon)
-                                </MIcon>
-                            </MListItemIcon>
-                            <MListItemContent>
-                                <wc-auto-scroll-text>@(I18n.T(item.Text))</wc-auto-scroll-text>
-                            </MListItemContent>
-                            <MListItemAction>
-                                <MIcon>chevron_right</MIcon>
-                            </MListItemAction>
-                        </MListItem>
+            <AppListTabs @bind-Value="tab"
+                         Items="tabListItems">
+            </AppListTabs>
 
-                        <MDivider Class="mx-5"></MDivider>
-                    }
+            <MSpacer></MSpacer>
+        </MCard>
+    </nav>
 
-                </MList>
-            </MCard>
-        </MContainer>
-    </SwiperTabItem>
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <MSubheader Class="mb-2">@(I18n.T("Thanks to the following sponsor"))</MSubheader>
-            <MCard Class="mb-5"
-                   Elevation="0"
-                   Rounded="@("lg")">
-                <MList>
-                    @foreach (var item in sponsors)
-                    {
-                        <MListItem>
-                            <MListItemContent>
-                                <wc-auto-scroll-text>@item</wc-auto-scroll-text>
-                            </MListItemContent>
-                        </MListItem>
-                    }
+    <div class="page-layout__main">
+        <SwiperTabItems @bind-Value="tab"
+                        Options="SwiperOptions.DesktopDefaultOptions">
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <MCard Class="user-select pa-sm-4 elevation-0-xs-only mb-4"
+                           Rounded="@("lg")">
+                        <MCardTitle Class="text-h5 font-weight-bold" Style="justify-content:center;">
+                            @(I18n.T("Support the development of Swashbuckler Diary"))
+                        </MCardTitle>
+                        <MCardText Style="text-indent: 2em;">
+                            <SimpleMarkdownPreview Class="user-select text-body-2 text--secondary"
+                                                   Value="@whyDevelopDescription">
+                            </SimpleMarkdownPreview>
+                        </MCardText>
+                    </MCard>
 
-                </MList>
-            </MCard>
-        </MContainer>
-    </SwiperTabItem>
-</SwiperTabItems>
+                    <MCard Class="elevation-0-xs-only"
+                           Rounded="@("lg")">
+                        <MList Class="py-0">
+                            @foreach (var item in sponsorTypeListItems)
+                            {
+                                <MListItem @key="item"
+                                           OnClick="item.OnClick">
+                                    <MListItemIcon>
+                                        <MIcon>
+                                            @(item.Icon)
+                                        </MIcon>
+                                    </MListItemIcon>
+                                    <MListItemContent>
+                                        <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
+                                    </MListItemContent>
+                                    <MListItemAction>
+                                        <MIcon>chevron_right</MIcon>
+                                    </MListItemAction>
+                                </MListItem>
+                            }
+
+                        </MList>
+                    </MCard>
+                </ScrollContainer>
+            </SwiperTabItem>
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <MCard Class="elevation-0-xs-only"
+                           Rounded="@("lg")">
+                        <MSubheader>@(I18n.T("Thanks to the following sponsor"))</MSubheader>
+                        <div class="pa-4 pt-0">
+                            <MChipGroup Column>
+                                @foreach (var item in sponsors)
+                                {
+                                    <MChip>
+                                        @item
+                                    </MChip>
+                                }
+                            </MChipGroup>
+                        </div>
+                    </MCard>
+                </ScrollContainer>
+            </SwiperTabItem>
+        </SwiperTabItems>
+    </div>
+</div>
 
 <PreviewImageDialog @bind-Visible="showPreviewImage" Src="@src"></PreviewImageDialog>

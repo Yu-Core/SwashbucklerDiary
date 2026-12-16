@@ -2,57 +2,79 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar>
-    <MyTabs @bind-Value="tab"
-            Items="tabListItems">
-    </MyTabs>
+<AppBar Mobile>
+    <AppTabs @bind-Value="tab"
+             Items="tabListItems">
+    </AppTabs>
 
     <MSpacer></MSpacer>
 
-    <MultiSizeMenu @bind-Visible="showMenu"
-                   DynamicListItems="menuItems">
-        <ActivatorContent>
-            <MButton @attributes="@context.Attrs"
-                     Icon="true">
-                <MultiSizeDisplay>
-                    <DesktopContent>
-                        <MIcon>more_horiz</MIcon>
-                    </DesktopContent>
-                    <MobileContent>
-                        <MIcon>more_vert</MIcon>
-                    </MobileContent>
-                </MultiSizeDisplay>
-            </MButton>
-        </ActivatorContent>
-    </MultiSizeMenu>
-</MyAppBar>
+    <MButton Icon="true"
+             OnClick="() => showMenu = true">
+        <MIcon>more_vert</MIcon>
+    </MButton>
+</AppBar>
 
-<SwiperTabItems @bind-Value="tab">
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <ImageWaterfall Value="imageResources"
-                            ScrollElementSelector="@($"#{context.Id}")">
-            </ImageWaterfall>
-        </MContainer>
-    </SwiperTabItem>
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <AudioResourceCardList Value="audioResources"
-                                   ScrollElementSelector="@($"#{context.Id}")">
-            </AudioResourceCardList>
-        </MContainer>
-    </SwiperTabItem>
-    <SwiperTabItem>
-        <MContainer Class="my-container"
-                    Fluid="true">
-            <VideoWaterfall Value="videoResources"
-                            ScrollElementSelector="@($"#{context.Id}")">
-            </VideoWaterfall>
-        </MContainer>
-    </SwiperTabItem>
-</SwiperTabItems>
+<div class="page-layout">
+    <nav class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("File"))</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
+
+            <AppListTabs @bind-Value="tab"
+                         Items="tabListItems">
+            </AppListTabs>
+
+            <MSpacer></MSpacer>
+
+            <div class="nav-card__actions pa-4">
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="() => showMenu = true">
+                    <wc-auto-scroll-text>@I18n.T("More")</wc-auto-scroll-text>
+                </CustomMButton>
+            </div>
+        </MCard>
+    </nav>
+
+    <div class="page-layout__main">
+        <SwiperTabItems @bind-Value="tab"
+                        Options="SwiperOptions.DesktopDefaultOptions">
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <ImageWaterfall Value="imageResources"
+                                    ScrollElementSelector="@($"#{context.Id}")">
+                    </ImageWaterfall>
+                </ScrollContainer>
+            </SwiperTabItem>
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <AudioResourceCardList Value="audioResources"
+                                           ScrollElementSelector="@($"#{context.Id}")">
+                    </AudioResourceCardList>
+                </ScrollContainer>
+            </SwiperTabItem>
+            <SwiperTabItem>
+                <ScrollContainer Class="swiper-scroll-container">
+                    <VideoWaterfall Value="videoResources"
+                                    ScrollElementSelector="@($"#{context.Id}")">
+                    </VideoWaterfall>
+                </ScrollContainer>
+            </SwiperTabItem>
+        </SwiperTabItems>
+    </div>
+</div>
+
+<MultiSizeListDialog @bind-Visible="showMenu"
+                     Title="@(I18n.T("More"))"
+                     EntryListItems="menuItems">
+</MultiSizeListDialog>
 
 <DeleteDialog @bind-Visible="showDelete"
               Title="@(I18n.T("Delete"))"

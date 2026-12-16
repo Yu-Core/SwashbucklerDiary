@@ -1,8 +1,4 @@
-body {
-    padding-top: var(--sait);
-    padding-bottom: var(--saib);
-    padding-left: var(--sail);
-    padding-right: var(--sair);
+:root {
     --sait: var(--safe-area-inset-top, env(safe-area-inset-top));
     --saib: var(--safe-area-inset-bottom, env(safe-area-inset-bottom));
     --sail: var(--safe-area-inset-left, env(safe-area-inset-left));
@@ -10,8 +6,11 @@ body {
     --safe-area-height: calc(100vh - var(--sait) - var(--saib));
 }
 
-.m-application__wrap {
-    min-height: var(--safe-area-height);
+body {
+    padding-top: var(--sait);
+    padding-bottom: var(--saib);
+    padding-left: var(--sail);
+    padding-right: var(--sair);
 }
 
 .m-item-group.m-bottom-navigation {
@@ -44,14 +43,10 @@ body {
     right: var(--sair);
 }
 
-.m-bottom-sheet.m-dialog .m-card::after {
-    content: '';
-    display: block;
-    height: var(--saib);
-}
-
-.m-bottom-sheet.m-dialog.p-mobile-date-picker__content {
+.m-bottom-sheet {
     padding-bottom: var(--saib);
+    padding-left: var(--sail);
+    padding-right: var(--sair);
 }
 
 .m-enqueued-snackbars.m-enqueued-snackbars--top::before {
@@ -72,9 +67,23 @@ body {
     bottom: var(--saib);
 }
 
-.m-dialog.m-dialog--active.m-dialog--fullscreen {
+.m-dialog--fullscreen {
     padding-top: var(--sait) !important;
+    padding-bottom: var(--saib) !important;
     padding-left: var(--sail) !important;
+    padding-right: var(--sair) !important;
+}
+
+.m-dialog--drawer {
+    padding-top: var(--sait) !important;
+    padding-bottom: var(--saib) !important;
+}
+
+.m-dialog--drawer-left {
+    padding-left: var(--sail) !important;
+}
+
+.m-dialog--drawer-right {
     padding-right: var(--sair) !important;
 }
 
@@ -85,40 +94,39 @@ body {
     right: var(--sair);
 }
 
-.card-list__sidebar {
-    height: calc(var(--safe-area-height) - 64px - 24px);
-}
-
-.md-preview__outline {
-    height: calc(var(--safe-area-height) - 64px);
-}
-
 .m-menu__content {
     transform: translateX(calc(0px - var(--sail) - var(--sair)));
 }
 
-.right-bottom-float-area {
-    bottom: calc(1rem + var(--saib));
-    right: calc(1rem + var(--sair));
+.m-application--is-ltr .float-area--fixed.float-area--right,
+.m-application--is-ltr .float-area--absolute.float-area--right {
+    right: calc(16px + var(--sair));
 }
 
-.m-application--is-rtl .right-bottom-float-area {
-    right: unset;
-    left: calc(1rem + var(--sail));
+.m-application--is-rtl .float-area--fixed.float-area--right,
+.m-application--is-rtl .float-area--absolute.float-area--right {
+    left: calc(16px + var(--sail));
 }
 
-.fullscreen-height {
-    height: var(--safe-area-height) !important;
+.m-application--is-ltr .float-area--fixed.float-area--left,
+.m-application--is-ltr .float-area--absolute.float-area--left {
+    left: calc(16px + var(--sail));
 }
 
-@media screen and (max-width: 600px) {
-    .right-bottom-float-area {
-        bottom: calc(1rem + 56px + var(--saib)) !important;
-        /* margin-bottom: 8px !important; */
-    }
+.m-application--is-rtl .float-area--fixed.float-area--left
+.m-application--is-rtl .float-area--absolute.float-area--left {
+    right: calc(16px + var(--sair));
 }
 
-@media screen and (max-width: 600px) {
+.float-area--absolute.float-area--top, .float-area--fixed.float-area--top {
+    top: calc(16px + var(--sait));
+}
+
+.float-area--absolute.float-area--bottom, .float-area--fixed.float-area--bottom {
+    bottom: calc(16px + var(--mobile-bottom-height) + var(--saib));
+}
+
+@media screen and (max-width: 599px) {
     .vditor-toolbar {
         bottom: var(--saib);
         left: var(--sail);

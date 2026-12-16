@@ -1,0 +1,72 @@
+@page "/location"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<AppBar Mobile
+        Title="@(I18n.T("Location"))"
+        OnClick="NavigateToBack">
+</AppBar>
+
+<div class="page-layout">
+    <div class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Location"))</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
+
+            <MList Class="pa-2 pt-0"
+                   Dense
+                   Slim>
+                @foreach (var item in statisticalData)
+                {
+                    <MListItem Class="rounded" Ripple="false">
+                        <MListItemContent Style="flex-basis:50%;">
+                            <MListItemTitle Class="text--secondary">
+                                <wc-auto-scroll-text>@(I18n.T(item.Key))</wc-auto-scroll-text>
+                            </MListItemTitle>
+                        </MListItemContent>
+
+                        <MListItemContent Class="ms-2" Style="flex-basis:50%;">
+                            <MListItemSubtitle>
+                                <wc-auto-scroll-text class="justify-end" style="width:100%;" text-ltr>@item.Value</wc-auto-scroll-text>
+                            </MListItemSubtitle>
+                        </MListItemContent>
+                    </MListItem>
+                }
+            </MList>
+
+            <MSpacer></MSpacer>
+
+            <div class="nav-card__actions pa-4">
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="() => showAdd=true">
+                    <wc-auto-scroll-text>@I18n.T("Create location")</wc-auto-scroll-text>
+                </CustomMButton>
+            </div>
+        </MCard>
+    </div>
+    <div class="page-layout__main">
+        <ScrollContainer>
+            <LocationCardList @bind-ShowAdd="showAdd">
+            </LocationCardList>
+        </ScrollContainer>
+    </div>
+</div>
+
+<MultiSizeDisplay>
+    <MobileContent>
+        <FloatArea Fixed
+                   Right
+                   Bottom>
+            <FloatButton Icon="add"
+                         OnClick="()=>showAdd=true">
+            </FloatButton>
+        </FloatArea>
+    </MobileContent>
+</MultiSizeDisplay>

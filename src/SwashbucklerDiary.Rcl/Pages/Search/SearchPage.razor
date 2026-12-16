@@ -1,65 +1,299 @@
 @page "/search"
 @namespace SwashbucklerDiary.Rcl.Pages
-@inherits DiariesPageComponentBase
+@using SwashbucklerDiary.Rcl.Pages.Search
+@inherits ImportantComponentBase
 
-<MToolbar Elevation="0" Extended>
-    <ChildContent>
-        <MButton Icon="true"
-                 OnClick="NavigateToBack">
-            <MIcon>arrow_back</MIcon>
-        </MButton>
+<MultiSizeDisplay>
+    <MobileContent>
+        <MToolbar Class="mb-4" Elevation="0" Extended>
+            <ChildContent>
+                <MButton Icon="true"
+                         OnClick="NavigateToBack">
+                    <MIcon>keyboard_arrow_left</MIcon>
+                </MButton>
 
-        <TransparentTextField @bind-Value="search"
-                              Placeholder="@(I18n.T("Please enter diary keywords"))"
-                              OnInput="UpdateDiariesAsync">
-        </TransparentTextField>
+                <TransparentTextField @bind-Value="search"
+                                      Placeholder="@(I18n.T("Search diary content or title"))"
+                                      OnInput="UpdateDiariesAsync">
+                </TransparentTextField>
 
-        <MButton Icon="true"
-                 OnClick="()=>showFilterCondition=true">
-            <MIcon>mdi:mdi-filter-cog-outline</MIcon>
-        </MButton>
-    </ChildContent>
-    <ExtensionContent>
-        <MChip Class="me-2"
-               Style="min-width:fit-content;"
-               Active="ShowClearFilter"
-               OnClick="ClearFilter">
-            <MIcon>mdi:mdi-filter-variant-remove</MIcon>
-        </MChip>
-        <MChipGroup Style="min-width:0;"
-                    ShowArrows="true">
-            @foreach (var item in filterItems)
-            {
-                <MChip IsActive="false"
-                       OnClick="item.OnClick">
-                    <ExpandXTransition>
-                        <MIcon TransitionShow="item.Show"
-                               Icon="@("check")" Left />
-                    </ExpandXTransition>
-                    @I18n.T(item.Text)
-                    <MIcon Right>keyboard_arrow_down</MIcon>
+                <MButton Icon="true"
+                         OnClick="()=>showFilterCondition=true">
+                    <MIcon>mdi:mdi-filter-cog-outline</MIcon>
+                </MButton>
+            </ChildContent>
+            <ExtensionContent>
+                <MChip Class="me-2"
+                       Style="min-width:fit-content;"
+                       Active="ShowClearFilter"
+                       OnClick="ClearFilter">
+                    <MIcon>mdi:mdi-filter-variant-remove</MIcon>
                 </MChip>
+                <MChipGroup Style="min-width:0;"
+                            ShowArrows="true">
+                    @foreach (var item in filterItems)
+                    {
+                        <MChip IsActive="false"
+                               OnClick="item.OnClick">
+                            <ExpandXTransition>
+                                <MIcon TransitionShow="item.Show"
+                                       Icon="@("check")" Left />
+                            </ExpandXTransition>
+                            @I18n.T(item.Title)
+                            <MIcon Right>keyboard_arrow_down</MIcon>
+                        </MChip>
+                    }
+                </MChipGroup>
+            </ExtensionContent>
+        </MToolbar>
+    </MobileContent>
+</MultiSizeDisplay>
+
+<div class="page-layout">
+    <nav class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only pt-4"
+               Rounded="@("lg")">
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Tag")</span>
+                <MSpacer></MSpacer>
+
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="() => showTags = true">
+                            <MIcon Size="20">
+                                edit
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Edit")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
+
+            @if (IsTagsFiltered)
+            {
+                <ExpandableChipGroup Class="px-4">
+                    @foreach (var item in SelectedTags)
+                    {
+                        <MChip @key="item.Id"
+                               Small
+                               Close
+                               CloseIcon="close"
+                               OnCloseClick="() => RemoveSelectedTag(item)">
+                            <wc-auto-scroll-text>@item.Name</wc-auto-scroll-text>
+                        </MChip>
+                    }
+                </ExpandableChipGroup>
             }
-        </MChipGroup>
-    </ExtensionContent>
-</MToolbar>
 
-<ScrollContainer Id="@scrollContainerId">
-    <DiaryCardList @bind-Value="Diaries"
-                   @bind-Tags="Tags"
-                   NotFoundText="@(I18n.T("Not Found"))"
-                   OnClick="ToRead">
-    </DiaryCardList>
-</ScrollContainer>
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Weather")</span>
+                <MSpacer></MSpacer>
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="() => showWeather = true">
+                            <MIcon Size="20">
+                                edit
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Edit")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
 
-<div class="right-bottom-float-area">
-    <BackTopButton Selector="@scrollContainerSelector">
-    </BackTopButton>
+            @if (IsWeatherFiltered)
+            {
+                <ExpandableChipGroup Class="px-4">
+                    @foreach (var item in SelectedWeathers)
+                    {
+                        <MChip @key="item"
+                               Small
+                               Close
+                               CloseIcon="close"
+                               OnCloseClick="() => RemoveSelectedWeather(item)">
+                            <MIcon Left Size="18">@GlobalConfiguration.GetWeatherIcon(item)</MIcon>
+                            <wc-auto-scroll-text>@I18n.T(item)</wc-auto-scroll-text>
+                        </MChip>
+                    }
+                </ExpandableChipGroup>
+            }
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Mood")</span>
+                <MSpacer></MSpacer>
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="() => showMood = true">
+                            <MIcon Size="20">
+                                edit
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Edit")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
+
+            @if (IsMoodFiltered)
+            {
+                <ExpandableChipGroup Class="px-4">
+                    @foreach (var item in SelectedMoods)
+                    {
+                        <MChip @key="item"
+                               Small
+                               Close
+                               CloseIcon="close"
+                               OnCloseClick="() => RemoveSelectedMood(item)">
+                            <MIcon Left Size="18">@GlobalConfiguration.GetMoodIcon(item)</MIcon>
+                            <wc-auto-scroll-text>@I18n.T(item)</wc-auto-scroll-text>
+                        </MChip>
+                    }
+                </ExpandableChipGroup>
+            }
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Location")</span>
+                <MSpacer></MSpacer>
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="() => showLocation = true">
+                            <MIcon Size="20">
+                                edit
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Edit")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
+
+            @if (IsLocationFiltered)
+            {
+                <ExpandableChipGroup Class="px-4">
+                    @foreach (var location in SelectedLocations)
+                    {
+                        <MChip @key="location"
+                               Small
+                               Close
+                               CloseIcon="close"
+                               OnCloseClick="() => RemoveSelectedLocation(location)">
+                            <wc-auto-scroll-text>@location</wc-auto-scroll-text>
+                        </MChip>
+                    }
+                </ExpandableChipGroup>
+            }
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("File")</span>
+                <MSpacer></MSpacer>
+            </MSubheader>
+
+            <div class="px-4">
+                <FileTypesSelector @bind-Value="SelectedFileTypes"></FileTypesSelector>
+            </div>
+            
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Time")</span>
+                <MSpacer></MSpacer>
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="ResetTimeFilter">
+                            <MIcon Size="20">
+                                refresh
+                            </MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Reset")</span>
+                    </ChildContent>
+                </MTooltip>
+            </MSubheader>
+
+            <div class="px-4">
+                <TimeSelector @bind-MinDate="minDate"
+                              @bind-MaxDate="maxDate"
+                              OnUpdate="UpdateDiariesAsync">
+                </TimeSelector>
+            </div>
+            
+            <MSpacer></MSpacer>
+            <div class="nav-card__actions pa-4" style="display: grid;grid-template-columns: 1fr;gap: 8px;">
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="ClearFilter">
+                    <wc-auto-scroll-text>@I18n.T("Reset")</wc-auto-scroll-text>
+                </CustomMButton>
+
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="()=>showFilterCondition = true">
+                    <wc-auto-scroll-text>@I18n.T("Filter conditions")</wc-auto-scroll-text>
+                </CustomMButton>
+            </div>
+        </MCard>
+    </nav>
+    <div class="page-layout__main">
+        <MultiSizeDisplay>
+            <DesktopContent>
+                <div class="pa-4">
+                    <MCard Class="elevation-0-xs-only"
+                           Rounded="@("lg")">
+                        <CustomMTextField @bind-Value="search"
+                                          TValue="string"
+                                          Solo="true"
+                                          Flat="true"
+                                          Clearable="true"
+                                          HideDetails="@("auto")"
+                                          Placeholder="@I18n.T("Search diary content or title")"
+                                          PrependInnerIcon="search"
+                                          OnInput="UpdateDiariesAsync">
+                        </CustomMTextField>
+                    </MCard>
+                </div>
+            </DesktopContent>
+        </MultiSizeDisplay>
+        <ScrollContainer Id="@scrollContainerId"
+                         Class="pt-0">
+            <DiaryCardList @ref="diaryCardList"
+                           ItemsProvider="LoadDiariesAsync"
+                           OnClick="ToRead">
+                <EmptyContent>
+                    <AppEmptyState Title="@I18n.T("No related results were found.")"
+                                   Text="@I18n.T("Try adjusting your search terms or filtering criteria to get more results.")">
+                    </AppEmptyState>
+                </EmptyContent>
+            </DiaryCardList>
+        </ScrollContainer>
+    </div>
 </div>
 
+<FloatArea Fixed
+           Right
+           Bottom>
+    <BackTopButton Selector="@scrollContainerSelector">
+    </BackTopButton>
+</FloatArea>
+
 <SelectTagsDialog @bind-Visible="showTags"
-                  @bind-Value="SelectedTags"
-                  @bind-Items="Tags">
+                  @bind-Value="SelectedTags">
 </SelectTagsDialog>
 
 <SelectWeatherDialog @bind-Visible="showWeather"
@@ -84,7 +318,10 @@
 </SelectFileTypesDialog>
 
 <DateFilterDialog @bind-Visible="showTime"
-                  @bind-Value="DateFilterForm">
+                  @bind-MinDate="minDate"
+                  @bind-MaxDate="maxDate"
+                  OnOK="UpdateDiariesAsync"
+                  OnReset="UpdateDiariesAsync">
 </DateFilterDialog>
 
 <SearchFilterConditionDialog @bind-Visible="showFilterCondition"

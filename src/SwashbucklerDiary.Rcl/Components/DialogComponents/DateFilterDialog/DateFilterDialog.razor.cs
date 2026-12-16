@@ -1,4 +1,3 @@
-using DeepCloner.Core;
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
 
@@ -12,7 +11,14 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private bool showMaxDate;
 
-        private DateFilterForm internalForm = new();
+        private string defaultDate = string.Empty;
+        private string previousDefaultDate = string.Empty;
+
+        private DateOnly internalMinDate;
+        private DateOnly previousInternalMinDate;
+
+        private DateOnly internalMaxDate;
+        private DateOnly previousInternalMaxDate;
 
         [Parameter]
         public override bool Visible
@@ -22,10 +28,16 @@ namespace SwashbucklerDiary.Rcl.Components
         }
 
         [Parameter]
-        public DateFilterForm Value { get; set; } = new();
+        public DateOnly MinDate { get; set; }
 
         [Parameter]
-        public EventCallback<DateFilterForm> ValueChanged { get; set; }
+        public EventCallback<DateOnly> MinDateChanged { get; set; }
+
+        [Parameter]
+        public DateOnly MaxDate { get; set; }
+
+        [Parameter]
+        public EventCallback<DateOnly> MaxDateChanged { get; set; }
 
         [Parameter]
         public EventCallback OnOK { get; set; }
@@ -33,35 +45,40 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback OnReset { get; set; }
 
-        private static Dictionary<string, DateOnly> DefaultDates
-            => DateFilterForm.DefaultDates;
+        private static readonly Dictionary<string, DateOnly> DefaultDates = new()
+        {
+            { "Nearly a month", DateOnly.FromDateTime(DateTime.Now.AddMonths(-1)) },
+            { "Nearly three months", DateOnly.FromDateTime(DateTime.Now.AddMonths(-3)) },
+            { "Nearly six months", DateOnly.FromDateTime(DateTime.Now.AddMonths(-6)) },
+        };
 
         private StringNumber DefaultDate
         {
-            get => internalForm.DefaultDate;
-            set
-            {
-                internalForm.DefaultDate = value?.ToString() ?? string.Empty;
-            }
+            get => defaultDate;
+            set => defaultDate = value?.ToString() ?? string.Empty;
         }
 
-        private DateOnly MinDate
+        private DateOnly InternalMinDate
         {
-            get => internalForm.MinDate;
-            set => internalForm.MinDate = value;
+            get => internalMinDate;
+            set => internalMinDate = value;
         }
 
-        private DateOnly MaxDate
+        private DateOnly InternalMaxDate
         {
-            get => internalForm.MaxDate;
-            set => internalForm.MaxDate = value;
+            get => internalMaxDate;
+            set => internalMaxDate = value;
         }
+
+        private DateOnly CurrentMinDate => string.IsNullOrWhiteSpace(defaultDate)
+            ? InternalMinDate
+            : DefaultDates[defaultDate];
 
         private string MinDateText
-            => MinDate == default ? I18n.T("Start time") : MinDate.ToString("d").Replace('/', '-');
+            => InternalMinDate == default ? I18n.T("Start time") : InternalMinDate.ToString("d").Replace('/', '-');
 
         private string MaxDateText
-            => MaxDate == default ? I18n.T("End time") : MaxDate.ToString("d").Replace('/', '-');
+            => InternalMaxDate == default ? I18n.T("End time") : InternalMaxDate.ToString("d").Replace('/', '-');
 
         private void SetVisible(bool value)
         {
@@ -70,15 +87,17 @@ namespace SwashbucklerDiary.Rcl.Components
                 _visible = value;
                 if (value)
                 {
-                    internalForm = Value.DeepClone();
+                    defaultDate = previousDefaultDate;
+                    InternalMinDate = previousInternalMinDate;
+                    InternalMaxDate = previousInternalMaxDate;
                 }
             }
         }
 
         private void SelectDeafultDate()
         {
-            MinDate = default;
-            MaxDate = default;
+            InternalMinDate = default;
+            InternalMaxDate = default;
         }
 
         private void OpenMinDateDialog()
@@ -95,17 +114,27 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private async Task HandleOnReset()
         {
-            internalForm = new();
-            Value = new();
-            await ValueChanged.InvokeAsync(Value);
+            defaultDate = previousDefaultDate = string.Empty;
+            InternalMinDate = previousInternalMinDate = default;
+            InternalMaxDate = previousInternalMaxDate = default;
+            MinDate = default;
+            MaxDate = default;
+            await MinDateChanged.InvokeAsync(MinDate);
+            await MaxDateChanged.InvokeAsync(MaxDate);
             await OnReset.InvokeAsync();
         }
 
         private async Task HandleOnOK()
         {
+            previousDefaultDate = defaultDate;
+            previousInternalMinDate = InternalMinDate;
+            previousInternalMaxDate = InternalMaxDate;
+
             await InternalVisibleChanged(false);
-            Value = internalForm.DeepClone();
-            await ValueChanged.InvokeAsync(Value);
+            MinDate = CurrentMinDate;
+            MaxDate = InternalMaxDate;
+            await MinDateChanged.InvokeAsync(MinDate);
+            await MaxDateChanged.InvokeAsync(MaxDate);
             await OnOK.InvokeAsync();
         }
 

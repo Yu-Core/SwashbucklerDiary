@@ -5,9 +5,19 @@
     "Url": "https://github.com/dotnet/maui/blob/main/LICENSE.txt"
   },
   {
+    "Name": "Apache ECharts",
+    "License": "Apache-2.0 license",
+    "Url": "https://github.com/apache/echarts/blob/master/LICENSE"
+  },
+  {
     "Name": "ASP.NET Core",
     "License": "MIT license",
     "Url": "https://github.com/dotnet/aspnetcore/blob/main/LICENSE.txt"
+  },
+  {
+    "Name": "AspNetCore.Components.WebView.Gtk",
+    "License": "MIT license",
+    "Url": "https://github.com/Yu-Core/AspNetCore.Components.WebView.Gtk/blob/main/LICENSE.txt"
   },
   {
     "Name": "betterSearch",
@@ -18,11 +28,6 @@
     "Name": "Blazored LocalStorage",
     "License": "MIT license",
     "Url": "https://github.com/Blazored/LocalStorage/blob/main/LICENSE"
-  },
-  {
-    "Name": "AspNetCore.Components.WebView.Gtk",
-    "License": "MIT license",
-    "Url": "https://github.com/Yu-Core/AspNetCore.Components.WebView.Gtk/blob/main/LICENSE.txt"
   },
   {
     "Name": "Brotli",

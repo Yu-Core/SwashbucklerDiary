@@ -1,71 +1,146 @@
 @page "/searchAppFeatures"
 @inherits ImportantComponentBase
 
-<MyAppBar>
+<AppBar Mobile>
     <MButton Icon
              OnClick="NavigateToBack">
-        <MIcon>arrow_back</MIcon>
+        <MIcon>keyboard_arrow_left</MIcon>
     </MButton>
 
     <TransparentTextField @bind-Value="search"
                           Placeholder="@(I18n.T("Please enter the function you want to search for"))"
                           OnInput="UpdateAppFeatures">
     </TransparentTextField>
-</MyAppBar>
+</AppBar>
 
-<ScrollContainer>
-    @if (ShowPrivacyModeItem)
+<div class="hidden-xs-only pa-4">
+    <MCard Class="elevation-0-xs-only"
+           Rounded="@("lg")">
+        <CustomMTextField @bind-Value="search"
+                          TValue="string"
+                          Solo="true"
+                          Flat="true"
+                          Clearable="true"
+                          HideDetails="@("auto")"
+                          Placeholder="@I18n.T("Search")"
+                          PrependInnerIcon="search"
+                          OnInput="UpdateAppFeatures">
+        </CustomMTextField>
+    </MCard>
+</div>
+
+<ScrollContainer Class="pt-0">
+    <MultiSizeDisplay>
+        <DesktopContent>
+            <div style="display: grid;grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));gap: 16px;">
+                @if (ShowPrivacyModeItem)
+                {
+                    <MCard Class="app-feature-card elevation-0-xs-only"
+                           Rounded="@("lg")">
+                        <MList Class="py-0" Slim="false">
+                            <MListItem OnClick="ToPrivacyMode">
+                                <MListItemAvatar Color="rgba(var(--m-theme-primary),var(--m-activated-opacity))">
+                                    <MIcon Color="primary">
+                                        mdi:mdi-hexagon-slice-3
+                                    </MIcon>
+                                </MListItemAvatar>
+                                <MListItemContent>
+                                    <MListItemTitle Class="font-weight-bold">
+                                        <wc-auto-scroll-text>@(I18n.T("Privacy mode"))</wc-auto-scroll-text>
+                                    </MListItemTitle>
+                                </MListItemContent>
+                                <MListItemAction>
+                                    <MIcon>chevron_right</MIcon>
+                                </MListItemAction>
+                            </MListItem>
+                        </MList>
+                    </MCard>
+                }
+
+                @foreach (var item in _appFeatures)
+                {
+                    <MCard @key="item"
+                           Class="app-feature-card elevation-0-xs-only"
+                           Rounded="@("lg")">
+                        <MList Class="py-0" Slim="false">
+                            <MListItem Href="@(item.Href)">
+                                <MListItemAvatar Color="rgba(var(--m-theme-primary),var(--m-activated-opacity))">
+                                    <MIcon Color="primary">
+                                        @(item.Icon)
+                                    </MIcon>
+                                </MListItemAvatar>
+                                <MListItemContent>
+                                    <MListItemTitle Class="font-weight-bold mb-2">
+                                        <wc-auto-scroll-text>@(I18n.T(item.Name))</wc-auto-scroll-text>
+                                    </MListItemTitle>
+                                    <MListItemSubtitle>
+                                        <wc-auto-scroll-text>@I18n.TForAppFeaturePath(item.Path)</wc-auto-scroll-text>
+                                    </MListItemSubtitle>
+                                </MListItemContent>
+                                <MListItemAction>
+                                    <MIcon>chevron_right</MIcon>
+                                </MListItemAction>
+                            </MListItem>
+                        </MList>
+                    </MCard>
+                }
+            </div>
+        </DesktopContent>
+        <MobileContent>
+            @if (ShowPrivacyModeItem)
+            {
+                <MCard Class="mb-4 elevation-0-xs-only"
+                       Rounded="@("lg")"
+                       OnClick="ToPrivacyMode">
+                    <MList Class="py-0">
+                        <MListItem>
+                            <MListItemAvatar Color="rgba(var(--m-theme-primary),var(--m-activated-opacity))">
+                                <MIcon>
+                                    mdi:mdi-hexagon-slice-3
+                                </MIcon>
+                            </MListItemAvatar>
+                            <MListItemContent>
+                                <MListItemTitle>
+                                    <wc-auto-scroll-text>@(I18n.T("Privacy mode"))</wc-auto-scroll-text>
+                                </MListItemTitle>
+                            </MListItemContent>
+                        </MListItem>
+                    </MList>
+                </MCard>
+            }
+
+            @foreach (var item in _appFeatures)
+            {
+                <MCard @key="item"
+                       Class="mb-4 elevation-0-xs-only"
+                       Rounded="@("lg")">
+                    <MList Class="py-0" TwoLine>
+                        <MListItem Href="@(item.Href)">
+                            <MListItemAvatar Color="rgba(var(--m-theme-primary),var(--m-activated-opacity))">
+                                <MIcon>
+                                    @item.Icon
+                                </MIcon>
+                            </MListItemAvatar>
+                            <MListItemContent>
+                                <MListItemTitle>
+                                    <wc-auto-scroll-text>@(I18n.T(item.Name))</wc-auto-scroll-text>
+                                </MListItemTitle>
+                                <MListItemSubtitle Class="text-caption-xs-only">
+                                    <wc-auto-scroll-text>@I18n.TForAppFeaturePath(item.Path)</wc-auto-scroll-text>
+                                </MListItemSubtitle>
+                            </MListItemContent>
+                        </MListItem>
+                    </MList>
+                </MCard>
+            }
+        </MobileContent>
+    </MultiSizeDisplay>
+
+    @if (_appFeatures.Count == 0 && !ShowPrivacyModeItem)
     {
-        <MCard Class="mb-3"
-               Elevation="0"
-               Rounded="@("lg")"
-               OnClick="ToPrivacyMode">
-            <MList Class="py-0">
-                <MListItem>
-                    <MListItemIcon>
-                        <MIcon>
-                            mdi:mdi-hexagon-slice-3
-                        </MIcon>
-                    </MListItemIcon>
-                    <MListItemContent>
-                        <MListItemTitle>
-                            <wc-auto-scroll-text>@(I18n.T("Privacy mode"))</wc-auto-scroll-text>
-                        </MListItemTitle>
-                    </MListItemContent>
-                </MListItem>
-            </MList>
-        </MCard>
+        <AppEmptyState Title="@I18n.T("No related results were found.")"
+                       Text="@I18n.T("Try adjusting your search terms or filtering criteria to get more results.")">
+        </AppEmptyState>
     }
-
-    <Virtualize Items="_appFeatures"
-                ItemSize="@ItemHeight"
-                Context="item"
-                OverscanCount="30">
-        <MCard @key="item"
-               Class="mb-3"
-               Elevation="0"
-               Rounded="@("lg")"
-               Href="@(item.Href)">
-            <MList Class="py-0">
-                <MListItem>
-                    <MListItemIcon>
-                        <MIcon>
-                            @item.Icon
-                        </MIcon>
-                    </MListItemIcon>
-                    <MListItemContent>
-                        <MListItemTitle Class="mb-2">
-                            <wc-auto-scroll-text>@(I18n.T(item.Name))</wc-auto-scroll-text>
-                        </MListItemTitle>
-                        <MListItemSubtitle Class="text-caption-xs-only">
-                            <wc-auto-scroll-text>@I18n.TForAppFeaturePath(item.Path)</wc-auto-scroll-text>
-                        </MListItemSubtitle>
-                    </MListItemContent>
-                </MListItem>
-            </MList>
-        </MCard>
-    </Virtualize>
-
-    <EmptyResult Show="_appFeatures.Count == 0 && !ShowPrivacyModeItem"></EmptyResult>
 
 </ScrollContainer>

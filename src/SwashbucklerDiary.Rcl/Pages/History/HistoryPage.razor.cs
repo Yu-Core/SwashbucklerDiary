@@ -1,15 +1,17 @@
 using Masa.Blazor;
 using Masa.Blazor.Extensions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web.Virtualization;
 using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
 using System.Globalization;
+using System.Linq.Expressions;
 
 namespace SwashbucklerDiary.Rcl.Pages
 {
-    public partial class HistoryPage : DiariesPageComponentBase
+    public partial class HistoryPage : ImportantComponentBase
     {
         private bool normalCalendarVisible = true;
 
@@ -31,23 +33,33 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private Guid datePickerKey = Guid.NewGuid();
 
-        private List<DynamicListItem> menuItems = [];
+        private List<EntryListItem> menuItems = [];
+
+        private DiaryCardList? diaryCardList;
 
         [Inject]
         private IDiaryFileManager DiaryFileManager { get; set; } = default!;
 
-        protected override List<DiaryModel> Diaries
+        [Inject]
+        private IDiaryService DiaryService { get; set; } = default!;
+
+        protected override async Task OnInitializedAsync()
         {
-            get => GetValue<List<DiaryModel>>() ?? [];
-            set => SetValue(value);
+            await base.OnInitializedAsync();
+
+            await UpdateEventsDates();
         }
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
+            base.InitializeDefaults();
 
             scrollContainerSelector = $"#{scrollContainerId}";
-            LoadView();
+            menuItems =
+            [
+                new(this, "mdi:mdi-export", "Export diaries", ()=>showExportThisTime = true),
+                new(this, "merge", "Merge diaries", ()=>showConfirmMerge = true),
+            ];
         }
 
         protected override void ReadSettings()
@@ -62,37 +74,21 @@ namespace SwashbucklerDiary.Rcl.Pages
             base.RegisterWatchers(watcher);
 
             watcher.Watch<DateOnly>(nameof(SelectedDate), () =>
-                    {
-                        SetValueWithNoEffect(GetSelectedDiaries(), nameof(SelectedDiaries));
-                        StateHasChanged();
-                        Task.Run(async () =>
-                        {
-                            //直接滚动显得很生硬，所以延时0.2s
-                            await Task.Delay(200);
-                            await JS.ScrollTo(scrollContainerSelector, 0);
-                        });
-                    }, immediate: true)
-                    .Watch<List<DiaryModel>>(nameof(Diaries), () =>
-                    {
-                        SetValueWithNoEffect(GetSelectedDiaries(), nameof(SelectedDiaries));
-                        UpdateEventsDates();
-                    }, immediate: true)
-                    .Watch<List<DiaryModel>>(nameof(SelectedDiaries), async () =>
-                    {
-                        var diaries = await DiaryService.QueryDiariesAsync();
-                        SetValueWithNoEffect(diaries, nameof(Diaries));
-                        UpdateEventsDates();
-                        StateHasChanged();
-                    });
+            {
+                Task.Run(async () =>
+                {
+                    await Task.Delay(200);
+                    await JS.ScrollTo(scrollContainerSelector, 0);
+                });
+            }, immediate: false);
         }
 
-        private void LoadView()
+        protected override async Task OnResume()
         {
-            menuItems =
-            [
-                new(this, "Export diaries","mdi:mdi-export", ()=>showExportThisTime = true),
-                new(this, "Merge diaries","merge", ()=>showConfirmMerge = true),
-            ];
+            await base.OnResume();
+
+            await RefreshDiaryCardListAsync();
+            await UpdateEventsDates();
         }
 
         private DateOnly SelectedDate
@@ -101,20 +97,9 @@ namespace SwashbucklerDiary.Rcl.Pages
             set => SetValue(value);
         }
 
-        private List<DiaryModel> SelectedDiaries
+        private async Task UpdateEventsDates()
         {
-            get => GetValue<List<DiaryModel>>() ?? [];
-            set => SetValue(value);
-        }
-
-        private List<DiaryModel> GetSelectedDiaries()
-        {
-            return Diaries.Where(it => DateOnly.FromDateTime(it.CreateTime) == SelectedDate).ToList();
-        }
-
-        private void UpdateEventsDates()
-        {
-            eventsDates = Diaries.Select(s => DateOnly.FromDateTime(s.CreateTime)).Distinct().ToArray();
+            eventsDates = await DiaryService.QueryDistinctDatesAsync();
         }
 
         private void HandleIntersectChanged(bool value)
@@ -125,7 +110,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
         }
 
-        private void ResetDatePicker()
+        private void ResetCalendar()
         {
             datePickerKey = Guid.NewGuid();
             SelectedDate = DateOnly.FromDateTime(DateTime.Now);
@@ -136,7 +121,9 @@ namespace SwashbucklerDiary.Rcl.Pages
             showConfirmMerge = false;
             StateHasChanged();
 
-            if (SelectedDiaries.Count < 2)
+            var expression = BuildQueryExpression();
+            var diaries = await DiaryService.QueryDiariesAsync(expression);
+            if (diaries.Count < 2)
             {
                 return;
             }
@@ -145,8 +132,8 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             try
             {
-                await DiaryFileManager.MergedDiariesAsync(SelectedDiaries);
-                await UpdateDiariesAsync();
+                await DiaryFileManager.MergedDiariesAsync(diaries);
+                await RefreshDiaryCardListAsync();
             }
             finally
             {
@@ -154,7 +141,33 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
         }
 
+        private async ValueTask<ItemsProviderResult<DiaryModel>> LoadDiariesAsync(ItemsProviderRequest request, List<SortOption<DiaryModel>> sortOptions)
+        {
+            var parameters = new VirtualizeQueryParameters
+            {
+                StartIndex = request.StartIndex,
+                Count = request.Count
+            };
+            var expression = BuildQueryExpression();
+            var diaries = await DiaryService.QueryVirtualizeListAsync(parameters, sortOptions, expression);
+            return new ItemsProviderResult<DiaryModel>(diaries, parameters.TotalItemCount);
+        }
+
+        private Expression<Func<DiaryModel, bool>> BuildQueryExpression()
+        {
+            var selectedDateString = SelectedDate.ToString("yyyy-MM-dd");
+            return it => it.CreateTime.ToString("yyyy-MM-dd") == selectedDateString;
+        }
+
         private void ToWrite()
             => To($"write?CreateDate={SelectedDate.ToString(CultureInfo.InvariantCulture)}");
+
+        private async Task RefreshDiaryCardListAsync()
+        {
+            if (diaryCardList is not null)
+            {
+                await diaryCardList.RefreshDataAsync();
+            }
+        }
     }
 }

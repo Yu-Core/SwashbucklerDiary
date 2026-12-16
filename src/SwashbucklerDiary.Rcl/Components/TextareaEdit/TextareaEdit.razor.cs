@@ -1,6 +1,6 @@
 using Masa.Blazor;
-using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using SwashbucklerDiary.Rcl.Services;
 
 namespace SwashbucklerDiary.Rcl.Components
@@ -14,6 +14,9 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Inject]
         private InputJSModule Module { get; set; } = default!;
+
+        [Inject]
+        private IJSRuntime JS { get; set; } = default!;
 
         [CascadingParameter(Name = "Culture")]
         public string? Culture { get; set; }
@@ -32,13 +35,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Parameter]
         public EventCallback OnAfter { get; set; }
-
-        private string InternalClass => new CssBuilder()
-            .Add(Class)
-            .Add("user-select")
-            .Add("flex-grow-1")
-            .Add("flex-column")
-            .ToString();
 
         public async Task InsertValueAsync(string value)
         {

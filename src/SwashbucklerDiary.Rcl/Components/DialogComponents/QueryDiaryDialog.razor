@@ -1,0 +1,47 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+@inherits DialogComponentBase
+
+<MultiSizeDrawer Visible="Visible"
+                 VisibleChanged="InternalVisibleChanged"
+                 Title="@(Title ?? I18n.T("Query diary"))"
+                 MobileTransition=""
+                 OnBeforeShowContent="HandleOnBeforeShowContent"
+                 OnAfterShowContent="OnAfterShowContent"
+                 OnClose="HandleOnClose">
+    <div class="pa-4 pt-0">
+        <CustomMTextField @bind-Value="search"
+                          OnInput="RefreshDiaryListAsync"
+                          Dense
+                          TValue="string"
+                          Filled
+                          Rounded
+                          Clearable
+                          Color="currentColor"
+                          HideDetails="@("auto")"
+                          spellcheck="false"
+                          Placeholder="@(I18n.T("Search"))"
+                          PrependInnerIcon="search">
+        </CustomMTextField>
+    </div>
+
+    <ScrollContainer Id="@scrollContainerId"
+                     Class="pt-0">
+        <DiaryCardList @ref="diaryList"
+                       ItemsProvider="LoadDiariesAsync"
+                       OnClick="ClickDiaryCard">
+            <EmptyContent>
+                <AppEmptyState Title="@I18n.T("No related diaries were found.")"
+                               Text="@I18n.T("Start capturing your moments, write your first diary.")">
+                </AppEmptyState>
+            </EmptyContent>
+        </DiaryCardList>
+    </ScrollContainer>
+
+    <FloatArea Absolute
+               Right
+               Bottom>
+        <BackTopButton Selector="@($"#{scrollContainerId}")">
+        </BackTopButton>
+        @FloatAreaContent
+    </FloatArea>
+</MultiSizeDrawer>

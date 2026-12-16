@@ -15,5 +15,7 @@ namespace SwashbucklerDiary.Rcl.Components
         public bool Markdown { get; set; }
 
         public bool AutoTitle { get; set; }
-        }
+
+        public bool ShowMenu { get; set; }
+    }
 }

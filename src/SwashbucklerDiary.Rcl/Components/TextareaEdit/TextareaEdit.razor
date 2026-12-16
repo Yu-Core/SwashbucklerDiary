@@ -14,3 +14,12 @@
                  spellcheck="false"
                  Placeholder="@(I18n.T("Please enter content"))">
 </CustomMTextarea>
+
+@code {
+    private string InternalClass => new CssBuilder()
+        .Add(Class)
+        .Add("user-select")
+        .Add("flex-grow-1")
+        .Add("flex-column")
+        .ToString();
+}

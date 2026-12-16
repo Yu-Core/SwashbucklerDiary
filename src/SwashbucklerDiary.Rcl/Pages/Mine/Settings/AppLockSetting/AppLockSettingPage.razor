@@ -1,0 +1,118 @@
+@page "/appLockSetting"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("App lock"))"
+        OnClick="NavigateToBack">
+</AppBar>
+
+<ScrollContainer Class="overflow-sm-initial">
+    <MSubheader>
+        <wc-auto-scroll-text>@I18n.T("Unlock method")</wc-auto-scroll-text>
+    </MSubheader>
+    <MCard Class="mb-4 elevation-0-xs-only"
+           Rounded="@("lg")">
+        <MList Class="py-0">
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>dialpad</MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Number password"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <MSwitch Value="!string.IsNullOrEmpty(appLockNumberPassword)"
+                             TValue="bool"
+                             Readonly
+                             Dense="true"
+                             Inset="true"
+                             OnClick="()=>showNumberLock=true">
+                    </MSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>apps</MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Pattern password"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <MSwitch Value="!string.IsNullOrEmpty(appLockPatternPassword)"
+                             TValue="bool"
+                             Readonly
+                             Dense="true"
+                             Inset="true"
+                             OnClick="()=>showPatternLock=true">
+                    </MSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            @if (isBiometricSupported)
+            {
+                <MListItem>
+                    <MListItemIcon>
+                        <MIcon>
+                            fingerprint
+                        </MIcon>
+                    </MListItemIcon>
+                    <MListItemContent>
+                        <MListItemTitle>
+                            <wc-auto-scroll-text>@(I18n.T("Fingerprint identification"))</wc-auto-scroll-text>
+                        </MListItemTitle>
+                        <MListItemSubtitle>
+                            <wc-auto-scroll-text>@(I18n.T("Fingerprint recognition cannot be used alone, please set at least one other unlocking method"))</wc-auto-scroll-text>
+                        </MListItemSubtitle>
+                    </MListItemContent>
+                    <MListItemAction>
+                        <MSwitch Value="appLockBiometric"
+                                 TValue="bool"
+                                 Readonly
+                                 Dense="true"
+                                 Inset="true"
+                                 OnClick="SetAppLockBiometricAsync">
+                        </MSwitch>
+                    </MListItemAction>
+                </MListItem>
+            }
+
+        </MList>
+    </MCard>
+    <MSubheader>
+        <wc-auto-scroll-text>@I18n.T("Lock time")</wc-auto-scroll-text>
+    </MSubheader>
+    <MCard Class="elevation-0-xs-only"
+           Rounded="@("lg")">
+        <MList Class="py-0">
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        arrow_forward
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Lock when leaving the application"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="lockAppWhenLeave"
+                                   SettingKey="@nameof(Setting.LockAppWhenLeave)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+        </MList>
+    </MCard>
+</ScrollContainer>
+
+<NumberPasswordDialog @bind-Visible="showNumberLock"
+                      Value="@appLockNumberPassword"
+                      OnValidate="ValidateNumberPassword"
+                      OnFinish="SetAppLockNumberPasswordAsync">
+</NumberPasswordDialog>
+
+<PatternPasswordDialog @bind-Visible="showPatternLock"
+                       Value="@appLockPatternPassword"
+                       OnValidate="ValidatePatternPassword"
+                       OnFinish="SetAppLockPatternPasswordAsync">
+</PatternPasswordDialog>

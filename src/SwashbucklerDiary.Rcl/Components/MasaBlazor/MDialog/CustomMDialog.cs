@@ -1,31 +1,22 @@
+using DocumentFormat.OpenXml.Spreadsheet;
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using SwashbucklerDiary.Rcl.Essentials;
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace SwashbucklerDiary.Rcl.Components
 {
-    //The significance of extension is to enable dialog or similar components to support back button
     public class CustomMDialog : MDialog
     {
+        private const int HiddenZIndex = -1;
+        private int _originalZIndex;
+
         [Inject]
         protected INavigateController NavigateController { get; set; } = default!;
 
         [Parameter]
-        public bool MyValue
-        {
-            get => base.Value;
-            set => SetValue(value);
-        }
-
-        [Parameter]
-        public EventCallback<bool> MyValueChanged
-        {
-            get => base.ValueChanged;
-            set => base.ValueChanged = value;
-        }
+        public bool OnMousedownPreventDefault { get; set; }
 
         [Parameter]
         public EventCallback<bool> OnAfterShowContent { get; set; }
@@ -34,7 +25,7 @@ namespace SwashbucklerDiary.Rcl.Components
         public EventCallback OnBeforeShowContent { get; set; }
 
         [Parameter]
-        public bool OnMousedownPreventDefault { get; set; }
+        public EventCallback OnClose { get; set; }
 
         protected override void OnInitialized()
         {
@@ -42,10 +33,55 @@ namespace SwashbucklerDiary.Rcl.Components
 
             AfterShowContent = HandleOnAfterShowContent;
             BeforeShowContent = HandleOnBeforeShowContent;
+            NavigateController.AddAboutNavigationAction(HandleAboutNavigationAction);
+        }
+
+        private async Task HandleAboutNavigationAction(NavigationActionContext context)
+        {
+            await InvokeAsync(async () =>
+            {
+                if (!IsActive)
+                    return;
+
+                if (context.Path == context.CurrentPath)
+                {
+                    UpdateZIndexWhenPageHidden();
+                    return;
+                }
+
+                if (context.Path == context.TargetPath)
+                {
+                    await UpdateZIndexWhenPageVisible();
+                }
+            });
+        }
+
+        private void UpdateZIndexWhenPageHidden()
+        {
+            if (ZIndex == HiddenZIndex)
+                return;
+
+            _originalZIndex = ZIndex;
+            ZIndex = HiddenZIndex;
+            StateHasChanged();
+        }
+
+        private async Task UpdateZIndexWhenPageVisible()
+        {
+            if (ZIndex != HiddenZIndex)
+                return;
+
+            ZIndex = _originalZIndex;
+            _originalZIndex = 0;
+
+            await HandleOnBeforeShowContent();
+            StateHasChanged();
+            await HandleOnAfterShowContent(false);
         }
 
         protected override ValueTask DisposeAsyncCore()
         {
+            NavigateController.RemoveAboutNavigationAction(HandleAboutNavigationAction);
             if (Value)
             {
                 NavigateController.RemoveHistoryAction(Close);
@@ -58,47 +94,55 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             if (firstActive && OnMousedownPreventDefault)
             {
-                ElementReference? overlayRef = overlayRefProperty.GetValue(this) as ElementReference?;
-
-                List<object> args = [ContentRef, overlayRef];
+                List<object?> args = [ContentRef, OverlayRef];
                 await Js.InvokeVoidAsync("preventDefaultOnmousedown", args);
+            }
+
+            if (Eager || !firstActive)
+            {
+                if (active)
+                {
+                    NavigateController.AddHistoryAction(Close);
+                }
+                else
+                {
+                    NavigateController.RemoveHistoryAction(Close);
+                }
+            }
+
+            if (!firstActive && !active && OnClose.HasDelegate)
+            {
+                await OnClose.InvokeAsync();
             }
 
             await base.OnActiveUpdatedAsync(firstActive, active);
         }
 
-        [DynamicDependency("OverlayRef", typeof(MDialog))]
-        private static readonly PropertyInfo overlayRefProperty = typeof(MDialog).GetProperty("OverlayRef", BindingFlags.NonPublic | BindingFlags.Instance)
-            ?? throw new Exception("Property OverlayRef does not exist");
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_OverlayRef")]
+        private static extern ElementReference? GetOverlayRef(MDialog mdialog);
 
-        private void SetValue(bool value)
+        private ElementReference? OverlayRef => GetOverlayRef(this);
+
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ZIndex")]
+        private static extern int GetZIndex(MDialog mdialog);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ZIndex")]
+        private static extern void SetZIndex(MDialog mdialog, int value);
+        private int ZIndex
         {
-            if (base.Value == value)
-            {
-                return;
-            }
-
-            base.Value = value;
-            if (value)
-            {
-                NavigateController.AddHistoryAction(Close, isDialog: true);
-            }
-            else
-            {
-                NavigateController.RemoveHistoryAction(Close);
-            }
+            get => GetZIndex(this);
+            set => SetZIndex(this, value);
         }
 
-        private void Close()
+        private bool Close()
         {
-            InvokeAsync(async () =>
+            InvokeAsync(() =>
             {
-                MyValue = false;
-                if (MyValueChanged.HasDelegate)
-                {
-                    await MyValueChanged.InvokeAsync(false);
-                }
+                RunDirectly(false);
             });
+
+            return true;
         }
 
         private async Task HandleOnAfterShowContent(bool value)

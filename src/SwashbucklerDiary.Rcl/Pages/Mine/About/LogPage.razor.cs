@@ -22,28 +22,25 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private bool showShare;
 
-        private List<DynamicListItem> menuItems = [];
+        private List<EntryListItem> menuItems = [];
 
-        private List<DynamicListItem> shareItems = [];
+        private List<EntryListItem> shareItems = [];
 
         private List<LogModel> logs = [];
 
         private string? search;
 
-        private DateFilterForm dateFilterForm = new();
+        private DateOnly minDate;
+
+        private DateOnly maxDate;
+
+        private Dictionary<string, string> statisticalData = new();
 
         [Inject]
         private ILogService LogService { get; set; } = default!;
 
         [Inject]
         private IAppFileSystem AppFileManager { get; set; } = default!;
-
-        protected override void OnInitialized()
-        {
-            base.OnInitialized();
-
-            LoadView();
-        }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -57,6 +54,22 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
         }
 
+        protected override void InitializeDefaults()
+        {
+            base.InitializeDefaults();
+
+            menuItems =
+            [
+                new(this, "mdi:mdi-delete-outline", "Clear out", OpenDeleteDialog),
+                new(this, "share", "Share", OpenShareDialog),
+            ];
+            shareItems =
+            [
+                new(this, "description", "Text sharing", ShareText),
+                new(this, "draft", "File sharing", ShareLogFile),
+            ];
+        }
+
         protected override Task NavigateToBack()
         {
             if (showSearch)
@@ -68,28 +81,13 @@ namespace SwashbucklerDiary.Rcl.Pages
             return base.NavigateToBack();
         }
 
-        private DateOnly DateOnlyMin => dateFilterForm.GetDateMinValue();
+        private DateOnly DateOnlyMin => minDate;
 
-        private DateOnly DateOnlyMax => dateFilterForm.GetDateMaxValue();
+        private DateOnly DateOnlyMax => maxDate;
 
         private bool IsSearchFiltered => !string.IsNullOrWhiteSpace(search);
 
         private bool IsDateFiltered => DateOnlyMin != default || DateOnlyMax != default;
-
-        private void LoadView()
-        {
-            menuItems =
-            [
-                new(this, "Clear out", "mdi:mdi-delete-outline", OpenDeleteDialog),
-                new(this, "Share", "share", OpenShareDialog),
-            ];
-
-            shareItems =
-            [
-                new(this, "Text sharing","description", ShareText),
-                new(this, "File sharing","draft", ShareLogFile),
-            ];
-        }
 
         private async Task OpenShareDialog()
         {
@@ -115,11 +113,34 @@ namespace SwashbucklerDiary.Rcl.Pages
             StringBuilder text = new();
             foreach (var item in logs)
             {
-                var itemText = item.Timestamp + " " + item.Message;
-                text.AppendLine(itemText);
+                text.AppendLine(BuildLogText(item));
+                text.AppendLine();
             }
 
-            return text.ToString();
+            return text.ToString().TrimEnd();
+        }
+
+        private async Task CopyLogAsync(LogModel item)
+        {
+            await PlatformIntegration.SetClipboardAsync(BuildLogText(item));
+            await AlertService.SuccessAsync(I18n.T("Copy successfully"));
+        }
+
+        private static string BuildLogText(LogModel item)
+        {
+            StringBuilder text = new();
+            text.AppendLine($"Id: {item.Id}");
+            text.AppendLine($"Timestamp: {item.Timestamp:yyyy-MM-dd HH:mm:ss.fff}");
+            text.AppendLine($"Level: {item.Level}");
+            text.AppendLine($"LevelName: {item.LevelName ?? string.Empty}");
+            text.AppendLine($"Message: {item.Message ?? string.Empty}");
+            text.AppendLine($"MessageTemplate: {item.MessageTemplate ?? string.Empty}");
+            text.AppendLine($"Exception: {item.Exception ?? string.Empty}");
+            text.AppendLine($"Properties: {item.Properties ?? string.Empty}");
+            text.AppendLine($"SourceContext: {item.SourceContext ?? string.Empty}");
+            text.AppendLine($"MachineName: {item.MachineName ?? string.Empty}");
+            text.AppendLine($"ThreadId: {item.ThreadId}");
+            return text.ToString().TrimEnd();
         }
 
         private async Task ShareText()
@@ -160,6 +181,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             if (flag)
             {
                 logs = [];
+                UpdateStatisticalData();
                 await AlertService.SuccessAsync(I18n.T("Delete successfully"));
             }
             else
@@ -173,6 +195,52 @@ namespace SwashbucklerDiary.Rcl.Pages
             Expression<Func<LogModel, bool>> exp = CerateExpression();
             var logs = await LogService.QueryAsync(exp);
             this.logs = logs.OrderByDescending(it => it.Timestamp).ToList();
+            UpdateStatisticalData();
+        }
+
+        private void UpdateStatisticalData()
+        {
+            int errorCount = logs.Count(it => string.Equals(it.LevelName, "Error", StringComparison.OrdinalIgnoreCase));
+            int warningCount = logs.Count(it => string.Equals(it.LevelName, "Warning", StringComparison.OrdinalIgnoreCase));
+            string latestTime = logs.Count == 0 ? "-" : logs.Max(it => it.Timestamp).ToString("HH:mm");
+
+            statisticalData = new Dictionary<string, string>
+            {
+                ["Log count"] = logs.Count.ToString(),
+                ["Error count"] = errorCount.ToString(),
+                ["Warning count"] = warningCount.ToString(),
+                ["Latest time"] = latestTime,
+            };
+        }
+
+        private static string GetLevelName(string? levelName)
+        {
+            if (string.IsNullOrWhiteSpace(levelName))
+            {
+                return "Unknown";
+            }
+            return levelName.ToLowerInvariant() switch
+            {
+                "information" => "info",
+                _ => levelName,
+            };
+        }
+
+        private static string GetLevelColor(string? levelName)
+        {
+            if (string.IsNullOrWhiteSpace(levelName))
+            {
+                return "primary";
+            }
+
+            return levelName.ToLowerInvariant() switch
+            {
+                "critical" or "fatal" or "error" => "error",
+                "warning" => "warning",
+                "information" or "info" => "info",
+                "debug" or "trace" => "secondary",
+                _ => "primary",
+            };
         }
 
         private Expression<Func<LogModel, bool>> CerateExpression()

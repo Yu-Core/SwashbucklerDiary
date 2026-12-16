@@ -28,7 +28,7 @@ namespace SwashbucklerDiary.Rcl.Components
             .AddIf("opacity", "0", contentLoading)
             .Build();
 
-        protected int Gap => BreakpointService.Breakpoint.Xs ? 16 : 24;
+        protected int Gap { get; } = 16;
 
         protected int Cols => BreakpointService.Breakpoint.Xs ? 2 : 3;
 

@@ -1,4 +1,3 @@
-using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
@@ -14,7 +13,7 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private string? selectedLanguage;
 
-        private List<DynamicListItem<CultureInfo>> languageListItems = [];
+        private List<EntryListItem<CultureInfo>> languageListItems = [];
 
         [Inject]
         private II18nService I18n { get; set; } = default!;
@@ -25,14 +24,6 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Parameter]
         public EventCallback<string> OnClick { get; set; }
 
-        private string Class => new CssBuilder()
-            .Add("justify-center")
-            .Add("align-center")
-            .Add("fullscreen-height")
-            .Add("d-flex", Show)
-            .Add("d-none", !Show)
-            .ToString();
-
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -42,15 +33,8 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private void SetLanguageListItems()
         {
-            var languageListItems = new List<DynamicListItem<CultureInfo>>();
-            var list = I18n.SupportedCultures.OrderByDescending(it => it.Name);
-            foreach (var culture in list)
-            {
-                var item = new DynamicListItem<CultureInfo>(this, string.Empty, string.Empty, _ => HandleOnOK(culture.Name), culture);
-                languageListItems.Add(item);
-            }
-
-            this.languageListItems = languageListItems;
+            languageListItems = I18n.SupportedCultures.OrderByDescending(it => it.Name)
+                .Select(culture => new EntryListItem<CultureInfo>(this, icon: string.Empty, title: string.Empty, _ => HandleOnOK(culture.Name), culture)).ToList();
         }
 
         private async Task HandleOnOK(string language)

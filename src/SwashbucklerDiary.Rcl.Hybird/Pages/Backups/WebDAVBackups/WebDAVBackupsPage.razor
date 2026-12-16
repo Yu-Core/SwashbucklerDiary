@@ -1,8 +1,7 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MCard Class="mb-5"
-       Elevation="0"
+<MCard Class="mb-5 elevation-0-xs-only"
        Rounded="@("lg")">
     <MList Class="py-0">
         <MListItem OnClick="() => showConfig = true">
@@ -27,8 +26,6 @@
             </MListItemAction>
         </MListItem>
 
-        <MDivider Class="mx-5"></MDivider>
-
         <MListItem OnClick="OpenUploadDialog">
             <MListItemIcon>
                 <MIcon>
@@ -47,8 +44,6 @@
                 <MIcon>chevron_right</MIcon>
             </MListItemAction>
         </MListItem>
-
-        <MDivider Class="mx-5"></MDivider>
 
         <MListItem OnClick="OpenDownloadDialog">
             <MListItemIcon>
@@ -71,7 +66,7 @@
     </MList>
 </MCard>
 
-<MCard Elevation="0"
+<MCard Class="elevation-0-xs-only"
        Rounded="@("lg")">
     <MListItem>
         <MListItemIcon>
@@ -95,7 +90,7 @@
                     OnOK="SaveWebDavConfig">
 </WebDavConfigDialog>
 
-<CustomMDialog @bind-MyValue="showUpload"
+<CustomMDialog @bind-Value="showUpload"
                ContentClass="rounded-lg"
                MaxWidth="420">
     <MCard>
@@ -125,7 +120,7 @@
     </MCard>
 </CustomMDialog>
 
-<CustomMDialog @bind-MyValue="showDownload"
+<CustomMDialog @bind-Value="showDownload"
                ContentClass="rounded-lg"
                MaxWidth="420"
                Scrollable="true">
@@ -139,7 +134,7 @@
             </MButton>
         </MCardTitle>
         <MCardText Class="pb-0 px-0 mb-5 d-flex flex-column">
-            <MList Class="py-0 scroll-show flex-grow-1"
+            <MList Class="py-0 flex-grow-1"
                    Style="overflow-y:auto;">
                 <Virtualize Items="fileList"
                             ItemSize="64"

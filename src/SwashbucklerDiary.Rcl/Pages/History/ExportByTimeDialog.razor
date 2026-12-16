@@ -2,9 +2,9 @@
 @inherits DialogComponentBase
 
 <MultiSizeListDialog Visible="Visible"
-                 VisibleChanged="InternalVisibleChanged"
-                 Title="@(I18n.T("Select a time range"))"
-                 DynamicListItems="exportTimeItems">
+                     VisibleChanged="InternalVisibleChanged"
+                     Title="@(I18n.T("Select a time range"))"
+                     EntryListItems="items">
 </MultiSizeListDialog>
 
 <ExportDialog @bind-Visible="showExport"

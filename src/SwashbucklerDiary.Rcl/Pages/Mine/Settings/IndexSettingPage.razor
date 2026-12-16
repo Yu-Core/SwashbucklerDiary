@@ -1,0 +1,63 @@
+@page "/indexSetting"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Home"))"
+        OnClick="NavigateToBack">
+</AppBar>
+
+<ScrollContainer Class="overflow-sm-initial">
+    <MCard Class="elevation-0-xs-only"
+           Rounded="@("lg")">
+        <MList Class="py-0">
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        date_range
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Date"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="date"
+                                   SettingKey="@nameof(Setting.IndexDate)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        waving_hand
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Greetings"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="welcomText"
+                                   SettingKey="@nameof(Setting.WelcomeText)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MListItem Class="hidden-sm-and-down">
+                <MListItemIcon>
+                    <MIcon>
+                        show_chart
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Statistics card"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="showStatisticsCard"
+                                   SettingKey="@nameof(Setting.StatisticsCard)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+        </MList>
+    </MCard>
+</ScrollContainer>

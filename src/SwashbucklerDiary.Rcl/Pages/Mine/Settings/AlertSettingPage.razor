@@ -2,13 +2,13 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("Snackbars"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Snackbars"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
-    <MCard Class="mb-5"
-           Elevation="0"
+<ScrollContainer Class="overflow-sm-initial">
+    <MCard Class="mb-4 elevation-0-xs-only"
            Rounded="@("lg")">
         <MList Class="py-0">
             <MListItem OnClick="() => showTimeout = true">
@@ -35,8 +35,7 @@
         </MList>
     </MCard>
 
-    <MCard Class="mb-5"
-           Elevation="0"
+    <MCard Class="elevation-0-xs-only"
            Rounded="@("lg")">
         <MList Class="py-0">
             <MListItem>

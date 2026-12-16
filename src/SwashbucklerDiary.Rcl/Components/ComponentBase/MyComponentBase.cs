@@ -44,6 +44,20 @@ namespace SwashbucklerDiary.Rcl.Components
         [CascadingParameter(Name = "Culture")]
         public string? Culture { get; set; }
 
+        protected override void OnInitialized()
+        {
+            base.OnInitialized();
+
+            InitializeDefaults();
+        }
+
+        protected override async Task OnInitializedAsync()
+        {
+            await base.OnInitializedAsync();
+
+            await InitializeDefaultsAsync();
+        }
+
         protected override void OnAfterRender(bool firstRender)
         {
             base.OnAfterRender(firstRender);
@@ -91,6 +105,14 @@ namespace SwashbucklerDiary.Rcl.Components
             {
                 await AlertService.InfoAsync(I18n.T("Achieving Achievements"), I18n.T(item));
             }
+        }
+
+        protected virtual void InitializeDefaults()
+        {
+        }
+
+        protected virtual async Task InitializeDefaultsAsync()
+        {
         }
 
         /// <summary>

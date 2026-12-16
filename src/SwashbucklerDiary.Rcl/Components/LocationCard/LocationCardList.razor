@@ -1,35 +1,46 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits CardListComponentBase<LocationModel>
 
-<div class="card-list__wrap">
-    <div class="card-list__content">
-        <Virtualize Items="InternalValue"
-                    ItemSize="60"
-                    Context="item"
-                    OverscanCount="30">
+<div class="card-list">
+    <Virtualize @ref="virtualize"
+                ItemsProvider="LoadItemsAsync"
+                ItemSize="60"
+                Context="item"
+                OverscanCount="30">
+        <ItemContent>
             <LocationCard @key="item.Id"
                           Value="item"
+                          Class="card-item"
                           OnMenu="OpenMenu">
             </LocationCard>
-        </Virtualize>
-    </div>
-
-    @if (ShowStatisticsCard)
-    {
-        <MultiSizeDisplay MdAndUp="true">
-            <DesktopContent>
-                <div class="card-list__sidebar">
-                    <LocationStatisticsCard Value="Value">
-                    </LocationStatisticsCard>
-                </div>
-            </DesktopContent>
-        </MultiSizeDisplay>
-    }
+        </ItemContent>
+        <EmptyContent>
+            <AppEmptyState Title="@I18n.T("No related locations were found.")"
+                           Text="@I18n.T("Start recording your footprints, create your first location.")">
+                <ActionsContent>
+                    <CustomMButton Rounded
+                                   Tonal
+                                   Color="primary"
+                                   OnClick="() => InternalShowAddChanged(true)">
+                        @I18n.T("To add")
+                    </CustomMButton>
+                </ActionsContent>
+            </AppEmptyState>
+        </EmptyContent>
+        <Placeholder>
+            <MSkeletonLoader Class="card-item app-shadow"
+                             Type="list-item">
+            </MSkeletonLoader>
+        </Placeholder>
+    </Virtualize>
 </div>
 
-<EmptyResult Show="Value.Count == 0"
-             Text="@(I18n.T("No location"))">
-</EmptyResult>
+<InputDialog Visible="ShowAdd"
+             VisibleChanged="ShowAddChanged"
+             Title="@(I18n.T("Add location"))"
+             Placeholder="@(I18n.T("Please enter a location name"))"
+             OnOK="SaveAdd">
+</InputDialog>
 
 <InputDialog @bind-Visible="showRename"
              Text="@(SelectedItem.Name)"
@@ -45,17 +56,17 @@
               OnOK="ConfirmDelete">
 </DeleteDialog>
 
-<RadioDialog @bind-Value="SortItem"
+<RadioDialog @bind-Value="sortKey"
              @bind-Visible="showSort"
              OnChange="SortChanged"
              TItem="string"
              TItemValue="string"
              Title="@(I18n.T("Sort"))"
-             Items="SortItems" 
+             Items="SortKeys"
              ItemText="it => I18n.TForOrder(it)">
 </RadioDialog>
 
-<MultiSizeMenu @bind-Visible="showMenu"
-           DynamicListItems="menuItems"
-           ActivatorAttributes="menuActivatorAttributes">
+<MultiSizeMenu @bind-Visible="ShowMenu"
+               EntryListItems="menuItems"
+               ActivatorAttributes="menuActivatorAttributes">
 </MultiSizeMenu>

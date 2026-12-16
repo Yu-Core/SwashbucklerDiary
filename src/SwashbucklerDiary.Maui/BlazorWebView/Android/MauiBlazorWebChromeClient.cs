@@ -9,7 +9,6 @@ using Java.Interop;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
-using SwashbucklerDiary.Rcl.Essentials;
 using View = Android.Views.View;
 using WebView = Android.Webkit.WebView;
 
@@ -27,10 +26,6 @@ internal class MauiBlazorWebChromeClient : WebChromeClient
     int _defaultSystemUiVisibility;
     bool _isSystemBarVisible;
     Android.Content.PM.ScreenOrientation screenOrientation;
-
-    private readonly Lazy<INavigateController> _navigateController = new(() => IPlatformApplication.Current!.Services.GetRequiredService<INavigateController>());
-
-    private INavigateController NavigateController => _navigateController.Value;
 
     public MauiBlazorWebChromeClient(WebChromeClient blazorWebChromeClient, IMauiContext mauiContext, WebView webView)
     {
@@ -53,8 +48,6 @@ internal class MauiBlazorWebChromeClient : WebChromeClient
 
         if (context is null)
             return;
-
-        NavigateController.AddHistoryAction(OnHideCustomView);
 
         _videoViewCallback = callback;
         _customView = view;
@@ -128,8 +121,6 @@ internal class MauiBlazorWebChromeClient : WebChromeClient
 
         if (context is null)
             return;
-
-        NavigateController.RemoveHistoryAction(OnHideCustomView);
 
         // Remove the CustomView
         if (context.Window.DecorView is FrameLayout layout)

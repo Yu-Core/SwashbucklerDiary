@@ -1,0 +1,129 @@
+@page "/diaryCardSetting"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<AppBar DesktopOnlyTitle
+        Title="@(I18n.T("Diary card"))"
+        OnClick="NavigateToBack">
+</AppBar>
+
+<ScrollContainer Class="overflow-sm-initial">
+    <MCard Class="elevation-0-xs-only"
+           Rounded="@("lg")">
+        <MList Class="py-0">
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        title
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Default title"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="diaryCardDefaultTitle"
+                                   SettingKey="@nameof(Setting.DiaryCardDefaultTitle)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        markdown
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Markdown render"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="diaryCardMarkdown"
+                                   SettingKey="@nameof(Setting.DiaryCardMarkdown)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        mdi:mdi-emoticon-happy-outline
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Weather and mood icon"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="diaryCardIcon"
+                                   SettingKey="@nameof(Setting.DiaryCardIcon)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        label
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Tag"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="diaryCardTags"
+                                   SettingKey="@nameof(Setting.DiaryCardTags)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MListItem>
+                <MListItemIcon>
+                    <MIcon>
+                        location_on
+                    </MIcon>
+                </MListItemIcon>
+                <MListItemContent>
+                    <wc-auto-scroll-text>@(I18n.T("Location"))</wc-auto-scroll-text>
+                </MListItemContent>
+                <MListItemAction>
+                    <SettingSwitch @bind-Value="diaryCardLocation"
+                                   SettingKey="@nameof(Setting.DiaryCardLocation)">
+                    </SettingSwitch>
+                </MListItemAction>
+            </MListItem>
+
+            <MListItem OnClick="@(() => showDiaryCardTimeFormat = true)">
+                <MListItemIcon>
+                    <MIcon>
+                        calendar_clock
+                    </MIcon>
+                </MListItemIcon>
+
+                <MListItemContent Style="flex-basis:50%;">
+                    <wc-auto-scroll-text>@(I18n.T("Time format"))</wc-auto-scroll-text>
+                </MListItemContent>
+
+                <MListItemContent Class="ms-2" Style="flex-basis:50%;">
+                    <MListItemSubtitle>
+                        <wc-auto-scroll-text class="justify-end" style="width:100%;">
+                            @(I18n.TForTimeFormat(DiaryCardTimeFormatKey))
+                        </wc-auto-scroll-text>
+                    </MListItemSubtitle>
+                </MListItemContent>
+
+                <MListItemAction>
+                    <MIcon>chevron_right</MIcon>
+                </MListItemAction>
+            </MListItem>
+        </MList>
+    </MCard>
+</ScrollContainer>
+
+<RadioDialog @bind-Value="diaryCardTimeFormat"
+             @bind-Visible="showDiaryCardTimeFormat"
+             Title="@(I18n.T("Time format"))"
+             TItemValue="string"
+             TItem="KeyValuePair<string, string>"
+             OnChange="DiaryCardTimeFormatChanged"
+             Items="diaryCardTimeFormats"
+             ItemText="it => I18n.TForTimeFormat(it.Key)">
+</RadioDialog>

@@ -1,0 +1,11 @@
+﻿@namespace SwashbucklerDiary.Rcl.Components
+@inherits MasaComponentBase
+
+<CascadingValue Value="Row" Name="Row">
+    <div class="@GetClass()"
+         style="@GetStyle()">
+        <div class="@_block.Element("content")">
+            @ChildContent
+        </div>
+    </div>
+</CascadingValue>

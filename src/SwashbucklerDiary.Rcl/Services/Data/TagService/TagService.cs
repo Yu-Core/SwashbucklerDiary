@@ -17,10 +17,5 @@ namespace SwashbucklerDiary.Rcl.Services
         {
             return _tagRepository.GetByIdIncludesAsync(id);
         }
-
-        public Task<Dictionary<Guid, int>> TagsDiaryCount()
-        {
-            return _tagRepository.TagsDiaryCount();
-        }
     }
 }

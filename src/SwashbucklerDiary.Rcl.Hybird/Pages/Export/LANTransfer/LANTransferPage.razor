@@ -1,11 +1,10 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MCard Class="mb-5"
-       Elevation="0"
+<MCard Class="mb-5 elevation-0-xs-only"
        Rounded="@("lg")">
     <MList Class="py-0">
-        @foreach (var item in DynamicLists)
+        @foreach (var item in entryLists)
         {
             <MListItem @key="item" OnClick="item.OnClick">
                 <MListItemIcon>
@@ -15,24 +14,18 @@
                 </MListItemIcon>
                 <MListItemContent>
                     <MListItemTitle>
-                        <wc-auto-scroll-text>@(I18n.T(item.Text))</wc-auto-scroll-text>
+                        <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
                     </MListItemTitle>
                 </MListItemContent>
                 <MListItemAction>
                     <MIcon>chevron_right</MIcon>
                 </MListItemAction>
             </MListItem>
-
-            if (DynamicLists.Last() != item)
-            {
-                <MDivider Class="mx-5"></MDivider>
-            }
         }
     </MList>
 </MCard>
 
-<MCard Class="mb-5"
-       Elevation="0"
+<MCard Class="mb-5 elevation-0-xs-only"
        Rounded="@("lg")">
     <MList Class="py-0">
         <MListItem OnClick="()=>ShowConfig=true">

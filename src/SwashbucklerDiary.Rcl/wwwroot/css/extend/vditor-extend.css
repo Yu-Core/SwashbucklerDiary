@@ -47,12 +47,15 @@
     min-height: 0px;
 }
 
+    .vditor-content .vditor-outline {
+        display: none !important;
+    }
+
 .vditor-reset {
     background: initial !important;
     border-radius: 8px;
     padding-left: 0px !important;
     padding-right: 0px !important;
-    word-break: break-all;
 }
 
     .vditor-reset *::-webkit-scrollbar {
@@ -91,17 +94,28 @@
     display: none;
 }
 
-.vditor-sv {
-    word-break: break-all;
+.vditor-outline {
+    display: block;
+    background-color: initial;
+    border: none;
+    font-size: .875rem !important;
+    font-weight: 500;
+    line-height: 1.375rem;
+    letter-spacing: .0071428571em !important;
+    font-family: Roboto, sans-serif !important;
+    width: 100%;
+    max-width: 250px;
+    overflow: hidden;
 }
 
-.vditor-outline {
-    padding-top: 8px;
-    padding-bottom: 8px;
-    background-color: initial;
-    border-right: unset;
-    border-inline-end: 1px solid var(--border-color);
-}
+    .vditor-outline ul {
+        padding-left: initial;
+        padding-inline-start: 1em;
+    }
+
+    .vditor-outline > ul {
+        padding-inline-start: initial;
+    }
 
     .vditor-outline span {
         user-select: none !important;
@@ -111,33 +125,52 @@
         display: initial !important;
     }
 
-    .vditor-outline li > span {
-        padding: 0;
+    .vditor-outline li > span > svg {
+        width: 24px;
+        height: 24px;
+        padding: 6px;
     }
 
-        .vditor-outline li > span > svg {
-            width: 24px;
-            height: 24px;
-            padding: 6px;
-        }
-
-.vditor-outline--right {
-    border-right: unset;
-    border-left: unset;
-    border-inline-end: 0;
-    border-inline-start: 1px solid var(--border-color);
+.m-application--is-rtl .vditor-outline li > span > svg {
+    scale: -1 1;
 }
 
 .vditor-outline__title {
     display: none;
 }
 
+.vditor-ir .vditor-reset > h1:before,
+.vditor-ir .vditor-reset > h2:before,
+.vditor-ir .vditor-reset > h3:before,
+.vditor-ir .vditor-reset > h4:before,
+.vditor-ir .vditor-reset > h5:before,
+.vditor-ir .vditor-reset > h6:before,
+.vditor-ir div[data-type="link-ref-defs-block"]:before,
+.vditor-ir div[data-type="footnotes-block"]:before,
+.vditor-ir .vditor-toc:before {
+    display: none;
+}
+
 @media screen and (min-width:600px) {
-    .vditor-toolbar {
-        margin-inline-start: -10px;
-        -webkit-margin-start: -10px;
-        -moz-margin-start: -10px;
+    .vditor-ir pre.vditor-reset {
+        margin-left: -16px;
+        margin-right: -16px;
+        padding-left: 32px !important;
+        padding-right: 32px !important;
     }
+
+    .vditor--fullscreen .vditor-ir pre.vditor-reset {
+        margin: 0;
+    }
+
+    .vditor.vditor--fullscreen .vditor-toolbar {
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+    }
+
+        .vditor.vditor--fullscreen .vditor-toolbar .vditor-toolbar-content {
+            justify-content: center;
+        }
 
     .vditor-reset video {
         max-height: 55vh;
@@ -146,13 +179,17 @@
     .vditor-reset img {
         max-height: 55vh;
     }
+
+    .vditor-toolbar {
+        padding-bottom: 8px !important;
+    }
 }
 
 .vditor-panel--arrow::before {
     filter: drop-shadow(0.1px -0.1px 1px rgba(0, 0, 0, .1));
 }
 
-@media screen and (max-width:600px) {
+@media screen and (max-width: 599px) {
     :root {
         --vditor-toolbar-height: 70px;
     }
@@ -194,30 +231,20 @@
     .vditor-toolbar-help {
         min-height: var(--vditor-toolbar-height);
     }
-}
 
-@media screen and (max-width:960px) {
-    .vditor-outline {
-        display: none !important;
+    .vditor.vditor--fullscreen pre.vditor-reset {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
     }
 }
 
-@media screen and (min-width:960px) {
-    .vditor-outline {
-        display: block !important;
-        margin-inline-end: 1em;
-        -webkit-margin-end: 1em;
-        -moz-margin-end: 1em;
-        --border-color: #d1d5da;
+@media (hover:none) {
+    .vditor-toolbar::-webkit-scrollbar {
+        display: none;
     }
 
-        .vditor-outline.vditor-outline--right {
-            margin-inline-end: initial;
-            -webkit-margin-end: initial;
-            -moz-margin-end: initial;
-        }
-
-            .vditor-outline.vditor-outline--right .vditor-outline__content > ul {
-                padding-inline-start: 1em;
-            }
+    .vditor-toolbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
 }

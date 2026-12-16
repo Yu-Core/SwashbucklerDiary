@@ -13,9 +13,9 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private bool showSourceCode;
 
-        private List<DynamicListItem> codeSourceListItems = [];
+        private List<EntryListItem> codeSourceListItems = [];
 
-        private List<List<DynamicListItem>> viewLists = [];
+        private List<EntryListItem> entryLists = [];
 
         [Inject]
         private IAccessExternal AccessExternal { get; set; } = default!;
@@ -26,46 +26,32 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Inject]
         private IVersionUpdataManager VersionUpdataManager { get; set; } = default!;
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
+            base.InitializeDefaults();
 
-            LoadView();
-        }
-
-        protected override async Task OnInitializedAsync()
-        {
-            await base.OnInitializedAsync();
-
-            await LoadViewAsync();
-        }
-
-        private string AppVersion => PlatformIntegration.AppVersionString;
-
-        private void LoadView()
-        {
-            viewLists =
+            entryLists =
             [
-                [
-                    new(this, "View source","auto_stories",() => showSourceCode = true),
-                    new(this, "User agreement","mdi:mdi-file-document-multiple-outline",() => To("user-agreement")),
-                    new(this, "Privacy policy","lock",() => To("privacy-policy")),
-                    new(this, "Check for updates","update",CheckForUpdates),
-                ],
-                [
-                    new(this, "Open source related","mdi:mdi-xml",() => To("relatedOSP")),
-                    new(this, "Log file","mdi:mdi-file-document-edit-outline",() => To("log")),
-                    new(this, "Give a good review","star",OpenAppDetails),
-                    new(this, "Sponsor us","volunteer_activism",()=>To("sponsor")),
-                ]
+                new(this, "auto_stories", "View source", () => showSourceCode = true),
+                new(this, "mdi:mdi-file-document-multiple-outline", "User agreement", () => To("user-agreement")),
+                new(this, "lock", "Privacy policy", () => To("privacy-policy")),
+                new(this, "update", "Check for updates", CheckForUpdates),
+                new(this, "mdi:mdi-xml", "Open source related", () => To("relatedOSP")),
+                new(this, "mdi:mdi-file-document-edit-outline", "Log file", () => To("log")),
+                new(this, "star", "Give a good review", OpenAppDetails),
+                new(this, "volunteer_activism", "Sponsor us", () => To("sponsor")),
             ];
         }
 
-        private async Task LoadViewAsync()
+        protected override async Task InitializeDefaultsAsync()
         {
+            await base.InitializeDefaultsAsync();
+
             var codeSources = await StaticWebAssets.ReadRclJsonAsync<List<CodeSource>>("json/code-source/code-source.json");
-            codeSourceListItems = codeSources.Select(it => new DynamicListItem(this, it.Name ?? string.Empty, it.Icon ?? string.Empty, () => ViewSourceCode(it.Url))).ToList();
+            codeSourceListItems = codeSources.Select(it => new EntryListItem(this, it.Icon ?? string.Empty, it.Name ?? string.Empty, () => ViewSourceCode(it.Url))).ToList();
         }
+
+        private string AppVersion => PlatformIntegration.AppVersionString;
 
         private async Task ViewSourceCode(string? url)
         {

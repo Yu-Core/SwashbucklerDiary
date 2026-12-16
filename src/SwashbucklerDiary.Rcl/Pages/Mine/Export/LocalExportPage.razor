@@ -1,8 +1,7 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MCard Class="mb-5"
-       Elevation="0"
+<MCard Class="mb-5 elevation-0-xs-only"
        Rounded="@("lg")">
     <MList Class="py-0"
            TwoLine>
@@ -24,8 +23,6 @@
                 <MIcon>chevron_right</MIcon>
             </MListItemAction>
         </MListItem>
-
-        <MDivider Class="mx-5"></MDivider>
 
         <MListItem OnClick="() => showImport = true">
             <MListItemIcon>
@@ -54,10 +51,10 @@
 
 <MultiSizeListDialog @bind-Visible="showImport"
                  Title="@(I18n.T("Select the import file format"))"
-                 DynamicListItems="importTypes">
+                 EntryListItems="importTypes">
 </MultiSizeListDialog>
 
-<CustomMDialog @bind-MyValue="showConfirmImport"
+<CustomMDialog @bind-Value="showConfirmImport"
                ContentClass="rounded-lg"
                MaxWidth="420">
     <MCard>

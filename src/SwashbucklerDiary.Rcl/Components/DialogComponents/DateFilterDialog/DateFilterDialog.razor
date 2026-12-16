@@ -3,15 +3,15 @@
 
 <MultiSizeDisplay>
     <MobileContent>
-        <CustomMBottomSheet MyValue="Visible"
-                            MyValueChanged="InternalVisibleChanged"
-                            ContentClass="rounded-t-lg">
+        <CustomMBottomSheet Value="Visible"
+                            ValueChanged="InternalVisibleChanged"
+                            ContentClass="rounded-t-lg surface-container-low">
             @GenCard(GenMobileCardActionsContent())
         </CustomMBottomSheet>
     </MobileContent>
     <DesktopContent>
-        <CustomMDialog MyValue="Visible"
-                       MyValueChanged="InternalVisibleChanged"
+        <CustomMDialog Value="Visible"
+                       ValueChanged="InternalVisibleChanged"
                        ContentClass="rounded-lg"
                        MaxWidth="420">
             @GenCard(GenDesktopCardActionsContent())
@@ -20,19 +20,20 @@
 </MultiSizeDisplay>
 
 <MultiSizeDatePicker @bind-Visible="showMinDate"
-                 @bind-Value="MinDate"
-                 Max="MaxDate">
+                     @bind-Value="InternalMinDate"
+                     Max="InternalMaxDate">
 </MultiSizeDatePicker>
 
 <MultiSizeDatePicker @bind-Visible="showMaxDate"
-                 @bind-Value="MaxDate"
-                 Min="MinDate">
+                     @bind-Value="InternalMaxDate"
+                     Min="InternalMinDate">
 </MultiSizeDatePicker>
 
 @code {
     private RenderFragment GenCard(RenderFragment cardActionsContent) => __builder =>
     {
-        <MCard Class="rounded-t-lg">
+        <MCard Class="rounded-t-lg"
+               Elevation="0">
             <MCardTitle Class="font-weight-bold flex-nowrap">
                 <wc-auto-scroll-text>@(I18n.T("Filter"))</wc-auto-scroll-text>
                 <MSpacer></MSpacer>
@@ -58,9 +59,8 @@
 
                     </MChipGroup>
                     <MChipGroup Column="true"
-                                Multiple="true">
+                                Max="0">
                         <MChip Class="flex-grow-1 justify-center mx-0"
-                               IsActive="false"
                                OnClick="OpenMinDateDialog">
                             @MinDateText
                         </MChip>
@@ -70,7 +70,6 @@
                             </MIcon>
                         </div>
                         <MChip Class="flex-grow-1 justify-center"
-                               IsActive="false"
                                OnClick="OpenMaxDateDialog">
                             @MaxDateText
                         </MChip>

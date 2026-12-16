@@ -1,7 +1,7 @@
-using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Extensions;
+using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
 
@@ -35,15 +35,6 @@ namespace SwashbucklerDiary.Rcl.Components
         private IDiaryService DiaryService { get; set; } = default!;
 
         [Parameter]
-        public List<TagModel> Tags { get; set; } = [];
-
-        [Parameter]
-        public EventCallback<List<TagModel>> TagsChanged { get; set; }
-
-        [Parameter]
-        public string? NotFoundText { get; set; }
-
-        [Parameter]
         public bool Template
         {
             get => options.Template;
@@ -53,8 +44,20 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback<DiaryModel> OnClick { get; set; }
 
+        [Parameter]
+        public RenderFragment? EmptyContent { get; set; }
+
+        [Parameter]
+        public RenderFragment? EmptyActionsContent { get; set; }
+
         public void UpdateSettings()
             => ReadSettings();
+
+        protected override bool ShowMenu
+        {
+            get => options.ShowMenu;
+            set => options.ShowMenu = value;
+        }
 
         protected override DiaryModel SelectedItem
         {
@@ -62,22 +65,31 @@ namespace SwashbucklerDiary.Rcl.Components
             set => options.SelectedItemValue = value;
         }
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
+            base.InitializeDefaults();
 
-            LoadView();
-        }
-
-        protected override IEnumerable<DiaryModel> Sort(IEnumerable<DiaryModel> value)
-        {
-            var diaries = base.Sort(value).OrderByDescending(it => it.Top);
-            if (Template)
+            sortOptions = new Dictionary<string, SortOption<DiaryModel>>
             {
-                diaries = diaries.OrderByDescending(it => it.Template && options.DefaultTemplateId == it.Id);
-            }
+                ["Time - Reverse order"] = new(it => it.CreateTime, true),
+                ["Time - Positive order"] = new(it => it.CreateTime, false),
+                ["Update Time - Reverse order"] = new(it => it.UpdateTime, true),
+                ["Update Time - Positive order"] = new(it => it.UpdateTime, false),
+            };
 
-            return diaries;
+            menuItems =
+            [
+                new(this, "label", "Tag", OpenTagDialog),
+                new(this, "content_copy", "Copy", Copy),
+                new(this, "mdi:mdi-delete-outline", "Delete", Delete),
+                new(this, "vertical_align_top", TopText, Topping),
+                new(this, "mdi:mdi-export", "Export", Export),
+                new(this, "sort", "Sort", OpenSortDialog),
+                new(this, "format_quote", "Copy reference", CopyReference),
+                new(this, "mdi:mdi-link-variant", "Copy link", CopyLink),
+                new(this, "space_dashboard", DefaultTemplateText, SetDefaultTemplateAsync, ()=>SelectedItem.Template),
+                new(this, PrivateIcon, PrivateText, MovePrivacy, ()=>privacyMode || showSetPrivacy)
+            ];
         }
 
         protected override void ReadSettings()
@@ -99,21 +111,30 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             var diarySort = SettingService.Get(s => s.DiarySort);
-            if (!string.IsNullOrEmpty(diarySort))
+            if (SortKeys.Contains(diarySort))
             {
-                SortItem = diarySort;
+                sortKey = diarySort;
+            }
+            else
+            {
+                sortKey = SortKeys.First();
             }
 
             privacyMode = SettingService.GetTemp(s => s.PrivacyMode);
         }
 
-        private string? InternalClass => new CssBuilder()
-            .Add("card-list__content")
-            .Add("card-list__menu--active", showMenu)
-            .Add("diary-card-list__icon--hidden", !showIcon)
-            .Add("diary-card-list__tags--hidden", !showTags)
-            .Add("diary-card-list__location--hidden", !showLocation)
-            .ToString();
+        protected override List<SortOption<DiaryModel>> GetSortOptionList()
+        {
+            var sortOptions = base.GetSortOptionList();
+            sortOptions.Add(new(it => it.Top, true));
+            if (Template)
+            {
+                var defaultTemplateId = options.DefaultTemplateId;
+                sortOptions.Add(new(it => it.Template && defaultTemplateId == it.Id, true));
+            }
+
+            return sortOptions;
+        }
 
         private List<TagModel> SelectedTags
         {
@@ -125,7 +146,7 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private string DefaultTemplateText() => options.DefaultTemplateId != SelectedItem.Id ? "Set as default template" : "Cancel default template";
 
-        private string PrivateText() => privacyMode ? "Cancel privacy" : "Set to private";
+        private string PrivateText() => privacyMode ? "Move out of private mode" : "Move into private mode";
 
         private string PrivateIcon() => privacyMode ? "lock_open" : "lock";
 
@@ -133,7 +154,6 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             SelectedItem.Top = !SelectedItem.Top;
             SelectedItem.UpdateTime = DateTime.Now;
-            NotifyValueChanged();
             await InvokeAsync(StateHasChanged);
             await DiaryService.UpdateAsync(SelectedItem, it => new { it.Top, it.UpdateTime });
         }
@@ -161,15 +181,14 @@ namespace SwashbucklerDiary.Rcl.Components
         private async Task MovePrivacy()
         {
             await DiaryService.MovePrivacyDiaryAsync(SelectedItem, !privacyMode);
-            RemoveSelectedItem();
-            await InvokeAsync(StateHasChanged);
+            await InternalRefreshDataAsync();
             if (privacyMode)
             {
-                await AlertService.SuccessAsync(I18n.T("Removed from privacy mode"));
+                await AlertService.SuccessAsync(I18n.T("Moved out of private mode"));
             }
             else
             {
-                await AlertService.SuccessAsync(I18n.T("Moved to privacy mode"));
+                await AlertService.SuccessAsync(I18n.T("Moved into private mode"));
             }
         }
 
@@ -187,11 +206,8 @@ namespace SwashbucklerDiary.Rcl.Components
             bool flag = await DiaryService.DeleteAsync(SelectedItem);
             if (flag)
             {
-                if (RemoveSelectedItem())
-                {
-                    await AlertService.SuccessAsync(I18n.T("Delete successfully"));
-                    await InvokeAsync(StateHasChanged);
-                }
+                await InternalRefreshDataAsync();
+                await AlertService.SuccessAsync(I18n.T("Delete successfully"));
             }
             else
             {
@@ -203,42 +219,13 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             SelectedItem.UpdateTime = DateTime.Now;
             await DiaryService.UpdateTagsAsync(SelectedItem);
-            NotifyValueChanged();
-        }
-
-        private void LoadView()
-        {
-            sortOptions = new()
-            {
-                {"Time - Reverse order",it => it.OrderByDescending(d => d.CreateTime) },
-                {"Time - Positive order",it => it.OrderBy(d => d.CreateTime) },
-                {"Update Time - Reverse order",it => it.OrderByDescending(d => d.UpdateTime) },
-                {"Update Time - Positive order",it => it.OrderBy(d => d.UpdateTime) },
-            };
-
-            if (string.IsNullOrEmpty(SortItem))
-            {
-                SortItem = SortItems.First();
-            }
-
-            menuItems =
-            [
-                new(this, "Tag", "label", OpenTagDialog),
-                new(this, "Copy", "content_copy", Copy),
-                new(this, "Delete", "mdi:mdi-delete-outline", Delete),
-                new(this, TopText, "vertical_align_top", Topping),
-                new(this, "Export", "mdi:mdi-export", Export),
-                new(this, "Sort", "sort", OpenSortDialog),
-                new(this, "Copy reference", "format_quote", CopyReference),
-                new(this, "Copy link", "mdi:mdi-link-variant", CopyLink),
-                new(this, DefaultTemplateText, "space_dashboard", SetDefaultTemplateAsync, ()=>SelectedItem.Template),
-                new(this, PrivateText, PrivateIcon, MovePrivacy, ()=>privacyMode || showSetPrivacy)
-            ];
+            await InternalRefreshDataAsync();
         }
 
         private async Task SortChanged(string value)
         {
             await SettingService.SetAsync(s => s.DiarySort, value);
+            await InternalRefreshDataAsync();
         }
 
         private async Task CopyReference()
@@ -291,7 +278,7 @@ namespace SwashbucklerDiary.Rcl.Components
 
             if (Template)
             {
-                UpdateInternalValue();
+                await InternalRefreshDataAsync();
             }
         }
     }

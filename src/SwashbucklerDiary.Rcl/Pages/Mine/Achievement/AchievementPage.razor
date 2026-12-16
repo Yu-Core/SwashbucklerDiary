@@ -2,11 +2,11 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar>
+<AppBar Mobile>
     <MButton Icon="true"
              OnClick="NavigateToBack">
         <MIcon>
-            arrow_back
+            keyboard_arrow_left
         </MIcon>
     </MButton>
 
@@ -28,17 +28,74 @@
             search
         </MIcon>
     </MButton>
-</MyAppBar>
+</AppBar>
 
-<ScrollContainer>
-    <div class="adaptive-card-container">
-        @foreach (var item in _achievements)
-        {
-            <AchievementCard @key="item"
-                             Value="item">
-            </AchievementCard>
-        }
+<div class="page-layout">
+    <div class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Achievement"))</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
+
+            <MList Class="pa-2 pt-0"
+                   Dense
+                   Slim>
+                @foreach (var item in statisticalData)
+                {
+                    <MListItem Class="rounded" Ripple="false">
+                        <MListItemContent Style="flex-basis:50%;">
+                            <MListItemTitle Class="text--secondary">
+                                <wc-auto-scroll-text>@(I18n.T(item.Key))</wc-auto-scroll-text>
+                            </MListItemTitle>
+                        </MListItemContent>
+
+                        <MListItemContent Class="ms-2" Style="flex-basis:50%;">
+                            <MListItemSubtitle>
+                                <wc-auto-scroll-text class="justify-end" style="width:100%;" text-ltr>@item.Value</wc-auto-scroll-text>
+                            </MListItemSubtitle>
+                        </MListItemContent>
+                    </MListItem>
+                }
+            </MList>
+
+            <MSpacer></MSpacer>
+        </MCard>
     </div>
+    <div class="page-layout__main">
+        <div class="hidden-xs-only pa-4">
+            <MCard Class=" elevation-0-xs-only" Rounded="@("lg")">
+                <CustomMTextField @bind-Value="search"
+                                  TValue="string"
+                                  Solo="true"
+                                  Flat="true"
+                                  Clearable="true"
+                                  HideDetails="@("auto")"
+                                  Placeholder="@I18n.T("Search achievement")"
+                                  PrependInnerIcon="search"
+                                  OnInput="UpdateAchievements">
+                </CustomMTextField>
+            </MCard>
+        </div>
 
-    <EmptyResult Show="_achievements.Count == 0"></EmptyResult>
-</ScrollContainer>
+        <ScrollContainer Class="pt-0">
+            <div class="adaptive-card-container">
+                @foreach (var item in _achievements)
+                {
+                    <AchievementCard @key="item"
+                                     Value="item">
+                    </AchievementCard>
+                }
+            </div>
+
+            @if (_achievements.Count == 0)
+            {
+                <AppEmptyState Title="@I18n.T("No related achievements were found.")"
+                               Text="@I18n.T("Keep journaling to unlock your first achievement.")">
+                </AppEmptyState>
+            }
+        </ScrollContainer>
+    </div>
+</div>

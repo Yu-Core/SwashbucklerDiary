@@ -39,7 +39,7 @@ namespace SwashbucklerDiary.Maui
                 }
                 else
                 {
-                    strategy = new Uri(BlazorWebViewHelper.AppOrigin).IsBaseOf(uri) ?
+                    strategy = new Uri(BlazorWebViewHandlerAccessor.AppOrigin).IsBaseOf(uri) ?
                         UrlLoadingStrategy.OpenInWebView :
                         UrlLoadingStrategy.OpenExternally;
                 }
@@ -78,7 +78,7 @@ namespace SwashbucklerDiary.Maui
         {
             // We need to intercept the redirects to the app scheme because Safari will block them.
             // We will handle these redirects through the Navigation Manager.
-            if (_currentUri?.Host == BlazorWebViewHelper.AppHostAddress)
+            if (_currentUri?.Host == BlazorWebViewAccessor.AppHostAddress)
             {
                 var uri = _currentUri;
                 _currentUri = null;

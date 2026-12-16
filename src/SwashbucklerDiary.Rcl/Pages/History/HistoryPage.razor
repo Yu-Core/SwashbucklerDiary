@@ -1,8 +1,8 @@
 @page "/history"
 @namespace SwashbucklerDiary.Rcl.Pages
-@inherits DiariesPageComponentBase
+@inherits ImportantComponentBase
 
-<MyAppBar>
+<AppBar Mobile>
     @if (normalCalendarVisible)
     {
         <MToolbarTitle Class="font-weight-bold flex-grow-1">
@@ -28,35 +28,41 @@
     }
 
     <MButton Icon="true"
-             OnClick="ResetDatePicker">
+             OnClick="ResetCalendar">
         <MIcon>event_repeat</MIcon>
     </MButton>
 
-    <MultiSizeMenu @bind-Visible="showMenu"
-                   DynamicListItems="menuItems">
-        <ActivatorContent>
-            <MButton @attributes="@context.Attrs"
-                     Icon="true">
-                <MultiSizeDisplay>
-                    <DesktopContent>
-                        <MIcon>more_horiz</MIcon>
-                    </DesktopContent>
-                    <MobileContent>
-                        <MIcon>more_vert</MIcon>
-                    </MobileContent>
-                </MultiSizeDisplay>
-            </MButton>
-        </ActivatorContent>
-    </MultiSizeMenu>
-</MyAppBar>
+    <MButton Icon="true"
+             OnClick="() => showMenu = true">
+        <MIcon>more_vert</MIcon>
+    </MButton>
+</AppBar>
 
-<ScrollContainer Id="@scrollContainerId">
-    <div class="calendar-diary">
-        <IntersectElement Class="calendar-intersect"
-                          IntersectChanged="HandleIntersectChanged">
+<div class="page-layout">
+    <div class="page-layout__nav">
+        <MCard Class="nav-card elevation-0-xs-only"
+               Rounded="@("lg")">
+            <div class="d-flex align-center pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Calendar"))</wc-auto-scroll-text>
+                </MSubheader>
+                <MSpacer></MSpacer>
+                <MTooltip Bottom>
+                    <ActivatorContent>
+                        <MButton @attributes="@context.Attrs"
+                                 Icon="true"
+                                 OnClick="ResetCalendar">
+                            <MIcon>event_repeat</MIcon>
+                        </MButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <span>@I18n.T("Reset calendar")</span>
+                    </ChildContent>
+                </MTooltip>
+            </div>
             <MDatePicker @key="datePickerKey"
                          @bind-Value="SelectedDate"
-                         Class="rounded-lg my-picker mb-5 pt-4 calendar"
+                         Class="rounded-lg"
                          TValue="DateOnly"
                          FullWidth="true"
                          NoTitle="true"
@@ -66,23 +72,79 @@
                          FirstDayOfWeek="firstDayOfWeek"
                          Locale="@(I18n.Culture.Name)">
             </MDatePicker>
-        </IntersectElement>
-
-        <DiaryCardList @bind-Value="SelectedDiaries"
-                       @bind-Tags="Tags"
-                       HideStatisticsCard>
-        </DiaryCardList>
+            <MSpacer></MSpacer>
+            <div class="nav-card__actions pa-4" style="display: grid;grid-template-columns: 1fr;gap: 8px;">
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="ToWrite">
+                    <wc-auto-scroll-text>@I18n.T("Create diary")</wc-auto-scroll-text>
+                </CustomMButton>
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="() => showMenu = true">
+                    <wc-auto-scroll-text>@I18n.T("More")</wc-auto-scroll-text>
+                </CustomMButton>
+            </div>
+        </MCard>
     </div>
-</ScrollContainer>
 
-<div class="right-bottom-float-area">
+    <div class="page-layout__main">
+        <ScrollContainer Id="@scrollContainerId">
+            <IntersectElement Class="calendar-intersect mb-4 hidden-sm-and-up"
+                              IntersectChanged="HandleIntersectChanged">
+                <MDatePicker @key="datePickerKey"
+                             @bind-Value="SelectedDate"
+                             Class="rounded-lg pt-4"
+                             TValue="DateOnly"
+                             FullWidth="true"
+                             NoTitle="true"
+                             Color="primary"
+                             Events="eventsDates"
+                             EventColor='"primary"'
+                             FirstDayOfWeek="firstDayOfWeek"
+                             Locale="@(I18n.Culture.Name)">
+                </MDatePicker>
+            </IntersectElement>
+            <DiaryCardList @ref="diaryCardList"
+                           @key="SelectedDate"
+                           ItemsProvider="LoadDiariesAsync"
+                           OnRefreshData="UpdateEventsDates">
+                <EmptyActionsContent>
+                    <CustomMButton Rounded
+                                   Tonal
+                                   Color="primary"
+                                   OnClick="ToWrite">
+                        @I18n.T("To create")
+                    </CustomMButton>
+                </EmptyActionsContent>
+            </DiaryCardList>
+        </ScrollContainer>
+    </div>
+</div>
+
+<FloatArea Fixed
+           Right
+           Bottom>
     <BackTopButton Selector="@scrollContainerSelector">
     </BackTopButton>
 
-    <MyFloatButton Icon="mdi:mdi-pencil"
-                   OnClick="ToWrite">
-    </MyFloatButton>
-</div>
+    <MultiSizeDisplay>
+        <MobileContent>
+            <FloatButton Icon="mdi:mdi-pencil"
+                         OnClick="ToWrite">
+            </FloatButton>
+        </MobileContent>
+    </MultiSizeDisplay>
+</FloatArea>
+
+<MultiSizeListDialog @bind-Visible="showMenu"
+                     Title="@(I18n.T("More"))"
+                     EntryListItems="menuItems">
+</MultiSizeListDialog>
 
 <DatePickerDialog @bind-Value="SelectedDate"
                   @bind-Visible="showFloatCalendar"
@@ -94,7 +156,7 @@
                     Value="SelectedDate">
 </ExportByTimeDialog>
 
-<CustomMDialog @bind-MyValue="showConfirmMerge"
+<CustomMDialog @bind-Value="showConfirmMerge"
                ContentClass="rounded-lg"
                MaxWidth="420">
     <MCard>

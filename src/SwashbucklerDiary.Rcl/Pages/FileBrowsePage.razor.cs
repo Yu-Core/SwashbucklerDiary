@@ -12,9 +12,9 @@ namespace SwashbucklerDiary.Rcl.Pages
     {
         private readonly List<TabListItem> tabListItems =
         [
-            new("Image","image"),
-            new("Audio","audio"),
-            new("Video","video"),
+            new("image","Image","image"),
+            new("mdi:mdi-music","Audio","audio"),
+            new("mdi:mdi-movie-open-outline","Video","video"),
         ];
 
         private bool showDelete;
@@ -31,7 +31,7 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private List<ResourceModel> videoResources = [];
 
-        private List<DynamicListItem> menuItems = [];
+        private List<EntryListItem> menuItems = [];
 
         [Inject]
         protected IResourceService ResourceService { get; set; } = default!;
@@ -41,13 +41,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private ILogger<FileBrowsePage> Logger { get; set; } = default!;
-
-        protected override void OnInitialized()
-        {
-            base.OnInitialized();
-
-            LoadView();
-        }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -60,19 +53,21 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
         }
 
+        protected override void InitializeDefaults()
+        {
+            base.InitializeDefaults();
+
+            menuItems =
+            [
+                new(this, "mdi:mdi-delete-outline", "Delete unused files", () => showDelete = true),
+                new(this, "file_export", "Export files", () => showExport = true)
+            ];
+        }
+
         protected override async Task OnResume()
         {
             await UpdateResourcesAsync();
             await base.OnResume();
-        }
-
-        private void LoadView()
-        {
-            menuItems =
-            [
-                new(this, "Delete unused files","mdi:mdi-delete-outline", ()=>showDelete=true),
-                new(this, "Export files","mdi:mdi-export", ()=>showExport=true),
-            ];
         }
 
         private async Task UpdateResourcesAsync()

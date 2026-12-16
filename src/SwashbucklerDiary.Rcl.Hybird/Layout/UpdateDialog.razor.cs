@@ -15,32 +15,26 @@ namespace SwashbucklerDiary.Rcl.Hybird.Layout
         private const string ChinaMobileCloudDiskExtractCode = "3dgn";
         private bool showUpdateMethodDialog;
         private bool showChinaMobileCloudDiskDialog;
-        private List<DynamicListItem<UpdateMethod>> items = [];
+        private List<EntryListItem<UpdateMethod>> updateMethodItems = [];
 
         [Inject]
         private IPlatformIntegration PlatformIntegration { get; set; } = default!;
         [Inject]
         private IAccessExternal AccessExternal { get; set; } = default!;
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
-            LoadView();
+            base.InitializeDefaults();
+
+            updateMethodItems =
+            [
+                new(this, "store", "App store", ToUpdate, UpdateMethod.AppStore, PlatformIntegration.CurrentPlatform.IsInAppStore),
+                new(this, "mdi:mdi-github", "Github releases", ToUpdate, UpdateMethod.GithubReleases),
+                new(this, "cloud", "China Mobile Cloud Disk", ToUpdate, UpdateMethod.ChinaMobileCloudDisk)
+            ];
         }
 
-        private void LoadView()
-        {
-            items = [];
-            if (PlatformIntegration.CurrentPlatform.IsInAppStore())
-            {
-                items.Add(new(this, "App store", "store", ToUpdate, UpdateMethod.AppStore));
-            }
-
-            items.Add(new(this, "Github releases", "mdi:mdi-github", ToUpdate, UpdateMethod.GithubReleases));
-            items.Add(new(this, "China Mobile Cloud Disk", "cloud", ToUpdate, UpdateMethod.ChinaMobileCloudDisk));
-        }
-
-        public async Task ToUpdate(UpdateMethod updateMethod)
+        private async Task ToUpdate(UpdateMethod updateMethod)
         {
             switch (updateMethod)
             {

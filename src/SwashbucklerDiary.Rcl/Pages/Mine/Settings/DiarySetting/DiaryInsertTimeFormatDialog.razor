@@ -1,8 +1,8 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits DialogComponentBase
 
-<CustomMDialog MyValue="Visible"
-               MyValueChanged="InternalVisibleChanged"
+<CustomMDialog Value="Visible"
+               ValueChanged="InternalVisibleChanged"
                ContentClass="rounded-lg"
                MaxWidth="420"
                OnBeforeShowContent="HandleOnBeforeShowContent">
@@ -70,7 +70,7 @@
     </MCard>
 </CustomMDialog>
 
-<CustomMDialog @bind-MyValue="showMore"
+<CustomMDialog @bind-Value="showMore"
                ContentClass="rounded-lg"
                MaxWidth="420"
                DisableAutoFocus

@@ -26,11 +26,9 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private Dictionary<string, object>? _options;
 
-        private ElementReference? moblieOutlineElement;
+        private ElementReference? mobileOutlineElement;
 
         private DotNetObjectReference<object>? _dotNetObjectReference;
-
-        private bool previousOutline;
 
         private MarkdownPreviewJSModule? jSModule;
 
@@ -59,19 +57,16 @@ namespace SwashbucklerDiary.Rcl.Components
         public bool TaskListLineThrough { get; set; }
 
         [Parameter]
-        public bool Outline { get; set; }
-
-        [Parameter]
         public bool RightOutline { get; set; }
 
         [Parameter]
-        public bool? MobileOutline { get; set; }
+        public bool MobileOutline { get; set; }
 
         [Parameter]
         public ElementReference? OutlineElement { get; set; }
 
         [Parameter]
-        public EventCallback<bool?> MobileOutlineChanged { get; set; }
+        public EventCallback<bool> MobileOutlineChanged { get; set; }
 
         [Parameter]
         public EventCallback OnAfter { get; set; }
@@ -132,17 +127,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
             _dotNetObjectReference?.Dispose();
             await jSModule.TryDisposeAsync();
-        }
-
-        protected override async Task OnParametersSetAsync()
-        {
-            await base.OnParametersSetAsync();
-
-            if (previousOutline != Outline)
-            {
-                previousOutline = Outline;
-                await RenderOutline();
-            }
         }
 
         private void ReadSettings()
@@ -207,7 +191,7 @@ namespace SwashbucklerDiary.Rcl.Components
             await jSModule.AfterMarkdown(_dotNetObjectReference, vditorMarkdownPreview.Ref, new()
             {
                 OutlineElement = OutlineElement,
-                MoblieOutlineElement = moblieOutlineElement,
+                MobileOutlineElement = mobileOutlineElement,
                 AutoPlay = autoPlay,
                 LinkBase = MediaResourceManager.MarkdownLinkBase,
                 ProxyUrl = ProxyService.ProxyUrl,
@@ -221,23 +205,13 @@ namespace SwashbucklerDiary.Rcl.Components
             }
         }
 
-        private async Task InternalMobileOutlineChanged(bool? value)
+        private async Task InternalMobileOutlineChanged(bool value)
         {
             MobileOutline = value;
             if (MobileOutlineChanged.HasDelegate)
             {
                 await MobileOutlineChanged.InvokeAsync(value);
             }
-        }
-
-        private async Task RenderOutline()
-        {
-            if (IsDisposed || !Outline || jSModule is null)
-            {
-                return;
-            }
-
-            await jSModule.RenderOutline(vditorMarkdownPreview.Ref, OutlineElement);
         }
     }
 }

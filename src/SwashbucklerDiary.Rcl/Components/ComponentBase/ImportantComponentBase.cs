@@ -45,10 +45,11 @@ namespace SwashbucklerDiary.Rcl.Components
         {
         }
 
-        protected virtual async Task OnResume()
+        protected virtual Task OnResume()
         {
             ReadSettings();
-            await InvokeAsync(StateHasChanged);
+
+            return Task.CompletedTask;
         }
 
         protected virtual void NavigationManagerOnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -62,7 +63,11 @@ namespace SwashbucklerDiary.Rcl.Components
             previousPath = currentPath;
             if (thisPagePath == currentPath)
             {
-                _ = OnResume();
+                _ = InvokeAsync(async () =>
+                {
+                    await OnResume();
+                    StateHasChanged();
+                });
             }
         }
     }

@@ -1,0 +1,30 @@
+@namespace SwashbucklerDiary.Rcl.Pages.Search
+@inherits MyComponentBase
+
+<MChipGroup CenterActive
+            ShowArrows="true"
+            Max="0">
+    <MChip Class="mx-0" OnClick="() => showMinDate = true">
+        @MinDateText
+    </MChip>
+    <div class="d-flex align-center">
+        <MIcon Small>
+            remove
+        </MIcon>
+    </div>
+    <MChip Class="mx-0" OnClick="() => showMaxDate = true">
+        @MaxDateText
+    </MChip>
+</MChipGroup>
+
+<DatePickerDialog @bind-Visible="showMinDate"
+                  Value="MinDate"
+                  ValueChanged="InternalMinDateChanged"
+                  Max="InternalMaxDate">
+</DatePickerDialog>
+
+<DatePickerDialog @bind-Visible="showMaxDate"
+                  Value="MaxDate"
+                  ValueChanged="InternalMaxDateChanged"
+                  Min="InternalMinDate">
+</DatePickerDialog>

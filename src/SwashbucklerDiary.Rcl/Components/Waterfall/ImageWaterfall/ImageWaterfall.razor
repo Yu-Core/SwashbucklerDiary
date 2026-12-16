@@ -1,6 +1,21 @@
 @namespace SwashbucklerDiary.Rcl.Components
 @inherits MediaWaterfallBase
 
+@if (Value.Count == 0)
+{
+    <AppEmptyState Title="@I18n.T("No related photos were found.")"
+                   Text="@I18n.T("Freeze the moment with a photo and add your first picture.")">
+        <ActionsContent>
+            <CustomMButton Rounded
+                           Tonal
+                           Color="primary"
+                           Href="write">
+                @I18n.T("To add")
+            </CustomMButton>
+        </ActionsContent>
+    </AppEmptyState>
+}
+
 <div style="@WrapStyle">
     <wc-waterfall @ref="elementReference" gap="@Gap" cols="@Cols">
         @foreach (var item in loadedItems)
@@ -27,18 +42,19 @@
     </MInfiniteScroll>
 </div>
 
-<EmptyResult Show="Value.Count == 0"
-             Text="@(I18n.T("No image"))">
-</EmptyResult>
-
 <PreviewImageDialog @bind-Visible="showPreviewImage"
                     Src="@previewImageSrc">
 </PreviewImageDialog>
 
 <MultiSizeMenu @bind-Visible="showMenu"
-           DynamicListItems="menuItems"
-           ActivatorAttributes="menuActivatorAttributes"
-           MenuOffsetX
-           MenuNudgeLeft="52"
-           MenuNudgeBottom="24">
+               EntryListItems="menuItems"
+               ActivatorAttributes="menuActivatorAttributes"
+               MenuOffsetX
+               MenuNudgeLeft="52"
+               MenuNudgeBottom="24">
 </MultiSizeMenu>
+
+<QueryDiaryDialog @bind-Visible="showUsedSituation"
+                  Title="@I18n.T("Used situation")"
+                  CustomQuery="BuildUsedSituationExpression">
+</QueryDiaryDialog>

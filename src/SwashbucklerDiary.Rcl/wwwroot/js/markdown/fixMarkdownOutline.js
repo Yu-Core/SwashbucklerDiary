@@ -1,4 +1,4 @@
-function fixOutlientClick(listenElement, previewElement) {
+function fixOutineClick(listenElement, previewElement) {
     if (!listenElement || !previewElement) {
         return;
     }
@@ -46,4 +46,4 @@ function fixMobileOutlientClick(dotNetCallbackRef, listenElement, previewElement
     });
 }
 
-export { fixOutlientClick, fixMobileOutlientClick }
+export { fixOutineClick, fixMobileOutlientClick }

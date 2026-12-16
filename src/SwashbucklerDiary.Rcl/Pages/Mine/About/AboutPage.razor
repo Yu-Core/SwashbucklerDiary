@@ -2,86 +2,110 @@
 @namespace SwashbucklerDiary.Rcl.Pages
 @inherits ImportantComponentBase
 
-<MyAppBar Title="@(I18n.T("About"))"
-          OnClick="NavigateToBack">
-</MyAppBar>
+<AppBar Mobile
+        Title="@(I18n.T("About"))"
+        OnClick="NavigateToBack">
+</AppBar>
 
-<ScrollContainer>
-    <MCard Class="mb-5 py-sm-3 pl-4"
-           Elevation="0"
-           Rounded="@("lg")">
-        <MList>
-            <MListItem>
-                <MListItemAvatar Class="me-8 hidden-xs-only"
-                                 Rounded="@("lg")"
-                                 Size="75">
-                    <img src="@($"_content/{Essentials.StaticWebAssets.RclAssemblyName}/logo/logo.jpg")" />
-                </MListItemAvatar>
-                <MListItemContent>
-                    <MListItemTitle Class="text-h5 my-2 font-weight-bold">
-                        <wc-auto-scroll-text>@(I18n.T("Swashbuckler Diary"))</wc-auto-scroll-text>
-                    </MListItemTitle>
-                    <MListItemSubtitle Class="mb-2">
-                        <wc-auto-scroll-text>version @AppVersion</wc-auto-scroll-text>
-                    </MListItemSubtitle>
-                    <MListItemSubtitle Class="mb-2">
-                        <wc-auto-scroll-text>@(I18n.T("An open source, cross platform local diary application"))</wc-auto-scroll-text>
-                    </MListItemSubtitle>
-                    @if (PlatformIntegration.CurrentPlatform.OS != AppOperatingSystem.Browser)
-                    {
-                        <MListItemSubtitle>
-                            <a href="https://beian.miit.gov.cn/" target="_blank" class="text--disabled text-decoration-none" style="font-size:0.75rem;">
-                                @(I18n.T("App Record number :") + recordNumber)
-                            </a>
-                            <MButton Class="text--disabled"
-                                     IconName="content_copy"
-                                     XSmall
-                                     OnClick="CopyRecordNumber">
-                            </MButton>
+<ScrollContainer Class="overflow-sm-initial">
+    <div class="pa-4 text-center">
+        <div class="pt-8 pt-sm-4">
+            <MAvatar Rounded="@("lg")"
+                     Size="120">
+                <img src="@($"_content/{Essentials.StaticWebAssets.RclAssemblyName}/logo/logo.png")" />
+            </MAvatar>
+            <MList BackgroundColor="transparent">
+                <MListItem ThreeLine>
+                    <MListItemContent>
+                        <MListItemTitle Class="text-h5 font-weight-bold mb-2">
+                            <wc-auto-scroll-text class="justify-center" style="width:100%;">
+                                @I18n.T("Swashbuckler Diary")
+                            </wc-auto-scroll-text>
+                        </MListItemTitle>
+                        <MListItemTitle Class="mb-2">
+                            <MChip>
+                                <wc-auto-scroll-text class="justify-center" style="width:100%;">version @AppVersion</wc-auto-scroll-text>
+                            </MChip>
+                        </MListItemTitle>
+                        <MListItemSubtitle Class="mb-2">
+                            <wc-auto-scroll-text class="justify-center" style="width:100%;">@(I18n.T("An open source, cross platform local diary application"))</wc-auto-scroll-text>
                         </MListItemSubtitle>
-                    }
-                </MListItemContent>
-            </MListItem>
-        </MList>
-    </MCard>
-
-    @foreach (var list in viewLists)
-    {
-        <MCard @key="list"
-               Class="mb-5"
-               Elevation="0"
-               Rounded="@("lg")">
-            <MList Class="py-0">
-                @foreach (var item in list)
-                {
-                    @if (item.Show)
-                    {
-                        <MListItem @key="item"
-                                   OnClick="item.OnClick">
-                            <MListItemIcon>
-                                <MIcon>
-                                    @(item.Icon)
-                                </MIcon>
-                            </MListItemIcon>
-                            <MListItemContent>
-                                @(I18n.T(item.Text))
-                            </MListItemContent>
-                            <MListItemAction>
-                                <MIcon>chevron_right</MIcon>
-                            </MListItemAction>
-                        </MListItem>
-
-                        <MDivider Class="mx-5"></MDivider>
-                    }
-                }
-
+                        @if (PlatformIntegration.CurrentPlatform.OS != AppOperatingSystem.Browser)
+                        {
+                            <MListItemSubtitle>
+                                <a href="https://beian.miit.gov.cn/" target="_blank" class="text--disabled text-decoration-none" style="font-size:0.75rem;">
+                                    @(I18n.T("App Record number :") + recordNumber)
+                                </a>
+                                <MButton Class="text--disabled"
+                                         IconName="content_copy"
+                                         XSmall
+                                         OnClick="CopyRecordNumber">
+                                </MButton>
+                            </MListItemSubtitle>
+                        }
+                    </MListItemContent>
+                </MListItem>
             </MList>
-        </MCard>
-    }
+        </div>
+    </div>
+
+    <MultiSizeDisplay>
+        <DesktopContent>
+            <div style="display: grid;grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));gap: 16px;">
+                @foreach (var item in entryLists.Where(it => it.Show))
+                {
+                    <MCard @key="item"
+                           Class="app-feature-card elevation-0-xs-only"
+                           Rounded="@("lg")">
+                        <MList Class="py-0" Slim="false">
+                            <MListItem OnClick="item.OnClick">
+                                <MListItemAvatar Color="rgba(var(--m-theme-primary),var(--m-activated-opacity))">
+                                    <MIcon Color="primary">
+                                        @(item.Icon)
+                                    </MIcon>
+                                </MListItemAvatar>
+                                <MListItemContent>
+                                    <MListItemTitle Class="font-weight-bold">
+                                        <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
+                                    </MListItemTitle>
+                                </MListItemContent>
+                                <MListItemAction>
+                                    <MIcon>chevron_right</MIcon>
+                                </MListItemAction>
+                            </MListItem>
+                        </MList>
+                    </MCard>
+                }
+            </div>
+        </DesktopContent>
+        <MobileContent>
+            <div style="display: grid;grid-template-columns: repeat(2, 1fr);gap: 16px;">
+                @foreach (var item in entryLists.Where(it => it.Show))
+                {
+                    <MCard @key="item"
+                           Class="elevation-0-xs-only"
+                           Rounded="@("lg")">
+                        <MList Class="py-0">
+                            <MListItem OnClick="item.OnClick">
+                                <MListItemIcon>
+                                    <MIcon>
+                                        @(item.Icon)
+                                    </MIcon>
+                                </MListItemIcon>
+                                <MListItemContent>
+                                    <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
+                                </MListItemContent>
+                            </MListItem>
+                        </MList>
+                    </MCard>
+                }
+            </div>
+        </MobileContent>
+    </MultiSizeDisplay>
 
 </ScrollContainer>
 
 <MultiSizeListDialog @bind-Visible="showSourceCode"
                      Title="@(I18n.T("View source"))"
-                     DynamicListItems="codeSourceListItems">
+                     EntryListItems="codeSourceListItems">
 </MultiSizeListDialog>

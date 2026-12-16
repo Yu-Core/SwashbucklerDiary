@@ -3,13 +3,12 @@
 <div id="@Id"
      class="@InternalClass"
      style="@(Style)">
-    <MContainer Class="@InternalContentClass"
-                Style="@ContentStyle"
-                Fluid="true">
-        <CascadingValue Value="@Id"
-                        Name="ScrollElementId"
-                        IsFixed="true">
-            @ChildContent
-        </CascadingValue>
-    </MContainer>
+    @ChildContent
 </div>
+
+@code {
+    private string InternalClass => new CssBuilder()
+        .Add("scroll-container")
+        .Add(Class)
+        .ToString();
+}

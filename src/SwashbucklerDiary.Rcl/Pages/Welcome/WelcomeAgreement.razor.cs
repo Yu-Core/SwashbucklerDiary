@@ -1,4 +1,3 @@
-using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Services;
 
@@ -20,13 +19,5 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Parameter]
         public EventCallback OnCancel { get; set; }
-
-        private string Class => new CssBuilder()
-            .Add("justify-center")
-            .Add("align-center")
-            .Add("fullscreen-height")
-            .Add("d-flex", Show)
-            .Add("d-none", !Show)
-            .ToString();
     }
 }

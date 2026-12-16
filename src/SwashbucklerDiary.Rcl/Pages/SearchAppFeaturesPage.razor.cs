@@ -87,14 +87,14 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private void UpdateAppFeatures(List<AppFeature> appFeatures)
         {
-            Expression<Func<AppFeature, bool>> exp = CreateExpression();
+            Expression<Func<AppFeature, bool>> exp = BuildExpression();
             _appFeatures = appFeatures.Where(exp.Compile()).ToList();
         }
 
         private void UpdateAppFeatures()
             => UpdateAppFeatures(allAppFeatures);
 
-        private Expression<Func<AppFeature, bool>> CreateExpression()
+        private Expression<Func<AppFeature, bool>> BuildExpression()
         {
             var builder = ExpressionBuilder.Create<AppFeature>();
 

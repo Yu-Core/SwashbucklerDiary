@@ -1,25 +1,25 @@
-﻿@inherits UpdateDialogBase
+@inherits UpdateDialogBase
 
 @base.BuildRenderTree
 
-<CustomMDialog @bind-MyValue="showUpdateMethodDialog"
+<CustomMDialog @bind-Value="showUpdateMethodDialog"
                ContentClass="rounded-lg"
                MaxWidth="420"
                Scrollable>
-    <MCard Class="rounded-t-lg">
+    <MCard>
         <MCardTitle Class="font-weight-bold flex-nowrap">
             <wc-auto-scroll-text>@(I18n.T("Update method"))</wc-auto-scroll-text>
             <MSpacer></MSpacer>
             <MButton Icon="true"
-                     OnClick="HandleOnCancel">
+                     OnClick="()=>showUpdateMethodDialog = false">
                 <MIcon>close</MIcon>
             </MButton>
         </MCardTitle>
-        <MCardText Class="px-0 scroll-show">
+        <MCardText Class="px-0">
             <MList Class="py-0">
-                @foreach (var item in items)
+                @foreach (var item in updateMethodItems)
                 {
-                    <MListItem Class="px-10"
+                    <MListItem Class="px-6"
                                OnClick="@item.OnClick">
                         <MListItemIcon>
                             <MIcon>
@@ -28,7 +28,7 @@
                         </MListItemIcon>
                         <MListItemContent>
                             <MListItemTitle>
-                                <wc-auto-scroll-text>@(I18n.T(item.Text))</wc-auto-scroll-text>
+                                <wc-auto-scroll-text>@(I18n.T(item.Title))</wc-auto-scroll-text>
                             </MListItemTitle>
                         </MListItemContent>
                     </MListItem>
@@ -38,7 +38,7 @@
     </MCard>
 </CustomMDialog>
 
-<CustomMDialog @bind-MyValue="showChinaMobileCloudDiskDialog"
+<CustomMDialog @bind-Value="showChinaMobileCloudDiskDialog"
                ContentClass="rounded-lg"
                MaxWidth="420">
     <MCard>

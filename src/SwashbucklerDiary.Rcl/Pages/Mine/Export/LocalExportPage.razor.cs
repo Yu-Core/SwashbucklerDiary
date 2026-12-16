@@ -21,7 +21,7 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private List<DiaryModel> diaries = [];
 
-        private List<DynamicListItem> importTypes = [];
+        private List<EntryListItem> importTypes = [];
 
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
@@ -32,19 +32,14 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Inject]
         private ILogger<LocalExportPage> Logger { get; set; } = default!;
 
-        protected override void OnInitialized()
+        protected override void InitializeDefaults()
         {
-            base.OnInitialized();
+            base.InitializeDefaults();
 
-            LoadView();
-        }
-
-        private void LoadView()
-        {
             importTypes = new()
             {
-                new(this,"Md", "markdown", ImportMd),
-                new(this,"Json", "file_json", ImportJson),
+                new(this,"markdown", "Md", ImportMd),
+                new(this,"file_json", "Json", ImportJson),
             };
         }
 

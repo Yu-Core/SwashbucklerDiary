@@ -1,0 +1,492 @@
+@page "/read/{id:guid}"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+
+<AppBar Mobile>
+    @if (ShowAppBar)
+    {
+        <MButton Icon="true"
+                 OnClick="NavigateToBack">
+            <MIcon>
+                keyboard_arrow_left
+            </MIcon>
+        </MButton>
+
+        <MSpacer></MSpacer>
+        <MButton Icon="true"
+                 OnClick="()=>showShare=true">
+            <MIcon>
+                share
+            </MIcon>
+        </MButton>
+        <MButton Icon="true"
+                 OnClick="()=>showDelete=true">
+            <MIcon>
+                mdi:mdi-delete-outline
+            </MIcon>
+        </MButton>
+        <MButton Icon="true"
+                 OnClick="ToWrite">
+            <MIcon>
+                mdi:mdi-pencil
+            </MIcon>
+        </MButton>
+
+        <MultiSizeMenu @bind-Visible="showMenu"
+                       EntryListItems="menuItems">
+            <ActivatorContent>
+                <MButton @attributes="@context.Attrs"
+                         Icon="true">
+                    <MIcon>more_vert</MIcon>
+                </MButton>
+            </ActivatorContent>
+        </MultiSizeMenu>
+    }
+
+    @if (showHighlightSearch)
+    {
+        <HighlightSearch @bind-Value="@search"
+                         Selector="@($".{highlightSearchContainerClass}")"
+                         Autofocus="highlightSearchAutofocus"
+                         OnClose="CloseSearch">
+        </HighlightSearch>
+    }
+</AppBar>
+
+<div class="@PageLayoutClass">
+    <div class="@NavClass">
+        <MCard Class="@NavCardClass"
+               Rounded="@("lg")">
+
+            @if (ShowTitle)
+            {
+                <MSubheader>
+                    <span class="flex-none me-2">@I18n.T("Title")</span>
+                    <MSpacer></MSpacer>
+                    <wc-auto-scroll-text class="text--primary text-subtitle-1 font-weight-bold">@diary.Title</wc-auto-scroll-text>
+                </MSubheader>
+            }
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Time")</span>
+                <MSpacer></MSpacer>
+                <wc-auto-scroll-text class="text--primary">@(diary.CreateTime.ToString(diaryTimeFormat))</wc-auto-scroll-text>
+            </MSubheader>
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Word count")</span>
+                <MSpacer></MSpacer>
+                <wc-auto-scroll-text class="text--primary">@($"{wordCount} {I18n.T("Word count unit")}")</wc-auto-scroll-text>
+            </MSubheader>
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Tag")</span>
+                <MSpacer></MSpacer>
+            </MSubheader>
+
+            @if (Tags.Count > 0)
+            {
+                <ExpandableChipGroup Class="px-4">
+                    @foreach (var tag in Tags)
+                    {
+                        <MChip @key="tag.Id"
+                               Small
+                               IsActive="false"
+                               OnClick="()=>OpenTagUsedSituation(tag)">
+                            <wc-auto-scroll-text>@tag.Name</wc-auto-scroll-text>
+                        </MChip>
+                    }
+                </ExpandableChipGroup>
+            }
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Weather")</span>
+                <MSpacer></MSpacer>
+                <MIcon Class="me-1 text--primary" Small>
+                    @WeatherIcon
+                </MIcon>
+                <wc-auto-scroll-text class="text--primary">@WeatherText</wc-auto-scroll-text>
+            </MSubheader>
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Mood")</span>
+                <MSpacer></MSpacer>
+                <MIcon Class="me-1 text--primary" Small>
+                    @MoodIcon
+                </MIcon>
+                <wc-auto-scroll-text class="text--primary">@MoodText</wc-auto-scroll-text>
+            </MSubheader>
+
+            <MSubheader>
+                <span class="flex-none me-2">@I18n.T("Location")</span>
+            </MSubheader>
+
+            @if (ShowLocation)
+            {
+                <div class="px-4 py-2">
+                    <MChip Small>
+                        <wc-auto-scroll-text>@LocationText</wc-auto-scroll-text>
+                    </MChip>
+                </div>
+            }
+            
+            <MSpacer></MSpacer>
+            <div class="nav-card__actions pa-4" style="display: grid;grid-template-columns: 1fr;gap: 8px;">
+                <CustomMButton Class="rounded"
+                               Block
+                               Tonal
+                               Color="primary"
+                               OnClick="ToWrite">
+                    <wc-auto-scroll-text>@I18n.T("Edit")</wc-auto-scroll-text>
+                </CustomMButton>
+                
+                <CardMenu Left="rightOutline == MasaBlazor.RTL"
+                          Right="rightOutline != MasaBlazor.RTL"
+                          Top
+                          NudgeLeft="16"
+                          NudgeRight="16"
+                          OffsetX
+                          EntryListItems="menuItems">
+                    <ActivatorContent>
+                        <CustomMButton @attributes="context.Attrs"
+                                       Class="rounded"
+                                       Block
+                                       Tonal
+                                       Color="primary">
+                            <wc-auto-scroll-text>@I18n.T("More")</wc-auto-scroll-text>
+                        </CustomMButton>
+                    </ActivatorContent>
+                </CardMenu>
+            </div>
+        </MCard>
+    </div>
+
+    <div class="page-layout__main">
+        <MultiSizeDisplay>
+            <DesktopContent>
+                @if (showHighlightSearch)
+                {
+                    <div class="pa-4">
+                        <MCard Class="elevation-0-xs-only d-flex align-center px-2"
+                               Rounded="@("lg")">
+                            <HighlightSearch @bind-Value="@search"
+                                             Selector="@($".{highlightSearchContainerClass}")"
+                                             Autofocus="highlightSearchAutofocus"
+                                             OnClose="CloseSearch">
+                            </HighlightSearch>
+                        </MCard>
+                    </div>
+                }
+            </DesktopContent>
+        </MultiSizeDisplay>
+
+        <ScrollContainer Id="@scrollContainerId"
+                         Class="@ScrollContainerClass">
+            <div class="@($"{screenshotClass} screenshot")">
+                @if (showOtherInfo && BreakpointService.Breakpoint.XsOnly)
+                {
+                    <div>
+                        <div class="d-flex align-baseline overflow-x-auto">
+                            @if (diaryTimeFormat?.Contains("yyyy/MM/dd") ?? false)
+                            {
+                                <span class="text-h6 font-weight-bold me-3 flex-none">
+                                    @(diary.CreateTime.ToString("yyyy/MM/dd"))
+                                </span>
+                            }
+
+                            @if (diaryTimeFormat?.Contains("HH:mm") ?? false)
+                            {
+                                <span class="font-weight-bold me-5 flex-none">
+                                    @(diary.CreateTime.ToString("HH:mm"))
+                                </span>
+                            }
+
+                            @if (diaryTimeFormat?.Contains("dddd") ?? false)
+                            {
+                                <span class="text-subtitle-2 flex-none">
+                                    @(I18n.ToWeek(diary.CreateTime))
+                                </span>
+                            }
+
+                            <MSpacer></MSpacer>
+
+                            <span class="text-subtitle-2 flex-none" style="direction:ltr;">
+                                @($"{wordCount} {I18n.T("Word count unit")}")
+                            </span>
+                        </div>
+                        @if (ShowWeather || ShowMood || ShowLocation)
+                        {
+                            <div class="d-flex overflow-x-auto">
+                                @if (ShowWeather)
+                                {
+                                    <DiaryInfoButton Class="me-4 flex-none"
+                                                     Icon="@WeatherIcon"
+                                                     Text="@WeatherText">
+                                    </DiaryInfoButton>
+                                }
+
+                                @if (ShowMood)
+                                {
+                                    <DiaryInfoButton Class="me-4 flex-none"
+                                                     Icon="@MoodIcon"
+                                                     Text="@MoodText">
+                                    </DiaryInfoButton>
+                                }
+
+                                @if (ShowLocation)
+                                {
+                                    <DiaryInfoButton Class="flex-fill justify-start"
+                                                     Icon="location_on"
+                                                     Text="@LocationText">
+                                    </DiaryInfoButton>
+                                }
+                            </div>
+                        }
+                        
+                        @if (Tags.Count > 0)
+                        {
+                            <ExpandableChipGroup Class="text--secondary">
+                                @foreach (var tag in Tags)
+                                {
+                                    <MChip @key="tag.Id"
+                                           Small
+                                           IsActive="false"
+                                           OnClick="()=>OpenTagUsedSituation(tag)">
+                                        <wc-auto-scroll-text>@tag.Name</wc-auto-scroll-text>
+                                    </MChip>
+                                }
+                            </ExpandableChipGroup>
+                        }
+
+                        @if (ShowTitle)
+                        {
+                            <h1 class="my-4 text-h6 font-weight-bold">@(diary.Title)</h1>
+                        }
+                    </div>
+                }
+
+                <MCard Class="@BodyCardClass"
+                       Rounded="@("lg")">
+                    @if (enableMarkdown)
+                    {
+                        <MarkdownPreview @ref="markdownPreview"
+                                         @bind-MobileOutline="showMobileOutline"
+                                         Value="@(diary.Content)"
+                                         FirstLineIndent="firstLineIndent"
+                                         TaskListLineThrough="taskListLineThrough"
+                                         OutlineElement="outlineElement"
+                                         RightOutline="rightOutline != MasaBlazor.RTL"
+                                         OnAfter="HandleFirstQuery"
+                                         OnDblClick="ToWrite">
+                        </MarkdownPreview>
+                    }
+                    else
+                    {
+                        <div @ondblclick="ToWrite"
+                             class="text-preview">
+                            @(diary.Content)
+                        </div>
+                    }
+                </MCard>
+            </div>
+
+            <MultiSizeDisplay>
+                <DesktopContent>
+                    <FloatArea Sticky Row Center Class="overflow-x-auto py-4" Style="bottom: 0;">
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="info"
+                                             OnClick="()=> SettingChange(nameof(Setting.OtherInfo), ref showOtherInfo)">
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T(OtherInfoSwitchText())</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="format_list_bulleted"
+                                             Show="enableMarkdown"
+                                             OnClick="OpenCloseOutline">
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T(OutlineText())</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="mdi:mdi-pencil"
+                                             Show="!showOtherInfo"
+                                             OnClick="ToWrite">
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T("Edit")</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="mdi:mdi-delete-outline"
+                                             OnClick="()=>showDelete=true">
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T("Delete")</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <MTooltip Top
+                                  Class="d-none">
+                            <ActivatorContent>
+                                <FloatButton @attributes="@context.Attrs"
+                                             Icon="share"
+                                             OnClick="()=>showShare=true">
+                                </FloatButton>
+                            </ActivatorContent>
+                            <ChildContent>
+                                <span>@I18n.T("Share")</span>
+                            </ChildContent>
+                        </MTooltip>
+                        <CardMenu Top
+                                  Right
+                                  NudgeRight="-164"
+                                  OffsetY
+                                  NudgeTop="16"
+                                  EntryListItems="menuItems">
+                            <ActivatorContent Context="c">
+                                <MTooltip Top
+                                          Class="d-none">
+                                    <ActivatorContent Context="t">
+                                        <FloatButton @attributes="@c.MergeAttrs(t.Attrs)"
+                                                     Icon="more_horiz"
+                                                     Show="!showOtherInfo">
+                                        </FloatButton>
+                                    </ActivatorContent>
+                                    <ChildContent>
+                                        <span>@I18n.T("More")</span>
+                                    </ChildContent>
+                                </MTooltip>
+                            </ActivatorContent>
+                        </CardMenu>
+                        <BackTopButton Selector="@scrollContainerSelector">
+                        </BackTopButton>
+                    </FloatArea>
+                </DesktopContent>
+            </MultiSizeDisplay>
+        </ScrollContainer>
+    </div>
+
+    <aside class="@AsideClass" style="display: flex;">
+        <MCard Class="sidebar-card"
+               Rounded="@("lg")">
+            <div class="pa-2">
+                <MSubheader Class="font-weight-bold text-subtitle-1">
+                    <wc-auto-scroll-text>@(I18n.T("Outline"))</wc-auto-scroll-text>
+                </MSubheader>
+            </div>
+            <ScrollContainer Class="pt-0">
+                <div @ref="outlineElement"
+                     class="vditor-outline">
+                </div>
+            </ScrollContainer>
+        </MCard>
+    </aside>
+</div>
+
+<MultiSizeDisplay>
+    <MobileContent>
+        <FloatArea Fixed
+                   Right
+                   Bottom>
+            <BackTopButton Selector="@scrollContainerSelector">
+            </BackTopButton>
+
+            <FloatButton Icon="format_list_bulleted"
+                         Show="enableMarkdown && outline"
+                         OnClick="()=>showMobileOutline=true">
+            </FloatButton>
+        </FloatArea>
+    </MobileContent>
+</MultiSizeDisplay>
+
+<MultiSizeListDialog @bind-Visible="showShare"
+                     Title="@(I18n.T("Choose how to Share"))"
+                     EntryListItems="shareItems">
+</MultiSizeListDialog>
+
+<DeleteDialog @bind-Visible="showDelete"
+              Title="@(I18n.T("Delete a diary"))"
+              Content="@(I18n.T("Please delete carefully, every diary is a precious memory.Once deleted, it cannot be restored."))"
+              OnOK="HandleDelete">
+</DeleteDialog>
+
+<ExportDialog @bind-Visible="showExport"
+              Value="exportDiaries">
+</ExportDialog>
+
+<QueryDiaryDialog @bind-Visible="showReferencedSituation"
+                  Title="@(I18n.T("Referenced situation"))"
+                  CustomQuery="BuildReferencedSituationExpression">
+</QueryDiaryDialog>
+
+<QueryDiaryDialog @bind-Visible="showTagUsedSituation"
+                  Title="@SelectedTag?.Name"
+                  CustomQuery="BuildTagUsedSituationExpression">
+    <FloatAreaContent>
+        <FloatButton Icon="mdi:mdi-pencil"
+                     OnClick="ToWrite">
+        </FloatButton>
+    </FloatAreaContent>
+</QueryDiaryDialog>
+
+@code {
+    string? PageLayoutClass => new CssBuilder()
+        .Add("page-layout")
+        .Add("flex-row-reverse", !rightOutline)
+        .ToString();
+
+    string NavClass => new CssBuilder()
+        .Add("page-layout__nav")
+        .Add("d-none", !showOtherInfo)
+        .ToString();
+
+    string AsideClass => new CssBuilder()
+        .Add("page-layout__aside")
+        .Add("pa-4")
+        .Add("d-none", !enableMarkdown || !outline)
+        .ToString();
+
+    string ContentToolBarClass => new CssBuilder()
+        .Add("font-weight-bold")
+        .Add("text-subtitle-1")
+        .Add("flex-row-reverse", !rightOutline)
+        .ToString();
+
+    string NavCardClass => new CssBuilder()
+        .Add("nav-card")
+        .Add("elevation-0-xs-only")
+        .Add("pt-4")
+        .ToString();
+
+    string BodyCardClass => new CssBuilder()
+        .Add("body-card")
+        .Add("elevation-0-xs-only")
+        .Add("transparent-xs-only")
+        .Add("pa-sm-8")
+        .Add("user-select")
+        .Add(highlightSearchContainerClass)
+        .ToString();
+
+    string ScrollContainerClass => new CssBuilder()
+        .Add("pb-sm-0")
+        .Add("pt-sm-0", showHighlightSearch)
+        .ToString();
+}
