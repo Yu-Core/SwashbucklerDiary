@@ -1,4 +1,4 @@
-﻿using Masa.Blazor;
+using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Components;
 
@@ -7,7 +7,6 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class OutlineSettingPage : ImportantComponentBase
     {
         private bool showOutline;
-
         private bool rightOutline;
 
         [Inject]

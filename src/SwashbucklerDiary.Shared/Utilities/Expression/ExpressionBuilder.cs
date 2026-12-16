@@ -87,11 +87,13 @@ namespace SwashbucklerDiary.Shared
             {
                 Parameter = parameter;
             }
+
             protected override Expression VisitParameter(ParameterExpression p)
             {
                 return Parameter;
             }
 #nullable disable
+
             public override Expression Visit(Expression node)
             {
                 return base.Visit(node);//Visit会根据VisitParameter()方法返回的Expression修改这里的node变量

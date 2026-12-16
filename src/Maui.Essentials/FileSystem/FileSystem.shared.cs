@@ -39,6 +39,8 @@ namespace Microsoft.Maui.Storage
     /// </summary>
     public static class FileSystem
     {
+
+        static IFileSystem? currentImplementation;
         /// <summary>
         /// Gets the location where temporary data can be stored.
         /// </summary>
@@ -52,6 +54,12 @@ namespace Microsoft.Maui.Storage
         /// <remarks>This location usually is not visible to the user, and is backed up.</remarks>
         public static string AppDataDirectory
             => Current.AppDataDirectory;
+
+        /// <summary>
+        /// Provides the default implementation for static usage of this API.
+        /// </summary>
+        public static IFileSystem Current =>
+            currentImplementation ??= new FileSystemImplementation();
 
         /// <summary>
         /// Opens a stream to a file contained within the app package.
@@ -68,14 +76,6 @@ namespace Microsoft.Maui.Storage
         /// <returns><see langword="true"/> when the specified file exists in the app package, otherwise <see langword="false"/>.</returns>
         public static Task<bool> AppPackageFileExistsAsync(string filename)
             => Current.AppPackageFileExistsAsync(filename);
-
-        static IFileSystem? currentImplementation;
-
-        /// <summary>
-        /// Provides the default implementation for static usage of this API.
-        /// </summary>
-        public static IFileSystem Current =>
-            currentImplementation ??= new FileSystemImplementation();
 
         internal static void SetCurrent(IFileSystem? implementation) =>
             currentImplementation = implementation;

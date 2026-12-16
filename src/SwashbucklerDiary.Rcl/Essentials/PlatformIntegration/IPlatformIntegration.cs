@@ -16,6 +16,7 @@ namespace SwashbucklerDiary.Rcl.Essentials
         /// <param name="text"></param>
         /// <returns></returns>
         Task SetClipboardAsync(string text);
+
         /// <summary>
         /// 分享文本
         /// </summary>
@@ -55,6 +56,7 @@ namespace SwashbucklerDiary.Rcl.Essentials
         Task<string?> PickVideoAsync();
 
         Task<IEnumerable<string>?> PickMultipleVideoAsync();
+
         /// <summary>
         /// 是否支持摄像头
         /// </summary>

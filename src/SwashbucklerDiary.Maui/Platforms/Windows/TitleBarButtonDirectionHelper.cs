@@ -1,4 +1,4 @@
-﻿using Microsoft.Maui.Platform;
+using Microsoft.Maui.Platform;
 using System.Runtime.InteropServices;
 
 namespace SwashbucklerDiary.Maui
@@ -7,12 +7,6 @@ namespace SwashbucklerDiary.Maui
     {
         private const int GWL_EXSTYLE = -20;
         private const int WS_EX_LAYOUTRTL = 0x00400000;
-
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtr")]
-        private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
-
-        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr")]
-        private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
 
         public static void UpdateTitleBarButtonDirection(Window window, bool isRightToLeft)
         {
@@ -34,6 +28,10 @@ namespace SwashbucklerDiary.Maui
             SetWindowLongPtr(hwnd, GWL_EXSTYLE, exStyle);
         }
 
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtr")]
+        private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
 
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr")]
+        private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
     }
 }

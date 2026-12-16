@@ -11,13 +11,9 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class SearchAppFeaturesPage : ImportantComponentBase
     {
         private string? search;
-
         private bool showPrivacyModeSearch;
-
         private string? privacyModeSearchKey;
-
         private List<AppFeature> allAppFeatures = [];
-
         private List<AppFeature> _appFeatures = [];
 
         [Inject]
@@ -26,6 +22,8 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Parameter]
         [SupplyParameterFromQuery]
         public string? Query { get; set; }
+
+        private bool ShowPrivacyModeItem => showPrivacyModeSearch && !string.IsNullOrWhiteSpace(search) && privacyModeSearchKey == search;
 
         protected override void OnInitialized()
         {
@@ -65,10 +63,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             showPrivacyModeSearch = SettingService.Get(s => s.HidePrivacyModeEntrance);
             privacyModeSearchKey = SettingService.Get(s => s.PrivacyModeFunctionSearchKey, I18n.T("Privacy mode"));
         }
-
-        private float ItemHeight => BreakpointService.Breakpoint.Xs ? 68f : 84f;
-
-        private bool ShowPrivacyModeItem => showPrivacyModeSearch && !string.IsNullOrWhiteSpace(search) && privacyModeSearchKey == search;
 
         private void LoadQuery()
         {

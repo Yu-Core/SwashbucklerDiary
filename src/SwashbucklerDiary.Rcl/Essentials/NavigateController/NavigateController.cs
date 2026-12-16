@@ -2,10 +2,9 @@ namespace SwashbucklerDiary.Rcl.Essentials
 {
     public class NavigateController : INavigateController
     {
-        protected IAppLifecycle _appLifecycle;
         public const string StackBottomRelativePath = "default";
 
-        public bool DisableNavigate { get; set; }
+        protected IAppLifecycle _appLifecycle;
 
         public event Action<HistoryAction>? OnHistoryActionAdded;
         public event Action<Func<HistoryAction, bool>>? OnHistoryActionRemoved;
@@ -18,6 +17,8 @@ namespace SwashbucklerDiary.Rcl.Essentials
         {
             _appLifecycle = appLifecycle;
         }
+
+        public bool DisableNavigate { get; set; }
 
         public void AddHistoryAction(Func<bool> action)
             => AddHistoryAction(action, null);
@@ -48,6 +49,18 @@ namespace SwashbucklerDiary.Rcl.Essentials
             OnPageCacheRemoved?.Invoke(url);
         }
 
+        public void BackPressed()
+        {
+            if (OnBackPressed is null)
+            {
+                _appLifecycle.QuitApp();
+            }
+            else
+            {
+                OnBackPressed?.Invoke();
+            }
+        }
+
         private void AddHistoryAction(Func<bool>? action = null, Func<Task<bool>>? asyncAction = null)
         {
             var historyAction = new HistoryAction()
@@ -76,18 +89,6 @@ namespace SwashbucklerDiary.Rcl.Essentials
         private void RemoveAboutNavigationAction(Func<AboutNavigationAction, bool> func)
         {
             OnAboutNavigationActionRemoved?.Invoke(func);
-        }
-
-        public void BackPressed()
-        {
-            if (OnBackPressed is null)
-            {
-                _appLifecycle.QuitApp();
-            }
-            else
-            {
-                OnBackPressed?.Invoke();
-            }
         }
     }
 }

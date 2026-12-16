@@ -35,18 +35,6 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public int MaxLength { get; set; } = 20;
 
-        class Model
-        {
-            [Required(ErrorMessage = "Please enter password")]
-            [MaxLength(20, ErrorMessage = "Password must be at most 20 characters long")]
-            [MinLength(6, ErrorMessage = "Password must be at least 6 characters long")]
-            public string? Password { get; set; }
-
-            [Required(ErrorMessage = "Please enter password")]
-            [Compare("Password", ErrorMessage = "The two passwords are inconsistent")]
-            public string? PasswordConfirmation { get; set; }
-        }
-
         private void SetValue(bool value)
         {
             if (value != Visible)
@@ -62,6 +50,18 @@ namespace SwashbucklerDiary.Rcl.Components
         private async Task HandleOnOK()
         {
             await OnOK.InvokeAsync(model.Password);
+        }
+
+        class Model
+        {
+            [Required(ErrorMessage = "Please enter password")]
+            [MaxLength(20, ErrorMessage = "Password must be at most 20 characters long")]
+            [MinLength(6, ErrorMessage = "Password must be at least 6 characters long")]
+            public string? Password { get; set; }
+
+            [Required(ErrorMessage = "Please enter password")]
+            [Compare("Password", ErrorMessage = "The two passwords are inconsistent")]
+            public string? PasswordConfirmation { get; set; }
         }
     }
 }

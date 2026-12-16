@@ -33,18 +33,7 @@ namespace SwashbucklerDiary.Rcl.Pages
         private int diaryWordCount;
         private List<int> diaryWordCountData = [];
         private double diaryWordCountGrowthRatio;
-        private int SelectedDiaryWordCountRange { get; set; } = DefaultDiaryWordCountRange;
-        private int SelectedMoodDistributionRange { get; set; } = DefaultMoodDistributionRange;
-        private int SelectedActiveTrendRange { get; set; } = DefaultActiveTrendRange;
 
-        private string DiaryWordCountGrowthRatioColor => diaryWordCountGrowthRatio switch
-        {
-            > 0 => "success--text",
-            < 0 => "error--text",
-            _ => "d-none"
-        };
-
-        private record MoodInfoItem(string Name, double Ratio, string Color);
         private List<MoodInfoItem> moodDistributionInfo = new();
         private List<object> moodDistributionData = [];
 
@@ -60,6 +49,28 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
+
+        private int SelectedDiaryWordCountRange { get; set; } = DefaultDiaryWordCountRange;
+        private int SelectedMoodDistributionRange { get; set; } = DefaultMoodDistributionRange;
+        private int SelectedActiveTrendRange { get; set; } = DefaultActiveTrendRange;
+
+        private string DiaryWordCountGrowthRatioColor => diaryWordCountGrowthRatio switch
+        {
+            > 0 => "success--text",
+            < 0 => "error--text",
+            _ => "d-none"
+        };
+
+        public async Task UpdateOptionsAsync()
+        {
+            await UpdateDiaryWordCountDataAsync();
+            await UpdateMoodDistributionDataAsync();
+            await UpdateActiveTrendDataAsync();
+
+            GenOptions();
+
+            await InvokeAsync(StateHasChanged);
+        }
 
         protected override async Task OnInitializedAsync()
         {
@@ -84,15 +95,14 @@ namespace SwashbucklerDiary.Rcl.Pages
             await UpdateOptionsAsync();
         }
 
-        public async Task UpdateOptionsAsync()
+        private static int GetPersistedRangeValue(int value, List<int> options, int defaultValue)
         {
-            await UpdateDiaryWordCountDataAsync();
-            await UpdateMoodDistributionDataAsync();
-            await UpdateActiveTrendDataAsync();
+            if (options.Any(item => item == value))
+            {
+                return value;
+            }
 
-            GenOptions();
-
-            await InvokeAsync(StateHasChanged);
+            return defaultValue;
         }
 
         private async Task UpdateDiaryWordCountDataAsync()
@@ -167,16 +177,6 @@ namespace SwashbucklerDiary.Rcl.Pages
                 .Select(i => activeDates.Contains(DateOnly.FromDateTime(startDate.AddDays(i))) ? 1 : 0)
                 .ToList();
             activeTrendDaysInRange = activeTrendData.Sum();
-        }
-
-        private static int GetPersistedRangeValue(int value, List<int> options, int defaultValue)
-        {
-            if (options.Any(item => item == value))
-            {
-                return value;
-            }
-
-            return defaultValue;
         }
 
         private async Task UpdateDiaryWordCountRangeAsync(int value)
@@ -357,5 +357,7 @@ namespace SwashbucklerDiary.Rcl.Pages
                 }
             };
         }
+
+        private record MoodInfoItem(string Name, double Ratio, string Color);
     }
 }

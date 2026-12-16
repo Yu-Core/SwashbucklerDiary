@@ -8,11 +8,8 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class WelcomeLanguage
     {
         private bool loading;
-
         private bool disabled;
-
         private string? selectedLanguage;
-
         private List<EntryListItem<CultureInfo>> languageListItems = [];
 
         [Inject]

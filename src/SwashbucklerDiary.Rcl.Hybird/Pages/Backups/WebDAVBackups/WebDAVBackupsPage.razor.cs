@@ -11,18 +11,13 @@ namespace SwashbucklerDiary.Rcl.Pages
     // TODO: 写的不好，暂时先将就着，以后需要重写
     public partial class WebDAVBackupsPage : ImportantComponentBase
     {
-        private bool showConfig;
-
-        private bool showUpload;
-
-        private bool showDownload;
-
-        private bool includeDiaryResources;
-
-        private WebDavConfigForm configModel = new();
-
         private const string webDavFolderName = "SwashbucklerDiary";
 
+        private bool showConfig;
+        private bool showUpload;
+        private bool showDownload;
+        private bool includeDiaryResources;
+        private WebDavConfigForm configModel = new();
         private List<WebDAVFileInfo> fileList = [];
 
         [Inject]
@@ -34,6 +29,9 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Inject]
         private IDiaryFileManager DiaryFileManager { get; set; } = default!;
 
+        private bool Configured => !string.IsNullOrEmpty(configModel.ServerAddress);
+        private string ConfiguredText => Configured ? I18n.T("Configured") : I18n.T("Not configured");
+
         protected override void ReadSettings()
         {
             var configJson = SettingService.Get(s => s.WebDavConfig);
@@ -44,10 +42,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             includeDiaryResources = SettingService.Get(s => s.WebDAVCopyResources);
         }
-
-        private bool Configured => !string.IsNullOrEmpty(configModel.ServerAddress);
-
-        private string ConfiguredText => Configured ? I18n.T("Configured") : I18n.T("Not configured");
 
         private string GeFileSize(WebDAVFileInfo fileInfo)
             => fileInfo.Length is long size

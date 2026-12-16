@@ -1,13 +1,11 @@
-﻿using SwashbucklerDiary.Rcl.Components;
+using SwashbucklerDiary.Rcl.Components;
 
 namespace SwashbucklerDiary.Rcl.Pages
 {
     public partial class IndexSettingPage : ImportantComponentBase
     {
         private bool welcomText;
-
         private bool date;
-
         private bool showStatisticsCard;
 
         protected override void ReadSettings()

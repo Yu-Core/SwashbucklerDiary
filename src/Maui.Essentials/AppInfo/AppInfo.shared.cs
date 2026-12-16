@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 namespace Microsoft.Maui.ApplicationModel
 {
     //from https://github.com/dotnet/maui/blob/8423d5c68930aa6863b1e02e3eaf31c37db6d513/src/Essentials/src/AppInfo/AppInfo.shared.cs
@@ -39,6 +39,7 @@ namespace Microsoft.Maui.ApplicationModel
     /// </summary>
     public static class AppInfo
     {
+        static IAppInfo? currentImplementation;
         /// <summary>
         /// Gets the application package name or identifier.
         /// </summary>
@@ -64,8 +65,6 @@ namespace Microsoft.Maui.ApplicationModel
         /// Gets the application build number.
         /// </summary>
         public static string BuildString => Current.BuildString;
-
-        static IAppInfo? currentImplementation;
 
         /// <summary>
         /// Provides the default implementation for static usage of this API.

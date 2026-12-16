@@ -19,8 +19,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private SwiperJsModule? jsModule;
 
-        private List<SwiperTabItem> ChildTabItems { get; } = [];
-
         [Inject]
         private MasaBlazor MasaBlazor { get; set; } = default!;
 
@@ -41,6 +39,8 @@ namespace SwashbucklerDiary.Rcl.Components
 
         public SwiperTabItem? ActiveItem
             => ChildTabItems.ElementAtOrDefault(Value.ToInt32());
+
+        private List<SwiperTabItem> ChildTabItems { get; } = [];
 
         [JSInvokable]
         public async Task UpdateValue(int value)

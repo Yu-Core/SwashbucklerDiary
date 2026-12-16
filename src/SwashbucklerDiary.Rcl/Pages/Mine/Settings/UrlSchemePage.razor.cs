@@ -11,6 +11,12 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private readonly List<TabListItem> tabListItems = SchemeConstants.Schemes.Select(s => new TabListItem(s, s)).ToList();
 
+        private StringNumber UrlScheme
+        {
+            get => GetValue<StringNumber>() ?? SchemeConstants.SwashbucklerDiary;
+            set => SetValue(value);
+        }
+
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
@@ -33,12 +39,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             {
                 await SettingService.SetAsync(s => s.UrlScheme, UrlScheme.ToString());
             });
-        }
-
-        private StringNumber UrlScheme
-        {
-            get => GetValue<StringNumber>() ?? SchemeConstants.SwashbucklerDiary;
-            set => SetValue(value);
         }
 
         private async Task ReadJson()

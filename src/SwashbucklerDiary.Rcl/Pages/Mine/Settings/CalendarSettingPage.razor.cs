@@ -5,10 +5,9 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class CalendarSettingPage : ImportantComponentBase
     {
         private bool showFirstDayOfWeek;
-
         private int firstDayOfWeek;
-
         private readonly Dictionary<string, int> firstDayOfWeekItems = [];
+        private string FirstDayOfWeekText => I18n.T(firstDayOfWeekItems.FirstOrDefault(it => it.Value == firstDayOfWeek).Key);
 
         protected override void OnInitialized()
         {
@@ -37,7 +36,5 @@ namespace SwashbucklerDiary.Rcl.Pages
         {
             await SettingService.SetAsync(s => s.FirstDayOfWeek, firstDayOfWeek);
         }
-
-        private string FirstDayOfWeekText => I18n.T(firstDayOfWeekItems.FirstOrDefault(it => it.Value == firstDayOfWeek).Key);
     }
 }

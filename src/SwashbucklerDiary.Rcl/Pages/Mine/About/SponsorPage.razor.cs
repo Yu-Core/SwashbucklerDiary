@@ -8,15 +8,10 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class SponsorPage : ImportantComponentBase
     {
         private StringNumber tab = 0;
-
         private string? src;
-
         private string? whyDevelopDescription;
-
         private bool showPreviewImage;
-
         private List<EntryListItem> sponsorTypeListItems = [];
-
         private List<string> sponsors = [];
 
         private readonly List<TabListItem> tabListItems =

@@ -20,23 +20,6 @@ namespace SwashbucklerDiary.Server.Services
             Init();
         }
 
-        void Init()
-        {
-            _secretKey = preferences.Get<string?>("secretKey", null, sharedName);
-            if (_secretKey is null)
-            {
-                _secretKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
-                preferences.Set("secretKey", _secretKey, sharedName);
-            }
-
-            _version = preferences.Get<string?>("version", null, sharedName);
-            if (_version is null)
-            {
-                _version = "v1";
-                preferences.Set("version", _version, sharedName);
-            }
-        }
-
         public void UpdateVersion()
         {
             _version = $"v{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
@@ -88,6 +71,23 @@ namespace SwashbucklerDiary.Server.Services
             catch
             {
                 return false;
+            }
+        }
+
+        void Init()
+        {
+            _secretKey = preferences.Get<string?>("secretKey", null, sharedName);
+            if (_secretKey is null)
+            {
+                _secretKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+                preferences.Set("secretKey", _secretKey, sharedName);
+            }
+
+            _version = preferences.Get<string?>("version", null, sharedName);
+            if (_version is null)
+            {
+                _version = "v1";
+                preferences.Set("version", _version, sharedName);
             }
         }
 

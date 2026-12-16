@@ -13,28 +13,18 @@ namespace SwashbucklerDiary.Rcl.Pages
 {
     public partial class HistoryPage : ImportantComponentBase
     {
-        private bool normalCalendarVisible = true;
-
-        private bool showFloatCalendar;
-
-        private bool showExportThisTime;
-
-        private bool showMenu;
-
-        private bool showConfirmMerge;
-
-        private int firstDayOfWeek;
-
         private readonly string scrollContainerId = $"scroll-container-{Guid.NewGuid():N}";
 
+        private bool normalCalendarVisible = true;
+        private bool showFloatCalendar;
+        private bool showExportThisTime;
+        private bool showMenu;
+        private bool showConfirmMerge;
+        private int firstDayOfWeek;
         private string scrollContainerSelector = string.Empty;
-
         private DateOnly[] eventsDates = [];
-
         private Guid datePickerKey = Guid.NewGuid();
-
         private List<EntryListItem> menuItems = [];
-
         private DiaryCardList? diaryCardList;
 
         [Inject]
@@ -42,6 +32,12 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
+
+        private DateOnly SelectedDate
+        {
+            get => GetValue(DateOnly.FromDateTime(DateTime.Now));
+            set => SetValue(value);
+        }
 
         protected override async Task OnInitializedAsync()
         {
@@ -89,12 +85,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             await RefreshDiaryCardListAsync();
             await UpdateEventsDates();
-        }
-
-        private DateOnly SelectedDate
-        {
-            get => GetValue(DateOnly.FromDateTime(DateTime.Now));
-            set => SetValue(value);
         }
 
         private async Task UpdateEventsDates()

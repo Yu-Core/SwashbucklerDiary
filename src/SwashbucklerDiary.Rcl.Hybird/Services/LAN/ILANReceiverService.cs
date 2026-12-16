@@ -11,7 +11,6 @@ namespace SwashbucklerDiary.Rcl.Services
         event Action<SocketException>? ConnectFailed;
 
         bool IsMulticasting { get; }
-
         bool IsReceiving { get; }
 
         void Start(string multicastAddress, int multicastPort, string? deviceName, int tcpPort, IProgress<TransferProgressArguments> progress);

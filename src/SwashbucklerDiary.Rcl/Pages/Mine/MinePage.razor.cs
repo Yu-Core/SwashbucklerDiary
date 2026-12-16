@@ -11,33 +11,28 @@ namespace SwashbucklerDiary.Rcl.Pages
 {
     public partial class MinePage : ImportantComponentBase
     {
+        private static readonly Dictionary<string, Theme> themeItems = new()
+        {
+            { "Follow system", Theme.System },
+            { "Light", Theme.Light },
+            { "Dark", Theme.Dark },
+        };
+
         private string? language;
-
         private Theme theme;
-
         private string? userName;
-
         private string? sign;
-
         private string privacyModeEntrancePassword = string.Empty;
-
         private string? privacyModeEntrancePasswordSalt;
-
         private string? searchText;
-
         private bool showLanguage;
-
         private bool showTheme;
-
         private bool showFeedback;
-
         private bool showPreviewImage;
-
         private bool privacyMode;
-
         private bool hidePrivacyModeEntrance;
-
         private bool showprivacyModeEntrancePasswordDialog;
+        private MediaResourcePath? avatarResourceInfo;
 
         private Dictionary<string, int> statisticalData = new()
         {
@@ -49,19 +44,8 @@ namespace SwashbucklerDiary.Rcl.Pages
             { "Video count", 0 },
         };
 
-        private MediaResourcePath? avatarResourceInfo;
-
-        private static readonly Dictionary<string, Theme> themeItems = new()
-        {
-            { "Follow system", Theme.System },
-            { "Light", Theme.Light },
-            { "Dark", Theme.Dark },
-        };
-
         private List<EntryListItem> entryLists = [];
-
         private List<EntryListItem> feedbackTypes = [];
-
         private Dictionary<string, string> feedbackTypeDatas = [];
 
         [Inject]

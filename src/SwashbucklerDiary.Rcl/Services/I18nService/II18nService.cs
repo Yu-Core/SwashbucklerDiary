@@ -8,7 +8,6 @@ namespace SwashbucklerDiary.Rcl.Services
         event EventHandler? CultureChanged;
 
         CultureInfo Culture { get; }
-
         IEnumerable<CultureInfo> SupportedCultures { get; }
 
         string T(string? key, params object[] args);

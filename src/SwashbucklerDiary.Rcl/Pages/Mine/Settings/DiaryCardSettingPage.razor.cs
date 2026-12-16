@@ -5,17 +5,11 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class DiaryCardSettingPage : ImportantComponentBase
     {
         private bool diaryCardIcon;
-
         private bool diaryCardTags;
-
         private bool diaryCardLocation;
-
         private string? diaryCardTimeFormat;
-
         private bool showDiaryCardTimeFormat;
-
         private bool diaryCardMarkdown;
-
         private bool diaryCardDefaultTitle;
 
         private static readonly Dictionary<string, string> diaryCardTimeFormats = new()
@@ -28,6 +22,8 @@ namespace SwashbucklerDiary.Rcl.Pages
             { "Year/Month/Day Hour:Minute Week","yyyy/MM/dd HH:mm dddd" },
         };
 
+        private string DiaryCardTimeFormatKey => diaryCardTimeFormats.FirstOrDefault(x => x.Value == diaryCardTimeFormat).Key;
+
         protected override void ReadSettings()
         {
             base.ReadSettings();
@@ -39,8 +35,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             diaryCardMarkdown = SettingService.Get(s => s.DiaryCardMarkdown);
             diaryCardDefaultTitle = SettingService.Get(s => s.DiaryCardDefaultTitle);
         }
-
-        private string DiaryCardTimeFormatKey => diaryCardTimeFormats.FirstOrDefault(x => x.Value == diaryCardTimeFormat).Key;
 
         private async Task DiaryCardTimeFormatChanged(string value)
         {

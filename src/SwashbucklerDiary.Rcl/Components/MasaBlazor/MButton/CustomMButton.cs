@@ -1,4 +1,4 @@
-﻿using BemIt;
+using BemIt;
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
 
@@ -6,11 +6,11 @@ namespace SwashbucklerDiary.Rcl.Components
 {
     public class CustomMButton : MButton
     {
-        [Parameter]
-        public bool Tonal { get; set; }
-
         private static Block _block = new("m-btn");
         private ModifierBuilder _modifierBuilder = _block.CreateModifierBuilder();
+
+        [Parameter]
+        public bool Tonal { get; set; }
 
         protected override void OnParametersSet()
         {

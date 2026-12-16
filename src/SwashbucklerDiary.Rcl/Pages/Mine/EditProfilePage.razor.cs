@@ -10,19 +10,12 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class EditProfilePage : ImportantComponentBase
     {
         private string? userName;
-
         private string? sign;
-
         private string? avatar;
-
         private bool showEditAvatar;
-
         private bool showEditUserName;
-
         private bool showEditSign;
-
         private MediaResourcePath? avatarResourceInfo;
-
         private List<EntryListItem> editAvatarMethods = [];
 
         [Inject]
@@ -33,6 +26,9 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IMediaResourceManager MediaResourceManager { get; set; } = default!;
+
+        private string? NickName => userName ?? I18n.T("Swashbuckler Diary");
+        private string? Sign => sign ?? I18n.T("After the incident, brush off your clothes and hide deep in your name");
 
         protected override void InitializeDefaults()
         {
@@ -54,10 +50,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             var avatarValue = SettingService.Get(s => s.Avatar);
             SetAvatar(avatarValue);
         }
-
-        private string? NickName => userName ?? I18n.T("Swashbuckler Diary");
-
-        private string? Sign => sign ?? I18n.T("After the incident, brush off your clothes and hide deep in your name");
 
         private async Task SaveSign(string tagName)
         {

@@ -5,9 +5,14 @@ namespace SwashbucklerDiary.Rcl.Web.Essentials
 {
     public class ThemeService : IThemeService
     {
+        private readonly SystemThemeJSModule _systemThemeJSModule;
+
         private Theme? _theme;
 
-        private readonly SystemThemeJSModule _systemThemeJSModule;
+        public ThemeService(SystemThemeJSModule systemThemeJSModule)
+        {
+            _systemThemeJSModule = systemThemeJSModule;
+        }
 
         public event Action<Theme>? ThemeChanged;
 
@@ -17,11 +22,6 @@ namespace SwashbucklerDiary.Rcl.Web.Essentials
             Theme.Dark => Theme.Dark,
             _ => Theme.Light
         };
-
-        public ThemeService(SystemThemeJSModule systemThemeJSModule)
-        {
-            _systemThemeJSModule = systemThemeJSModule;
-        }
 
         public void SetTheme(Theme theme)
         {

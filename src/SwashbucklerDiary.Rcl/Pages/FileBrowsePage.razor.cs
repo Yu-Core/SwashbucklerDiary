@@ -18,19 +18,12 @@ namespace SwashbucklerDiary.Rcl.Pages
         ];
 
         private bool showDelete;
-
         private bool showMenu;
-
         private bool showExport;
-
         private StringNumber tab = 0;
-
         private List<ResourceModel> imageResources = [];
-
         private List<ResourceModel> audioResources = [];
-
         private List<ResourceModel> videoResources = [];
-
         private List<EntryListItem> menuItems = [];
 
         [Inject]

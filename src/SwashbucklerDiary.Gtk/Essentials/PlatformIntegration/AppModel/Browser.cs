@@ -4,11 +4,6 @@ namespace SwashbucklerDiary.Gtk.Essentials
 {
     public partial class PlatformIntegration
     {
-        public Task<bool> OpenBrowser(string? uriString)
-        {
-            return OpenLauncher(uriString);
-        }
-
         public static Task<bool> OpenLauncher(string? uriString)
         {
             bool isSuccess = false;
@@ -19,6 +14,11 @@ namespace SwashbucklerDiary.Gtk.Essentials
             }
 
             return Task.FromResult(isSuccess);
+        }
+
+        public Task<bool> OpenBrowser(string? uriString)
+        {
+            return OpenLauncher(uriString);
         }
 
         static bool GTKTryOpen(Uri uri)

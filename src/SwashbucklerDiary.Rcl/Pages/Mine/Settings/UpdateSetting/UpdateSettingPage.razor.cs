@@ -18,6 +18,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             { "Weekly", 7 },
             { "Monthly", 30 },
         };
+
         private readonly Dictionary<string, UpdateMethod> updateMethodItems = new()
         {
             { "Ask every time", UpdateMethod.AskEveryTime },
@@ -25,6 +26,9 @@ namespace SwashbucklerDiary.Rcl.Pages
             { "GitHub releases", UpdateMethod.GithubReleases },
             { "China Mobile Cloud Disk", UpdateMethod.ChinaMobileCloudDisk },
         };
+
+        private string UpdatePromptFrequencyText => I18n.T(updatePromptIntervalItems.FirstOrDefault(i => i.Value == updatePromptInterval).Key ?? string.Empty);
+        private string UpdateMethodText => I18n.T(updateMethodItems.FirstOrDefault(i => i.Value == updateMethod).Key ?? string.Empty);
 
         protected override void OnInitialized()
         {
@@ -49,9 +53,6 @@ namespace SwashbucklerDiary.Rcl.Pages
                 updateMethod = UpdateMethod.AskEveryTime;
             }
         }
-
-        private string UpdatePromptFrequencyText => I18n.T(updatePromptIntervalItems.FirstOrDefault(i => i.Value == updatePromptInterval).Key ?? string.Empty);
-        private string UpdateMethodText => I18n.T(updateMethodItems.FirstOrDefault(i => i.Value == updateMethod).Key ?? string.Empty);
 
         private async Task UpdateMethodChanged(UpdateMethod value)
         {

@@ -5,6 +5,9 @@ namespace SwashbucklerDiary.Rcl.Components
 {
     public class CustomMDialogDrawer : CustomMDialog
     {
+        private static Block _block = new("m-dialog--drawer");
+        private ModifierBuilder _modifierBuilder = _block.CreateModifierBuilder();
+
         [Parameter] public bool Right { get; set; }
 
         private string ComputedClass => Right ? "m-dialog--drawer-right" : "m-dialog--drawer-left";
@@ -24,9 +27,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
             base.OnParametersSet();
         }
-
-        private static Block _block = new("m-dialog--drawer");
-        private ModifierBuilder _modifierBuilder = _block.CreateModifierBuilder();
 
         protected override IEnumerable<string> BuildComponentClass()
         {

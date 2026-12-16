@@ -2,17 +2,14 @@ namespace SwashbucklerDiary.Rcl.Essentials
 {
     public interface IAppLifecycle
     {
+        event Action? AfterFirstEntered;
+        event Action<ActivationArguments>? Activated;
+        event Action? Resumed;
+        event Action? Stopped;
+
         bool IsLaunched { get; }
 
         ActivationArguments? ActivationArguments { get; set; }
-
-        event Action? AfterFirstEntered;
-
-        event Action<ActivationArguments>? Activated;
-
-        event Action? Resumed;
-
-        event Action? Stopped;
 
         void NotifyActivated(ActivationArguments arguments);
 

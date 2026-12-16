@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using Microsoft.Maui.Storage;
 using System.Text;
 
@@ -10,11 +10,6 @@ namespace Microsoft.Maui.ApplicationModel
     /// </summary>
     public interface IVersionTracking
     {
-        /// <summary>
-        /// Starts tracking version information.
-        /// </summary>
-        void Track();
-
         /// <summary>
         /// Gets a value indicating whether this is the first time this app has ever been launched on this device.
         /// </summary>
@@ -69,6 +64,10 @@ namespace Microsoft.Maui.ApplicationModel
         /// Gets the collection of build numbers of the app that ran on this device.
         /// </summary>
         IReadOnlyList<string> BuildHistory { get; }
+        /// <summary>
+        /// Starts tracking version information.
+        /// </summary>
+        void Track();
 
         /// <summary>
         /// Determines if this is the first launch of the app for a specified version number.
@@ -90,11 +89,8 @@ namespace Microsoft.Maui.ApplicationModel
     /// </summary>
     public static partial class VersionTracking
     {
-        /// <summary>
-        /// Starts tracking version information.
-        /// </summary>
-        public static void Track()
-            => Default.Track();
+
+        static IVersionTracking? defaultImplementation;
 
         /// <summary>
         /// Gets a value indicating whether this is the first time this app has ever been launched on this device.
@@ -163,6 +159,17 @@ namespace Microsoft.Maui.ApplicationModel
             => Default.BuildHistory;
 
         /// <summary>
+        /// Provides the default implementation for static usage of this API.
+        /// </summary>
+        public static IVersionTracking Default =>
+            defaultImplementation ??= new VersionTrackingImplementation(Preferences.Default, AppInfo.Current);
+        /// <summary>
+        /// Starts tracking version information.
+        /// </summary>
+        public static void Track()
+            => Default.Track();
+
+        /// <summary>
         /// Determines if this is the first launch of the app for a specified version number.
         /// </summary>
         /// <param name="version">The version number.</param>
@@ -177,14 +184,6 @@ namespace Microsoft.Maui.ApplicationModel
         /// <returns><see langword="true"/> if this is the first launch of the app for the specified build number; otherwise <see langword="false"/>.</returns>
         public static bool IsFirstLaunchForBuild(string build)
             => Default.IsFirstLaunchForBuild(build);
-
-        static IVersionTracking? defaultImplementation;
-
-        /// <summary>
-        /// Provides the default implementation for static usage of this API.
-        /// </summary>
-        public static IVersionTracking Default =>
-            defaultImplementation ??= new VersionTrackingImplementation(Preferences.Default, AppInfo.Current);
 
         internal static void SetDefault(IVersionTracking? implementation) =>
             defaultImplementation = implementation;
@@ -205,10 +204,6 @@ namespace Microsoft.Maui.ApplicationModel
 
         Dictionary<string, List<string>> versionTrail = null!;
 
-        string LastInstalledVersion => versionTrail[versionsKey]?.LastOrDefault() ?? string.Empty;
-
-        string LastInstalledBuild => versionTrail[buildsKey]?.LastOrDefault() ?? string.Empty;
-
         public VersionTrackingImplementation(IPreferences preferences, IAppInfo appInfo)
         {
             this.preferences = preferences;
@@ -217,12 +212,65 @@ namespace Microsoft.Maui.ApplicationModel
             Track();
         }
 
+        public bool IsFirstLaunchEver { get; private set; }
+
+        public bool IsFirstLaunchForCurrentVersion { get; private set; }
+
+        public bool IsFirstLaunchForCurrentBuild { get; private set; }
+
+        public string CurrentVersion => appInfo.VersionString;
+
+        public string CurrentBuild => appInfo.BuildString;
+
+        public string? PreviousVersion => GetPrevious(versionsKey);
+
+        public string? PreviousBuild => GetPrevious(buildsKey);
+
+        public string? FirstInstalledVersion => versionTrail[versionsKey].FirstOrDefault();
+
+        public string? FirstInstalledBuild => versionTrail[buildsKey].FirstOrDefault();
+
+        public IReadOnlyList<string> VersionHistory => versionTrail[versionsKey].ToArray();
+
+        public IReadOnlyList<string> BuildHistory => versionTrail[buildsKey].ToArray();
+
+        string LastInstalledVersion => versionTrail[versionsKey]?.LastOrDefault() ?? string.Empty;
+
+        string LastInstalledBuild => versionTrail[buildsKey]?.LastOrDefault() ?? string.Empty;
+
         public void Track()
         {
             if (versionTrail != null)
                 return;
 
             InitVersionTracking();
+        }
+
+        public bool IsFirstLaunchForVersion(string version)
+            => CurrentVersion == version && IsFirstLaunchForCurrentVersion;
+
+        public bool IsFirstLaunchForBuild(string build)
+            => CurrentBuild == build && IsFirstLaunchForCurrentBuild;
+
+        public string GetStatus()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine();
+            sb.AppendLine("VersionTracking");
+            sb.AppendLine($"  IsFirstLaunchEver:              {IsFirstLaunchEver}");
+            sb.AppendLine($"  IsFirstLaunchForCurrentVersion: {IsFirstLaunchForCurrentVersion}");
+            sb.AppendLine($"  IsFirstLaunchForCurrentBuild:   {IsFirstLaunchForCurrentBuild}");
+            sb.AppendLine();
+            sb.AppendLine($"  CurrentVersion:                 {CurrentVersion}");
+            sb.AppendLine($"  PreviousVersion:                {PreviousVersion}");
+            sb.AppendLine($"  FirstInstalledVersion:          {FirstInstalledVersion}");
+            sb.AppendLine($"  VersionHistory:                 [{string.Join(", ", VersionHistory)}]");
+            sb.AppendLine();
+            sb.AppendLine($"  CurrentBuild:                   {CurrentBuild}");
+            sb.AppendLine($"  PreviousBuild:                  {PreviousBuild}");
+            sb.AppendLine($"  FirstInstalledBuild:            {FirstInstalledBuild}");
+            sb.AppendLine($"  BuildHistory:                   [{string.Join(", ", BuildHistory)}]");
+            return sb.ToString();
         }
 
         /// <summary>
@@ -272,55 +320,6 @@ namespace Microsoft.Maui.ApplicationModel
                 WriteHistory(versionsKey, versionTrail[versionsKey]);
                 WriteHistory(buildsKey, versionTrail[buildsKey]);
             }
-        }
-
-        public bool IsFirstLaunchEver { get; private set; }
-
-        public bool IsFirstLaunchForCurrentVersion { get; private set; }
-
-        public bool IsFirstLaunchForCurrentBuild { get; private set; }
-
-        public string CurrentVersion => appInfo.VersionString;
-
-        public string CurrentBuild => appInfo.BuildString;
-
-        public string? PreviousVersion => GetPrevious(versionsKey);
-
-        public string? PreviousBuild => GetPrevious(buildsKey);
-
-        public string? FirstInstalledVersion => versionTrail[versionsKey].FirstOrDefault();
-
-        public string? FirstInstalledBuild => versionTrail[buildsKey].FirstOrDefault();
-
-        public IReadOnlyList<string> VersionHistory => versionTrail[versionsKey].ToArray();
-
-        public IReadOnlyList<string> BuildHistory => versionTrail[buildsKey].ToArray();
-
-        public bool IsFirstLaunchForVersion(string version)
-            => CurrentVersion == version && IsFirstLaunchForCurrentVersion;
-
-        public bool IsFirstLaunchForBuild(string build)
-            => CurrentBuild == build && IsFirstLaunchForCurrentBuild;
-
-        public string GetStatus()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine();
-            sb.AppendLine("VersionTracking");
-            sb.AppendLine($"  IsFirstLaunchEver:              {IsFirstLaunchEver}");
-            sb.AppendLine($"  IsFirstLaunchForCurrentVersion: {IsFirstLaunchForCurrentVersion}");
-            sb.AppendLine($"  IsFirstLaunchForCurrentBuild:   {IsFirstLaunchForCurrentBuild}");
-            sb.AppendLine();
-            sb.AppendLine($"  CurrentVersion:                 {CurrentVersion}");
-            sb.AppendLine($"  PreviousVersion:                {PreviousVersion}");
-            sb.AppendLine($"  FirstInstalledVersion:          {FirstInstalledVersion}");
-            sb.AppendLine($"  VersionHistory:                 [{string.Join(", ", VersionHistory)}]");
-            sb.AppendLine();
-            sb.AppendLine($"  CurrentBuild:                   {CurrentBuild}");
-            sb.AppendLine($"  PreviousBuild:                  {PreviousBuild}");
-            sb.AppendLine($"  FirstInstalledBuild:            {FirstInstalledBuild}");
-            sb.AppendLine($"  BuildHistory:                   [{string.Join(", ", BuildHistory)}]");
-            return sb.ToString();
         }
 
         string[] ReadHistory(string key)

@@ -4,10 +4,6 @@ namespace SwashbucklerDiary.Rcl.Services
 {
     public interface ILANSenderService
     {
-        bool IsSearching { get; }
-
-        bool IsSending { get; }
-
         event Action<LANDeviceInfo> DeviceDiscovered;
         event Action<LANDeviceInfo> DeviceTimeouted;
         event Action? SearchEnded;
@@ -15,6 +11,9 @@ namespace SwashbucklerDiary.Rcl.Services
         event Action? SendAborted;
         event Action? SendCompleted;
         event Action<SocketException>? ConnectFailed;
+
+        bool IsSearching { get; }
+        bool IsSending { get; }
 
         void Dispose();
 

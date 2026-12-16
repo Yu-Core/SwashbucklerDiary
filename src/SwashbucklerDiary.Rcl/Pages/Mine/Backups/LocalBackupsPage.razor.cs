@@ -7,9 +7,7 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class LocalBackupsPage : ImportantComponentBase
     {
         private bool showBackups;
-
         private bool showRestore;
-
         private string? restoreFilePath;
 
         [Inject]

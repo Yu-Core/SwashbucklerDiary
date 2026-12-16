@@ -36,20 +36,6 @@ public partial class PPageContainerReplacement : PatternPathComponentBase
 
     [Parameter] public string? Transition { get; set; } = "";
 
-    /// <summary>
-    /// Strict mode, only the patterns in <see cref="IncludePatterns"/>
-    /// and <see cref="PatternPathComponentBase.SelfPatterns"/> would be rendered.
-    /// </summary>
-    [Parameter]
-    public bool Strict { get; set; }
-
-    [Parameter]
-    public bool PageUpdate { get; set; }
-
-    [Parameter]
-    public EventCallback<LocationChangedEventArgs> OnLocationChanged { get; set; }
-
-
     private readonly LRUCache<string, PatternPath> _patternPaths = new(10);
 
     private readonly Block _block = new("p-page-container");
@@ -62,6 +48,19 @@ public partial class PPageContainerReplacement : PatternPathComponentBase
 
     private HashSet<Regex> _cachedIncludePatternRegexes = new();
     private HashSet<Regex> _cachedExcludePatternRegexes = new();
+
+    /// <summary>
+    /// Strict mode, only the patterns in <see cref="IncludePatterns"/>
+    /// and <see cref="PatternPathComponentBase.SelfPatterns"/> would be rendered.
+    /// </summary>
+    [Parameter]
+    public bool Strict { get; set; }
+
+    [Parameter]
+    public bool PageUpdate { get; set; }
+
+    [Parameter]
+    public EventCallback<LocationChangedEventArgs> OnLocationChanged { get; set; }
 
     public void UpdatePatternPaths(PatternPath[] paths)
     {
@@ -105,6 +104,18 @@ public partial class PPageContainerReplacement : PatternPathComponentBase
         UpdateCacheRegexes();
     }
 
+    protected override IEnumerable<string> BuildComponentClass()
+    {
+        yield return "p-page-container";
+    }
+
+    protected override ValueTask DisposeAsyncCore()
+    {
+        NavigationManager.LocationChanged -= NavigationManagerOnLocationChanged;
+
+        return base.DisposeAsyncCore();
+    }
+
     private void UpdateCacheRegexes()
     {
         if (!_prevIncludePatterns.SetEquals(IncludePatterns))
@@ -120,11 +131,6 @@ public partial class PPageContainerReplacement : PatternPathComponentBase
             _cachedExcludePatternRegexes =
                 ExcludePatterns.Select(p => new Regex(p, RegexOptions.IgnoreCase)).ToHashSet();
         }
-    }
-
-    protected override IEnumerable<string> BuildComponentClass()
-    {
-        yield return "p-page-container";
     }
 
     private void NavigationManagerOnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -185,12 +191,5 @@ public partial class PPageContainerReplacement : PatternPathComponentBase
         {
             OnLocationChanged.InvokeAsync(e);
         }
-    }
-
-    protected override ValueTask DisposeAsyncCore()
-    {
-        NavigationManager.LocationChanged -= NavigationManagerOnLocationChanged;
-
-        return base.DisposeAsyncCore();
     }
 }

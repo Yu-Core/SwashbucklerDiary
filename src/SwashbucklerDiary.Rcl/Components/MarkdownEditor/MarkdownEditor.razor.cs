@@ -27,7 +27,6 @@ namespace SwashbucklerDiary.Rcl.Components
         private bool showAddTable;
 
         private TooltipInfo[] tooltipInfos = [];
-        public record class TooltipInfo(string Activator, string Text);
 
         private Dictionary<string, object>? _options;
 
@@ -85,7 +84,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Parameter]
         public EventCallback<bool> MobileOutlineChanged { get; set; }
-
 
         [Parameter]
         public EventCallback OnAfter { get; set; }
@@ -473,5 +471,7 @@ namespace SwashbucklerDiary.Rcl.Components
 
             await RenderOutlineAsync();
         }
+
+        public record class TooltipInfo(string Activator, string Text);
     }
 }

@@ -9,6 +9,11 @@ namespace SwashbucklerDiary.Gtk.Essentials
 
         private readonly GtkSystemThemeManager _gtkSystemThemeManager;
 
+        public ThemeService(GtkSystemThemeManager gtkSystemThemeManager)
+        {
+            _gtkSystemThemeManager = gtkSystemThemeManager;
+        }
+
         public event Action<Theme>? ThemeChanged;
 
         public Theme RealTheme => _theme switch
@@ -17,11 +22,6 @@ namespace SwashbucklerDiary.Gtk.Essentials
             Theme.Dark => Theme.Dark,
             _ => Theme.Light
         };
-
-        public ThemeService(GtkSystemThemeManager gtkSystemThemeManager)
-        {
-            _gtkSystemThemeManager = gtkSystemThemeManager;
-        }
 
         public void SetTheme(Theme theme)
         {

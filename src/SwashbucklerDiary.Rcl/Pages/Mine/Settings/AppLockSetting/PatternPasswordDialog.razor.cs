@@ -6,7 +6,6 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class PatternPasswordDialog
     {
         private string? firstValue;
-
         private GestureUnlock? gestureUnlock;
 
         [Parameter]

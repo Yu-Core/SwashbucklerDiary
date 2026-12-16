@@ -13,43 +13,26 @@ namespace SwashbucklerDiary.Rcl.Services
 {
     public abstract class DiaryFileManager : IDiaryFileManager
     {
-        protected readonly IAppFileSystem _appFileSystem;
-
-        protected readonly IPlatformIntegration _platformIntegration;
-
-        protected readonly II18nService _i18n;
-
-        protected readonly IMediaResourceManager _mediaResourceManager;
-
-        protected readonly IDiaryService _diaryService;
-
-        protected readonly IResourceService _resourceService;
-
-        protected readonly ISettingService _settingService;
-
-        protected readonly IAvatarService _avatarService;
-
         protected const string exportFileNamePrefix = "SwashbucklerDiaryExport";
-
         protected const string backupFileNamePrefix = "SwashbucklerDiaryBackup";
-
         protected const string versionInfoFileName = "version.json";
-
         protected const string settingsFileName = "settings.json";
-
         protected const string exportFileNameDateTimeFormat = "yyyyMMddHHmmss";
+
+        protected readonly IAppFileSystem _appFileSystem;
+        protected readonly IPlatformIntegration _platformIntegration;
+        protected readonly II18nService _i18n;
+        protected readonly IMediaResourceManager _mediaResourceManager;
+        protected readonly IDiaryService _diaryService;
+        protected readonly IResourceService _resourceService;
+        protected readonly ISettingService _settingService;
+        protected readonly IAvatarService _avatarService;
 
         protected JsonSerializerOptions jsonSerializerOptions = new JsonSerializerOptions
         {
             WriteIndented = true,
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         };
-
-        protected string DatabaseFilename => SQLiteConstants.MainDatabaseFilename;
-
-        protected abstract string DatabasePath { get; }
-
-        protected abstract string PrivacyDatabasePath { get; }
 
         protected static readonly List<string> excludedSettings =
         [
@@ -86,6 +69,11 @@ namespace SwashbucklerDiary.Rcl.Services
             _settingService = settingService;
             _avatarService = avatarService;
         }
+
+        protected string DatabaseFilename => SQLiteConstants.MainDatabaseFilename;
+
+        protected abstract string DatabasePath { get; }
+        protected abstract string PrivacyDatabasePath { get; }
 
         public async Task<string> ExportDBAsync(bool copyResources)
         {
@@ -168,38 +156,6 @@ namespace SwashbucklerDiary.Rcl.Services
         public Task<string> ExportTxtAsync(List<DiaryModel> diaries)
             => ExportTextFileAsync(diaries, "Txt", ".txt");
 
-        private async Task<string> ExportTextFileAsync(List<DiaryModel> diaries, string name, string fileExtension)
-        {
-            string outputFolder = Path.Combine(_appFileSystem.CacheDirectory, name);
-            string zipFilePath = Path.Combine(_appFileSystem.CacheDirectory, $"{exportFileNamePrefix}{name}.zip");
-
-            if (!Directory.Exists(outputFolder))
-            {
-                Directory.CreateDirectory(outputFolder);
-            }
-            else
-            {
-                await _appFileSystem.ClearFolderAsync(outputFolder).ConfigureAwait(false);
-            }
-
-            foreach (var item in diaries)
-            {
-                string fileName = item.CreateTime.ToString(exportFileNameDateTimeFormat) + fileExtension;
-                string filePath = Path.Combine(outputFolder, fileName);
-                await WriteToFileAsync(filePath, item.Content).ConfigureAwait(false);
-            }
-
-            await CopyDiaryResourceAsync(diaries, outputFolder).ConfigureAwait(false);
-
-            if (File.Exists(zipFilePath))
-            {
-                File.Delete(zipFilePath);
-            }
-
-            await Task.Run(() => ZipFile.CreateFromDirectory(outputFolder, zipFilePath)).ConfigureAwait(false);
-            return zipFilePath;
-        }
-
         public Task<string> ExportXlsxAsync(List<DiaryModel> diaries)
         {
             string filePath = Path.Combine(_appFileSystem.CacheDirectory, $"{exportFileNamePrefix}Xlsx.xlsx");
@@ -255,116 +211,6 @@ namespace SwashbucklerDiary.Rcl.Services
             });
         }
 
-        protected void CopyUriFileToOutFolder(string uri, string outFolder)
-        {
-            var filePath = _mediaResourceManager.RelativeUrlToFilePath(uri);
-            if (!File.Exists(filePath))
-            {
-                return;
-            }
-
-            var outFilePath = Path.Combine(outFolder, uri.Replace('/', Path.DirectorySeparatorChar)); ;
-            var outFileDir = Path.GetDirectoryName(outFilePath);
-            if (outFileDir is null)
-            {
-                return;
-            }
-
-            if (!Directory.Exists(outFileDir))
-            {
-                Directory.CreateDirectory(outFileDir);
-            }
-
-            _appFileSystem.FileCopy(filePath, outFilePath);
-        }
-
-        private static async Task WriteToFileAsync(string fileName, string? content)
-        {
-            int suffix = 1;
-            string newFileName = fileName;
-            string fileDirectoryName = Path.GetDirectoryName(fileName) ?? "";
-            string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
-            string pathWithoutExtension = Path.Combine(fileDirectoryName, fileNameWithoutExtension);
-            string fileExtension = Path.GetExtension(fileName);
-
-            while (File.Exists(newFileName))
-            {
-                suffix++;
-                newFileName = $"{pathWithoutExtension}({suffix}){fileExtension}";
-            }
-
-            using StreamWriter writer = new(newFileName);
-            await writer.WriteAsync(content).ConfigureAwait(false);
-        }
-
-        private async Task CreateExportVersionInfoAsync(string outputFolder, string fileSuffix)
-        {
-            var exportVersionInfo = new ExportVersionInfo()
-            {
-                Version = _platformIntegration.AppVersionString,
-                FileSuffix = fileSuffix,
-                Platform = _platformIntegration.CurrentPlatform.ToString(),
-                DateTime = DateTime.Now,
-            };
-
-            // 将对象序列化为 JSON 字符串
-            string jsonString = JsonSerializer.Serialize(exportVersionInfo);
-
-            // 将 JSON 字符串写入文件
-            var jsonPath = Path.Combine(outputFolder, versionInfoFileName);
-            await File.WriteAllTextAsync(jsonPath, jsonString).ConfigureAwait(false);
-        }
-
-        private async Task CreateSettingsFileAsync(string outputFolder)
-        {
-            var settingsObject = _settingService.SaveSettingsToObject(it => !excludedSettings.Contains(it));
-            string jsonString = JsonSerializer.Serialize(settingsObject);
-            var settingsFilePath = Path.Combine(outputFolder, settingsFileName);
-            await File.WriteAllTextAsync(settingsFilePath, jsonString).ConfigureAwait(false);
-        }
-
-        private async Task CopyAvatarAsync(string outputFolder)
-        {
-            var avatar = _settingService.Get(it => it.Avatar, null);
-            if (string.IsNullOrEmpty(avatar))
-            {
-                return;
-            }
-
-            await Task.Run(() =>
-            {
-                CopyUriFileToOutFolder(avatar, outputFolder);
-            }).ConfigureAwait(false);
-        }
-
-        private async Task CopyDiaryResourceAsync(List<DiaryModel> diaries, string outputFolder)
-        {
-            var resources = diaries.SelectMany(a => a.Resources ?? []).Distinct().ToList();
-            await CopyDiaryResource(resources, outputFolder).ConfigureAwait(false);
-        }
-
-        private async Task CopyDiaryResourceAsync(string outputFolder)
-        {
-            var resources = await _resourceService.QueryAsync().ConfigureAwait(false);
-            await CopyDiaryResource(resources, outputFolder).ConfigureAwait(false);
-        }
-
-        protected async Task CopyDiaryResource(List<ResourceModel> resources, string outputFolder)
-        {
-            await Task.Run(() =>
-            {
-                foreach (var resource in resources)
-                {
-                    if (resource.ResourceUri is null)
-                    {
-                        return;
-                    }
-
-                    CopyUriFileToOutFolder(resource.ResourceUri, outputFolder);
-                }
-            }).ConfigureAwait(false);
-        }
-
         public string GetExportFileName(ExportKind exportKind)
         {
             string prefix = exportFileNamePrefix + exportKind.ToString();
@@ -375,13 +221,6 @@ namespace SwashbucklerDiary.Rcl.Services
         public string GetBackupFileName()
         {
             return InternalGetExportFileName(backupFileNamePrefix, ".zip");
-        }
-
-        private string InternalGetExportFileName(string prefix, string suffix)
-        {
-            string dataTime = DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
-            string version = _platformIntegration.AppVersionString;
-            return $"{prefix}_{dataTime}_v{version}{suffix}";
         }
 
         public async Task<bool> ImportDBAsync(Stream stream)
@@ -440,39 +279,6 @@ namespace SwashbucklerDiary.Rcl.Services
             RestoreAvatar(outputFolder, previousAvatarUri);
             await _appFileSystem.SyncFS();
             return true;
-        }
-
-        private async Task ReadSettingsFileAsync(string outputFolder)
-        {
-            var settingsJsonPath = Path.Combine(outputFolder, settingsFileName);
-            if (!File.Exists(settingsJsonPath)) return;
-
-            using FileStream stream = File.OpenRead(settingsJsonPath);
-            var settingsObject = JsonSerializer.Deserialize<Setting>(stream);
-            if (settingsObject is null) return;
-
-            await _settingService.SetSettingsFromObjectAsync(settingsObject, it => !excludedSettings.Contains(it)).ConfigureAwait(false);
-        }
-
-        private static Version? GetVersion(string outputFolder)
-        {
-            var versionJsonPath = Path.Combine(outputFolder, versionInfoFileName);
-            if (File.Exists(versionJsonPath))
-            {
-                ExportVersionInfo? exportVersionInfo = null;
-                using (FileStream stream = File.OpenRead(versionJsonPath))
-                {
-                    exportVersionInfo = JsonSerializer.Deserialize<ExportVersionInfo>(stream);
-                }
-
-                File.Delete(versionJsonPath);
-                if (exportVersionInfo?.Version is not null)
-                {
-                    return new Version(exportVersionInfo.Version);
-                }
-            }
-
-            return null;
         }
 
         public async Task<bool> ImportJsonAsync(string filePath)
@@ -569,113 +375,12 @@ namespace SwashbucklerDiary.Rcl.Services
             return await _diaryService.ImportAsync(diaries).ConfigureAwait(false);
         }
 
-        private async Task<DiaryModel> ConvertToDiaryAsync(string filePath)
-        {
-            var diary = new DiaryModel();
-            var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(filePath);
-            string dateTimeString = fileNameWithoutExtension.Split('(')[0];
-            diary.CreateTime = diary.UpdateTime = ConvertToDateTime(dateTimeString);
-            diary.Content = await File.ReadAllTextAsync(filePath).ConfigureAwait(false);
-            diary.Resources = _mediaResourceManager.GetDiaryResources(diary.Content);
-            return diary;
-        }
-
-        private static DateTime ConvertToDateTime(string dateTimeString)
-        {
-            if (DateTime.TryParseExact(dateTimeString, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateTime))
-            {
-                return dateTime;
-            }
-
-            if (DateTime.TryParse(dateTimeString, CultureInfo.InvariantCulture, out DateTime dateTime2))
-            {
-                return dateTime2;
-            }
-
-            return DateTime.Now;
-        }
-
-        protected async Task RestoreDiaryResourceAsync(string outputFolder)
-        {
-            foreach (var item in _mediaResourceManager.MediaResourceDirectoryPaths)
-            {
-                var sourceDir = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, item.Key.ToString());
-                if (!Directory.Exists(sourceDir))
-                {
-                    continue;
-                }
-
-                var targetDir = item.Value;
-                await _appFileSystem.MoveFolderAsync(sourceDir, targetDir, SearchOption.AllDirectories).ConfigureAwait(false);
-            }
-        }
-
-        protected async Task RestoreOldDiaryResourceAsync(string outputFolder)
-        {
-            var sourceDir = Path.Combine(outputFolder, "Image");
-            if (!Directory.Exists(sourceDir))
-            {
-                return;
-            }
-
-            var targetDir = Path.Combine(_appFileSystem.AppDataDirectory, "Image");
-            await _appFileSystem.MoveFolderAsync(sourceDir, targetDir, SearchOption.TopDirectoryOnly).ConfigureAwait(false);
-        }
-
-        private void RestoreAvatar(string outputFolder, string previousAvatarUri)
-        {
-            string avatarUri = _settingService.Get(s => s.Avatar);
-            string avatarFileName = Path.GetFileName(avatarUri);
-            string sourceFilePath = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, AvatarService.AvatarDirectoryName, avatarFileName);
-            if (!File.Exists(sourceFilePath))
-            {
-                return;
-            }
-
-            string targetFilePath = Path.Combine(_avatarService.AvatarDirectoryPath, avatarFileName);
-            if (File.Exists(targetFilePath))
-            {
-                File.Delete(targetFilePath);
-            }
-
-            _appFileSystem.FileMove(sourceFilePath, targetFilePath);
-            if (avatarUri != previousAvatarUri)
-            {
-                string previousAvatarPath = _mediaResourceManager.RelativeUrlToFilePath(previousAvatarUri);
-                if (File.Exists(previousAvatarPath))
-                {
-                    File.Delete(previousAvatarPath);
-                }
-            }
-        }
-
-        private async Task UseNewResourceUriAsync(List<DiaryModel> diaries)
-        {
-            await Task.Run(() =>
-            {
-                foreach (var diary in diaries)
-                {
-                    if (!string.IsNullOrEmpty(diary.Content))
-                    {
-                        diary.Content = diary.Content.Replace("appdata:///", "appdata/");
-                        diary.Resources = _mediaResourceManager.GetDiaryResources(diary.Content);
-                    }
-                }
-            }).ConfigureAwait(false);
-        }
-
         public async Task AllUseNewResourceUriAsync()
         {
             var diaries = await _diaryService.QueryDiariesAsync().ConfigureAwait(false);
             await _resourceService.DeleteAsync(it => it.ResourceUri.StartsWith("appdata:///")).ConfigureAwait(false);
             await UseNewResourceUriAsync(diaries).ConfigureAwait(false);
             await _diaryService.UpdateIncludesAsync(diaries).ConfigureAwait(false);
-        }
-
-        private string GetCurrentDatabasePath()
-        {
-            bool privacyMode = _settingService.GetTemp(it => it.PrivacyMode);
-            return privacyMode ? PrivacyDatabasePath : DatabasePath;
         }
 
         public async Task<string> ExportResourceFileAsync(List<ResourceModel> resources)
@@ -763,6 +468,289 @@ namespace SwashbucklerDiary.Rcl.Services
             await _diaryService.UpdateIncludesAsync(firstDiary);
             diaries.Remove(firstDiary);
             await _diaryService.DeleteAsync(diaries);
+        }
+
+        protected void CopyUriFileToOutFolder(string uri, string outFolder)
+        {
+            var filePath = _mediaResourceManager.RelativeUrlToFilePath(uri);
+            if (!File.Exists(filePath))
+            {
+                return;
+            }
+
+            var outFilePath = Path.Combine(outFolder, uri.Replace('/', Path.DirectorySeparatorChar)); ;
+            var outFileDir = Path.GetDirectoryName(outFilePath);
+            if (outFileDir is null)
+            {
+                return;
+            }
+
+            if (!Directory.Exists(outFileDir))
+            {
+                Directory.CreateDirectory(outFileDir);
+            }
+
+            _appFileSystem.FileCopy(filePath, outFilePath);
+        }
+
+        protected async Task CopyDiaryResource(List<ResourceModel> resources, string outputFolder)
+        {
+            await Task.Run(() =>
+            {
+                foreach (var resource in resources)
+                {
+                    if (resource.ResourceUri is null)
+                    {
+                        return;
+                    }
+
+                    CopyUriFileToOutFolder(resource.ResourceUri, outputFolder);
+                }
+            }).ConfigureAwait(false);
+        }
+
+        protected async Task RestoreDiaryResourceAsync(string outputFolder)
+        {
+            foreach (var item in _mediaResourceManager.MediaResourceDirectoryPaths)
+            {
+                var sourceDir = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, item.Key.ToString());
+                if (!Directory.Exists(sourceDir))
+                {
+                    continue;
+                }
+
+                var targetDir = item.Value;
+                await _appFileSystem.MoveFolderAsync(sourceDir, targetDir, SearchOption.AllDirectories).ConfigureAwait(false);
+            }
+        }
+
+        protected async Task RestoreOldDiaryResourceAsync(string outputFolder)
+        {
+            var sourceDir = Path.Combine(outputFolder, "Image");
+            if (!Directory.Exists(sourceDir))
+            {
+                return;
+            }
+
+            var targetDir = Path.Combine(_appFileSystem.AppDataDirectory, "Image");
+            await _appFileSystem.MoveFolderAsync(sourceDir, targetDir, SearchOption.TopDirectoryOnly).ConfigureAwait(false);
+        }
+
+        private static async Task WriteToFileAsync(string fileName, string? content)
+        {
+            int suffix = 1;
+            string newFileName = fileName;
+            string fileDirectoryName = Path.GetDirectoryName(fileName) ?? "";
+            string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
+            string pathWithoutExtension = Path.Combine(fileDirectoryName, fileNameWithoutExtension);
+            string fileExtension = Path.GetExtension(fileName);
+
+            while (File.Exists(newFileName))
+            {
+                suffix++;
+                newFileName = $"{pathWithoutExtension}({suffix}){fileExtension}";
+            }
+
+            using StreamWriter writer = new(newFileName);
+            await writer.WriteAsync(content).ConfigureAwait(false);
+        }
+
+        private static Version? GetVersion(string outputFolder)
+        {
+            var versionJsonPath = Path.Combine(outputFolder, versionInfoFileName);
+            if (File.Exists(versionJsonPath))
+            {
+                ExportVersionInfo? exportVersionInfo = null;
+                using (FileStream stream = File.OpenRead(versionJsonPath))
+                {
+                    exportVersionInfo = JsonSerializer.Deserialize<ExportVersionInfo>(stream);
+                }
+
+                File.Delete(versionJsonPath);
+                if (exportVersionInfo?.Version is not null)
+                {
+                    return new Version(exportVersionInfo.Version);
+                }
+            }
+
+            return null;
+        }
+
+        private static DateTime ConvertToDateTime(string dateTimeString)
+        {
+            if (DateTime.TryParseExact(dateTimeString, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateTime))
+            {
+                return dateTime;
+            }
+
+            if (DateTime.TryParse(dateTimeString, CultureInfo.InvariantCulture, out DateTime dateTime2))
+            {
+                return dateTime2;
+            }
+
+            return DateTime.Now;
+        }
+
+        private async Task<string> ExportTextFileAsync(List<DiaryModel> diaries, string name, string fileExtension)
+        {
+            string outputFolder = Path.Combine(_appFileSystem.CacheDirectory, name);
+            string zipFilePath = Path.Combine(_appFileSystem.CacheDirectory, $"{exportFileNamePrefix}{name}.zip");
+
+            if (!Directory.Exists(outputFolder))
+            {
+                Directory.CreateDirectory(outputFolder);
+            }
+            else
+            {
+                await _appFileSystem.ClearFolderAsync(outputFolder).ConfigureAwait(false);
+            }
+
+            foreach (var item in diaries)
+            {
+                string fileName = item.CreateTime.ToString(exportFileNameDateTimeFormat) + fileExtension;
+                string filePath = Path.Combine(outputFolder, fileName);
+                await WriteToFileAsync(filePath, item.Content).ConfigureAwait(false);
+            }
+
+            await CopyDiaryResourceAsync(diaries, outputFolder).ConfigureAwait(false);
+
+            if (File.Exists(zipFilePath))
+            {
+                File.Delete(zipFilePath);
+            }
+
+            await Task.Run(() => ZipFile.CreateFromDirectory(outputFolder, zipFilePath)).ConfigureAwait(false);
+            return zipFilePath;
+        }
+
+        private async Task CreateExportVersionInfoAsync(string outputFolder, string fileSuffix)
+        {
+            var exportVersionInfo = new ExportVersionInfo()
+            {
+                Version = _platformIntegration.AppVersionString,
+                FileSuffix = fileSuffix,
+                Platform = _platformIntegration.CurrentPlatform.ToString(),
+                DateTime = DateTime.Now,
+            };
+
+            // 将对象序列化为 JSON 字符串
+            string jsonString = JsonSerializer.Serialize(exportVersionInfo);
+
+            // 将 JSON 字符串写入文件
+            var jsonPath = Path.Combine(outputFolder, versionInfoFileName);
+            await File.WriteAllTextAsync(jsonPath, jsonString).ConfigureAwait(false);
+        }
+
+        private async Task CreateSettingsFileAsync(string outputFolder)
+        {
+            var settingsObject = _settingService.SaveSettingsToObject(it => !excludedSettings.Contains(it));
+            string jsonString = JsonSerializer.Serialize(settingsObject);
+            var settingsFilePath = Path.Combine(outputFolder, settingsFileName);
+            await File.WriteAllTextAsync(settingsFilePath, jsonString).ConfigureAwait(false);
+        }
+
+        private async Task CopyAvatarAsync(string outputFolder)
+        {
+            var avatar = _settingService.Get(it => it.Avatar, null);
+            if (string.IsNullOrEmpty(avatar))
+            {
+                return;
+            }
+
+            await Task.Run(() =>
+            {
+                CopyUriFileToOutFolder(avatar, outputFolder);
+            }).ConfigureAwait(false);
+        }
+
+        private async Task CopyDiaryResourceAsync(List<DiaryModel> diaries, string outputFolder)
+        {
+            var resources = diaries.SelectMany(a => a.Resources ?? []).Distinct().ToList();
+            await CopyDiaryResource(resources, outputFolder).ConfigureAwait(false);
+        }
+
+        private async Task CopyDiaryResourceAsync(string outputFolder)
+        {
+            var resources = await _resourceService.QueryAsync().ConfigureAwait(false);
+            await CopyDiaryResource(resources, outputFolder).ConfigureAwait(false);
+        }
+
+        private string InternalGetExportFileName(string prefix, string suffix)
+        {
+            string dataTime = DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+            string version = _platformIntegration.AppVersionString;
+            return $"{prefix}_{dataTime}_v{version}{suffix}";
+        }
+
+        private async Task ReadSettingsFileAsync(string outputFolder)
+        {
+            var settingsJsonPath = Path.Combine(outputFolder, settingsFileName);
+            if (!File.Exists(settingsJsonPath)) return;
+
+            using FileStream stream = File.OpenRead(settingsJsonPath);
+            var settingsObject = JsonSerializer.Deserialize<Setting>(stream);
+            if (settingsObject is null) return;
+
+            await _settingService.SetSettingsFromObjectAsync(settingsObject, it => !excludedSettings.Contains(it)).ConfigureAwait(false);
+        }
+
+        private async Task<DiaryModel> ConvertToDiaryAsync(string filePath)
+        {
+            var diary = new DiaryModel();
+            var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(filePath);
+            string dateTimeString = fileNameWithoutExtension.Split('(')[0];
+            diary.CreateTime = diary.UpdateTime = ConvertToDateTime(dateTimeString);
+            diary.Content = await File.ReadAllTextAsync(filePath).ConfigureAwait(false);
+            diary.Resources = _mediaResourceManager.GetDiaryResources(diary.Content);
+            return diary;
+        }
+
+        private void RestoreAvatar(string outputFolder, string previousAvatarUri)
+        {
+            string avatarUri = _settingService.Get(s => s.Avatar);
+            string avatarFileName = Path.GetFileName(avatarUri);
+            string sourceFilePath = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, AvatarService.AvatarDirectoryName, avatarFileName);
+            if (!File.Exists(sourceFilePath))
+            {
+                return;
+            }
+
+            string targetFilePath = Path.Combine(_avatarService.AvatarDirectoryPath, avatarFileName);
+            if (File.Exists(targetFilePath))
+            {
+                File.Delete(targetFilePath);
+            }
+
+            _appFileSystem.FileMove(sourceFilePath, targetFilePath);
+            if (avatarUri != previousAvatarUri)
+            {
+                string previousAvatarPath = _mediaResourceManager.RelativeUrlToFilePath(previousAvatarUri);
+                if (File.Exists(previousAvatarPath))
+                {
+                    File.Delete(previousAvatarPath);
+                }
+            }
+        }
+
+        private async Task UseNewResourceUriAsync(List<DiaryModel> diaries)
+        {
+            await Task.Run(() =>
+            {
+                foreach (var diary in diaries)
+                {
+                    if (!string.IsNullOrEmpty(diary.Content))
+                    {
+                        diary.Content = diary.Content.Replace("appdata:///", "appdata/");
+                        diary.Resources = _mediaResourceManager.GetDiaryResources(diary.Content);
+                    }
+                }
+            }).ConfigureAwait(false);
+        }
+
+        private string GetCurrentDatabasePath()
+        {
+            bool privacyMode = _settingService.GetTemp(it => it.PrivacyMode);
+            return privacyMode ? PrivacyDatabasePath : DatabasePath;
         }
     }
 }

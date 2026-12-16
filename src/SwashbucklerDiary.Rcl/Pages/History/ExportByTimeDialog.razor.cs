@@ -10,9 +10,7 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class ExportByTimeDialog : DialogComponentBase
     {
         private bool showExport;
-
         private List<EntryListItem> items = [];
-
         private List<DiaryModel> exportDiaries = [];
 
         [Inject]

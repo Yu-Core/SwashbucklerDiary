@@ -21,12 +21,15 @@ namespace SwashbucklerDiary.Rcl.Services
         Task<bool> MovePrivacyDiariesAsync();
 
         Task<List<DiaryModel>> QueryDiariesAsync(Expression<Func<DiaryModel, bool>>? expression = null);
+
         Task<List<DiaryModel>> QueryDiariesAsync(Expression<Func<DiaryModel, bool>>? expression, List<SortOption<DiaryModel>> sortOptions);
 
         Task<List<DiaryModel>> QueryTemplatesAsync(Expression<Func<DiaryModel, bool>>? expression = null);
+
         Task<List<DiaryModel>> QueryTemplatesAsync(Expression<Func<DiaryModel, bool>>? expression, List<SortOption<DiaryModel>> sortOptions);
 
         Task<List<DiaryModel>> QueryDiaryVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<DiaryModel>> sortOptions, Expression<Func<DiaryModel, bool>>? expression = null);
+
         Task<List<DiaryModel>> QueryTemplateVirtualizeListAsync(VirtualizeQueryParameters parameters, List<SortOption<DiaryModel>> sortOptions, Expression<Func<DiaryModel, bool>>? expression = null);
 
         Task<DateOnly[]> QueryDistinctDatesAsync(Expression<Func<DiaryModel, bool>>? expression = null);

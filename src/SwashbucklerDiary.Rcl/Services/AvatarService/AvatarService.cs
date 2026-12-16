@@ -16,8 +16,6 @@ namespace SwashbucklerDiary.Rcl.Services
         protected readonly IAlertService _alertService;
 
         protected readonly IAppFileSystem _appFileSystem;
-        public static string AvatarDirectoryName { get; } = "Avatar";
-        public string AvatarDirectoryPath { get; }
 
         public AvatarService(ISettingService settingService,
             IMediaResourceManager mediaResourceManager,
@@ -35,6 +33,9 @@ namespace SwashbucklerDiary.Rcl.Services
 
             AvatarDirectoryPath = Path.Combine(_mediaResourceManager.AssetsDirectoryPath, AvatarDirectoryName);
         }
+
+        public static string AvatarDirectoryName { get; } = "Avatar";
+        public string AvatarDirectoryPath { get; }
 
         public abstract Task<string> SetAvatarByCaptureAsync();
 

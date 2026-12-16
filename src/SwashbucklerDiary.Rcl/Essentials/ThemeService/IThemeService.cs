@@ -4,9 +4,9 @@ namespace SwashbucklerDiary.Rcl.Essentials
 {
     public interface IThemeService
     {
-        Theme RealTheme { get; }
-
         event Action<Theme>? ThemeChanged;
+
+        Theme RealTheme { get; }
 
         void SetTheme(Theme theme);
     }

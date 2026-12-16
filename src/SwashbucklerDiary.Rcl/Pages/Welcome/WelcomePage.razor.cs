@@ -9,7 +9,6 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class WelcomePage
     {
         private bool showLanguage;
-
         private bool showAgreement;
 
         [Inject]

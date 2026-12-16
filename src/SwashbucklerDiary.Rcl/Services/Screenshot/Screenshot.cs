@@ -4,13 +4,10 @@ namespace SwashbucklerDiary.Rcl.Services
 {
     public class Screenshot : IScreenshot
     {
-        private readonly ScreenshotJSModule _module;
-
-        private readonly IAppFileSystem _appFileSystem;
-
-        private readonly IProxyService _proxyService;
-
         private readonly string screenshotFileName = "Screenshot.png";
+        private readonly ScreenshotJSModule _module;
+        private readonly IAppFileSystem _appFileSystem;
+        private readonly IProxyService _proxyService;
 
         public Screenshot(ScreenshotJSModule module,
             IAppFileSystem appFileSystem,

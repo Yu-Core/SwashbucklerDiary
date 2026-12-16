@@ -50,9 +50,6 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public RenderFragment? EmptyActionsContent { get; set; }
 
-        public void UpdateSettings()
-            => ReadSettings();
-
         protected override bool ShowMenu
         {
             get => options.ShowMenu;
@@ -64,6 +61,15 @@ namespace SwashbucklerDiary.Rcl.Components
             get => options.SelectedItemValue;
             set => options.SelectedItemValue = value;
         }
+
+        private List<TagModel> SelectedTags
+        {
+            get => SelectedItem.Tags ?? [];
+            set => SelectedItem.Tags = value;
+        }
+
+        public void UpdateSettings()
+            => ReadSettings();
 
         protected override void InitializeDefaults()
         {
@@ -134,12 +140,6 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             return sortOptions;
-        }
-
-        private List<TagModel> SelectedTags
-        {
-            get => SelectedItem.Tags ?? [];
-            set => SelectedItem.Tags = value;
         }
 
         private string TopText() => SelectedItem.Top ? "Cancel top" : "Top";

@@ -28,6 +28,12 @@ namespace SwashbucklerDiary.Rcl.Components
 
         public List<SortOption<T>> SortOptionList => GetSortOptionList();
 
+        protected virtual bool ShowMenu { get; set; }
+
+        protected virtual T SelectedItem { get; set; } = new();
+
+        protected IEnumerable<string> SortKeys => sortOptions.Keys;
+
         public void OpenSortDialog()
         {
             showSort = true;
@@ -45,11 +51,17 @@ namespace SwashbucklerDiary.Rcl.Components
             });
         }
 
-        protected virtual bool ShowMenu { get; set; }
+        public async Task InternalRefreshDataAsync()
+        {
+            if (virtualize is null) return;
 
-        protected virtual T SelectedItem { get; set; } = new();
-
-        protected IEnumerable<string> SortKeys => sortOptions.Keys;
+            await virtualize.RefreshDataAsync();
+            StateHasChanged();
+            if (OnRefreshData.HasDelegate)
+            {
+                await OnRefreshData.InvokeAsync();
+            }
+        }
 
         protected override void OnInitialized()
         {
@@ -100,18 +112,6 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             InvokeAsync(StateHasChanged);
-        }
-
-        public async Task InternalRefreshDataAsync()
-        {
-            if (virtualize is null) return;
-
-            await virtualize.RefreshDataAsync();
-            StateHasChanged();
-            if (OnRefreshData.HasDelegate)
-            {
-                await OnRefreshData.InvokeAsync();
-            }
         }
     }
 }

@@ -4,16 +4,11 @@ namespace SwashbucklerDiary.Maui
 {
     public class SQLiteConstants : Rcl.SQLiteConstants
     {
-        public readonly static string DatabasePath = Path.Combine(AppFileSystem.Default.AppDataDirectory, MainDatabaseFilename);
-
+        public static readonly string DatabasePath = Path.Combine(AppFileSystem.Default.AppDataDirectory, MainDatabaseFilename);
         public static readonly string PrivacyDatabasePath = Path.Combine(AppFileSystem.Default.AppDataDirectory, PrivacyDatabaseFilename);
-
-        public readonly static string LogDatabasePath = Path.Combine(AppFileSystem.Default.AppDataDirectory, LogDatabaseFilename);
-
-        public readonly static string ConnectionString = GetConnectionString(DatabasePath);
-
-        public readonly static string PrivacyConnectionString = GetConnectionString(PrivacyDatabasePath);
-
-        public readonly static string LogConnectionString = GetConnectionString(LogDatabasePath);
+        public static readonly string LogDatabasePath = Path.Combine(AppFileSystem.Default.AppDataDirectory, LogDatabaseFilename);
+        public static readonly string ConnectionString = GetConnectionString(DatabasePath);
+        public static readonly string PrivacyConnectionString = GetConnectionString(PrivacyDatabasePath);
+        public static readonly string LogConnectionString = GetConnectionString(LogDatabasePath);
     }
 }

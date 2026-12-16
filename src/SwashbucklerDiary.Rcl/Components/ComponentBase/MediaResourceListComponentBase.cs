@@ -47,11 +47,11 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public List<ResourceModel> Value { get; set; } = [];
 
+        protected virtual ResourceModel SelectedItem { get; set; } = new();
+
         protected string InfiniteScrollClass => new CssBuilder()
             .Add("py-0", !HasMore)
             .ToString();
-
-        protected virtual ResourceModel SelectedItem { get; set; } = new();
 
         protected bool HasMore => loadedItems.Count < Value.Count;
 
@@ -102,6 +102,23 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             return Value.Skip(loadedItems.Count).Take(requestCount).ToList();
+        }
+
+        protected async Task OpenMenu((ResourceModel value, Dictionary<string, object> activatorAttributes) args)
+        {
+            showMenu = false;
+            await Task.Delay(16);
+
+            SelectedItem = args.value;
+            menuActivatorAttributes = args.activatorAttributes;
+            showMenu = true;
+        }
+
+        protected Expression<Func<DiaryModel, bool>> BuildUsedSituationExpression()
+        {
+            Expression<Func<DiaryModel, bool>> expression
+                = it => it.Resources.Any(r => r.ResourceUri == SelectedItem.ResourceUri);
+            return expression;
         }
 
         private async Task Delete()
@@ -172,23 +189,6 @@ namespace SwashbucklerDiary.Rcl.Components
             {
                 showUsedSituation = true;
             }
-        }
-
-        protected async Task OpenMenu((ResourceModel value, Dictionary<string, object> activatorAttributes) args)
-        {
-            showMenu = false;
-            await Task.Delay(16);
-
-            SelectedItem = args.value;
-            menuActivatorAttributes = args.activatorAttributes;
-            showMenu = true;
-        }
-
-        protected Expression<Func<DiaryModel, bool>> BuildUsedSituationExpression()
-        {
-            Expression<Func<DiaryModel, bool>> expression
-                = it => it.Resources.Any(r => r.ResourceUri == SelectedItem.ResourceUri);
-            return expression;
         }
     }
 }

@@ -20,15 +20,6 @@ namespace SwashbucklerDiary.Rcl.Components
         private MasaBlazor MasaBlazor { get; set; } = default!;
 
         [Parameter]
-        public RenderFragment<ActivatorProps> ActivatorContent { get; set; } = default!;
-
-        [Parameter]
-        public List<EntryListItem> EntryListItems { get; set; } = [];
-
-        [Parameter]
-        public Dictionary<string, object> ActivatorAttributes { get; set; } = [];
-
-        [Parameter]
         public bool MenuOffsetX { get; set; }
 
         [Parameter]
@@ -39,6 +30,31 @@ namespace SwashbucklerDiary.Rcl.Components
 
         public Dictionary<string, object> InternalActivatorAttributes
             => (IsDesktop ? mMenu?.ActivatorAttributes : customMBottomSheet?.ActivatorAttributes) ?? [];
+
+        protected RenderFragment? ComputedActivatorContent
+        {
+            get
+            {
+                if (ActivatorContent is null)
+                {
+                    return null;
+                }
+
+                var props = new ActivatorProps(InternalActivatorAttributes);
+                return ActivatorContent(props);
+            }
+        }
+
+        [Parameter]
+        public RenderFragment<ActivatorProps> ActivatorContent { get; set; } = default!;
+
+        [Parameter]
+        public List<EntryListItem> EntryListItems { get; set; } = [];
+
+        [Parameter]
+        public Dictionary<string, object> ActivatorAttributes { get; set; } = [];
+
+        private bool IsDesktop => MasaBlazor.Breakpoint.SmAndUp;
 
         protected override void OnParametersSet()
         {
@@ -75,22 +91,6 @@ namespace SwashbucklerDiary.Rcl.Components
                 previousActivatorAttributes = ActivatorAttributes;
             }
         }
-
-        protected RenderFragment? ComputedActivatorContent
-        {
-            get
-            {
-                if (ActivatorContent is null)
-                {
-                    return null;
-                }
-
-                var props = new ActivatorProps(InternalActivatorAttributes);
-                return ActivatorContent(props);
-            }
-        }
-
-        private bool IsDesktop => MasaBlazor.Breakpoint.SmAndUp;
 
         private async Task UpdateDisplay(bool value)
         {

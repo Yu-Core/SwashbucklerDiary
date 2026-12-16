@@ -5,37 +5,21 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class DiarySettingPage : ImportantComponentBase
     {
         private bool title;
-
         private bool markdown;
-
         private bool imageLazy;
-
         private int editAutoSave;
-
         private bool showEditAutoSave;
-
         private bool showDiaryTimeFormat;
-
         private bool showDiaryInsertTimeFormat;
-
         private bool firstLineIndent;
-
         private bool codeLineNumber;
-
         private bool taskListLineThrough;
-
         private bool diaryIconText;
-
         private bool otherInfo;
-
         private bool autoPlay;
-
         private bool linkCard;
-
         private bool originalFileName;
-
         private string? diaryTimeFormat;
-
         private string? diaryInsertTimeFormat;
 
         private readonly Dictionary<string, int> editAutoSaveItems = new()
@@ -56,6 +40,9 @@ namespace SwashbucklerDiary.Rcl.Pages
             { "Year/Month/Day Hour:Minute Week","yyyy/MM/dd HH:mm dddd" },
         };
 
+        private string? EditAutoSaveText => I18n.T(editAutoSaveItems.FirstOrDefault(it => it.Value == editAutoSave).Key);
+        private string DiaryTimeFormatKey => diaryTimeFormats.FirstOrDefault(x => x.Value == diaryTimeFormat).Key;
+
         protected override void ReadSettings()
         {
             base.ReadSettings();
@@ -75,10 +62,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             linkCard = SettingService.Get(s => s.LinkCard);
             originalFileName = SettingService.Get(s => s.OriginalFileName);
         }
-
-        private string? EditAutoSaveText => I18n.T(editAutoSaveItems.FirstOrDefault(it => it.Value == editAutoSave).Key);
-
-        private string DiaryTimeFormatKey => diaryTimeFormats.FirstOrDefault(x => x.Value == diaryTimeFormat).Key;
 
         private async Task UpdateEditAutoSaveSetting()
         {

@@ -6,14 +6,14 @@ namespace SwashbucklerDiary.Gtk.Services
     {
         private readonly Lazy<Task<string>> _joinQQGroupUrl;
 
-        private Task<string> JoinQQGroupUrl => _joinQQGroupUrl.Value;
-
         public AccessExternal(IPlatformIntegration platformIntegration,
             IStaticWebAssets staticWebAssets
             ) : base(staticWebAssets, platformIntegration)
         {
             _joinQQGroupUrl = new(() => _staticWebAssets.ReadRclJsonAsync<string>("json/qq-group/qq-group.json"));
         }
+
+        private Task<string> JoinQQGroupUrl => _joinQQGroupUrl.Value;
 
         public override Task<bool> OpenAppStoreAppDetails()
         {

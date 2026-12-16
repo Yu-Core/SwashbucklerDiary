@@ -6,13 +6,28 @@ namespace SwashbucklerDiary.Gtk
         private bool _isFirstActiveChanged = true;
         private readonly global::Gtk.Window _window;
 
-        public event EventHandler? Resumed;
-        public event EventHandler? Stopped;
-
         public WindowLifecycleHelper(global::Gtk.Window window)
         {
             _window = window;
             _window.OnStateFlagsChanged += StateFlagsChanged;
+        }
+
+        public event EventHandler? Resumed;
+        public event EventHandler? Stopped;
+
+        private static bool GetWindowActive(global::Gtk.Window window, global::Gtk.StateFlags stateFlags)
+        {
+            if (window.IsActive)
+            {
+                return true;
+            }
+
+            if (stateFlags.HasFlag(global::Gtk.StateFlags.FocusWithin) && !stateFlags.HasFlag(global::Gtk.StateFlags.Backdrop))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         private void StateFlagsChanged(global::Gtk.Widget sender, global::Gtk.Widget.StateFlagsChangedSignalArgs args)
@@ -37,21 +52,6 @@ namespace SwashbucklerDiary.Gtk
                     Stopped?.Invoke(this, EventArgs.Empty);
                 }
             }
-        }
-
-        private static bool GetWindowActive(global::Gtk.Window window, global::Gtk.StateFlags stateFlags)
-        {
-            if (window.IsActive)
-            {
-                return true;
-            }
-
-            if (stateFlags.HasFlag(global::Gtk.StateFlags.FocusWithin) && !stateFlags.HasFlag(global::Gtk.StateFlags.Backdrop))
-            {
-                return true;
-            }
-
-            return false;
         }
     }
 }

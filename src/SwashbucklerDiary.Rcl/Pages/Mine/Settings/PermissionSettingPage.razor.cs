@@ -7,11 +7,13 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class PermissionSettingPage : ImportantComponentBase
     {
         private bool cameraState;
-
         private bool storageState;
 
         [Inject]
         private IAppLifecycle AppLifecycle { get; set; } = default!;
+
+        private string? CameraPermission => GetPermissionText(cameraState);
+        private string? StoragePermission => GetPermissionText(storageState);
 
         protected override void OnInitialized()
         {
@@ -37,10 +39,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             AppLifecycle.Resumed -= UpdatePermissionStates;
         }
-
-        private string? CameraPermission => GetPermissionText(cameraState);
-
-        private string? StoragePermission => GetPermissionText(storageState);
 
         private void OpenSystemPermissionSetting()
         {

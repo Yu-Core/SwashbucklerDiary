@@ -16,18 +16,6 @@ namespace SwashbucklerDiary.Gtk.Essentials
             AppActivation.LaunchOrActivate(activationArguments);
         }
 
-        private static ActivationArguments? ConvertActivationArguments(string appActionName)
-        {
-            var appAction = AppActionNames.FirstOrDefault(it => it == appActionName);
-            if (appAction is null) return null;
-
-            return new ActivationArguments()
-            {
-                Kind = AppActivationKind.Scheme,
-                Data = $"{SchemeConstants.SwashbucklerDiary}://{appActionName}"
-            };
-        }
-
         public static void AddMainOptionEntries(global::Gtk.Application application)
         {
             // Don`t change order
@@ -59,6 +47,18 @@ namespace SwashbucklerDiary.Gtk.Essentials
 
             // Gio.Application Unencapsulated AddMainOptionEntries
             Gio.Internal.Application.AddMainOptionEntries(application.Handle.DangerousGetHandle(), OptionEntryArrayOwnedHandle.Create(entries.ToArray()));
+        }
+
+        private static ActivationArguments? ConvertActivationArguments(string appActionName)
+        {
+            var appAction = AppActionNames.FirstOrDefault(it => it == appActionName);
+            if (appAction is null) return null;
+
+            return new ActivationArguments()
+            {
+                Kind = AppActivationKind.Scheme,
+                Data = $"{SchemeConstants.SwashbucklerDiary}://{appActionName}"
+            };
         }
     }
 }

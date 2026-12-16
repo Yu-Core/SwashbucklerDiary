@@ -10,8 +10,8 @@ namespace SwashbucklerDiary.WebAssembly.Essentials
         {
             _jSRuntime = jSRuntime;
         }
-        public override string AppDataDirectory => FileSystem.AppDataDirectory;
 
+        public override string AppDataDirectory => FileSystem.AppDataDirectory;
         public override string CacheDirectory => FileSystem.CacheDirectory;
 
         public override async Task SyncFS()

@@ -13,12 +13,15 @@ namespace SwashbucklerDiary.Rcl.Components
     {
         private readonly PropertyWatcher _watcher;
 
-        protected bool IsDisposed { get; private set; }
-
         public MyComponentBase()
         {
             _watcher = new PropertyWatcher(GetType());
         }
+
+        [CascadingParameter(Name = "Culture")]
+        public string? Culture { get; set; }
+
+        protected bool IsDisposed { get; private set; }
 
         [Inject]
         protected IJSRuntime JS { get; set; } = default!;
@@ -41,8 +44,34 @@ namespace SwashbucklerDiary.Rcl.Components
         [Inject]
         protected ISettingService SettingService { get; set; } = default!;
 
-        [CascadingParameter(Name = "Culture")]
-        public string? Culture { get; set; }
+        public async ValueTask DisposeAsync()
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            try
+            {
+                await DisposeAsyncCore().ConfigureAwait(false);
+            }
+            catch (JSDisconnectedException)
+            {
+                // ignored
+            }
+            // HACK: remove this after https://github.com/dotnet/aspnetcore/issues/52119 is fixed
+            catch (JSException e) when (e.Message.Contains("has it been disposed") && !OperatingSystem.IsBrowser())
+            {
+                // ignored
+            }
+            catch (InvalidOperationException e) when (e.Message.Contains("prerendering"))
+            {
+                // ignored
+            }
+
+            GC.SuppressFinalize(this);
+            IsDisposed = true;
+        }
 
         protected override void OnInitialized()
         {
@@ -147,34 +176,5 @@ namespace SwashbucklerDiary.Rcl.Components
         }
 
         protected virtual ValueTask DisposeAsyncCore() => ValueTask.CompletedTask;
-
-        public async ValueTask DisposeAsync()
-        {
-            if (IsDisposed)
-            {
-                return;
-            }
-
-            try
-            {
-                await DisposeAsyncCore().ConfigureAwait(false);
-            }
-            catch (JSDisconnectedException)
-            {
-                // ignored
-            }
-            // HACK: remove this after https://github.com/dotnet/aspnetcore/issues/52119 is fixed
-            catch (JSException e) when (e.Message.Contains("has it been disposed") && !OperatingSystem.IsBrowser())
-            {
-                // ignored
-            }
-            catch (InvalidOperationException e) when (e.Message.Contains("prerendering"))
-            {
-                // ignored
-            }
-
-            GC.SuppressFinalize(this);
-            IsDisposed = true;
-        }
     }
 }

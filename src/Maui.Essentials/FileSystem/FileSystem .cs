@@ -29,15 +29,15 @@ namespace Microsoft.Maui.Storage
             return path;
         });
 
-        static string CleanPath(string path) =>
-            string.Join("_", path.Split(Path.GetInvalidFileNameChars()));
-
         static string AppSpecificPath =>
             Path.Combine(CleanPath(AppInfoImplementation.PublisherName), CleanPath(AppInfo.PackageName));
 
         string PlatformCacheDirectory => _platformCacheDirectory.Value;
 
         string PlatformAppDataDirectory => _platformAppDataDirectory.Value;
+
+        static string CleanPath(string path) =>
+            string.Join("_", path.Split(Path.GetInvalidFileNameChars()));
 
         Task<Stream> PlatformOpenAppPackageFileAsync(string filename)
         {

@@ -19,6 +19,7 @@ namespace SwashbucklerDiary.Rcl.Hybird.Layout
 
         [Inject]
         private IPlatformIntegration PlatformIntegration { get; set; } = default!;
+
         [Inject]
         private IAccessExternal AccessExternal { get; set; } = default!;
 
@@ -32,6 +33,12 @@ namespace SwashbucklerDiary.Rcl.Hybird.Layout
                 new(this, "mdi:mdi-github", "Github releases", ToUpdate, UpdateMethod.GithubReleases),
                 new(this, "cloud", "China Mobile Cloud Disk", ToUpdate, UpdateMethod.ChinaMobileCloudDisk)
             ];
+        }
+
+        protected override Task ToUpdate()
+        {
+            showUpdateMethodDialog = true;
+            return Task.CompletedTask;
         }
 
         private async Task ToUpdate(UpdateMethod updateMethod)
@@ -81,12 +88,6 @@ namespace SwashbucklerDiary.Rcl.Hybird.Layout
         {
             showChinaMobileCloudDiskDialog = false;
             await PlatformIntegration.OpenBrowser(ChinaMobileCloudDiskUrl);
-        }
-
-        protected override Task ToUpdate()
-        {
-            showUpdateMethodDialog = true;
-            return Task.CompletedTask;
         }
     }
 }

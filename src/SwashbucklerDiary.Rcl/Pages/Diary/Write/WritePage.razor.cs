@@ -12,69 +12,37 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class WritePage : ImportantComponentBase
     {
         private bool showMenu;
-
         private bool showSelectTag;
-
         private bool showWeather;
-
         private bool showMood;
-
         private bool showLocation;
-
         private bool showDate;
-
         private bool showTime;
-
         private bool showTemplate;
-
         private bool enableTitle;
-
         private bool enableMarkdown = true;
-
         private bool overlay;
-
         private bool autofocus = true;
-
         private bool launchActivation;
-
         private bool showIconText;
-
         private bool showOtherInfo;
-
         private bool outline;
-
         private bool rightOutline;
-
         private bool showMobileOutline = false;
-
         private int editAutoSave;
-
         private UseTemplateKind useTemplateMethod;
-
         private bool selectTemplateWhenCreate;
-
         private bool showReference;
-
         private string? diaryTimeFormat;
-
         private Guid? defaultTemplateId;
-
         private string? diaryInsertTimeFormat;
-
         private string? urlScheme;
-
         private int wordCount;
-
         private PeriodicTimer? timer;
-
         private ElementReference outlineElement;
-
         private MarkdownEditor markdownEditor = default!;
-
         private TextareaEdit textareaEdit = default!;
-
         private List<EntryListItem> menuItems = [];
-
         private DiaryEditMode diaryEditMode = DiaryEditMode.Add;
 
         private DiaryModel diary = new()
@@ -117,6 +85,36 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [SupplyParameterFromQuery]
         private bool Template { get; set; }
+
+        private List<TagModel> SelectedTags
+        {
+            get => diary.Tags ??= [];
+            set => diary.Tags = value;
+        }
+
+        private DateOnly SelectedDate
+        {
+            get => DateOnly.FromDateTime(diary.CreateTime);
+            set => diary.CreateTime = value.ToDateTime(SelectedTime);
+        }
+
+        private TimeOnly SelectedTime
+        {
+            get => TimeOnly.FromDateTime(diary.CreateTime);
+            set => diary.CreateTime = SelectedDate.ToDateTime(value);
+        }
+
+        private string WeatherIcon => GetWeatherIcon(diary.Weather);
+        private string MoodIcon => GetMoodIcon(diary.Mood);
+
+        private string WeatherText =>
+            string.IsNullOrEmpty(diary.Weather) ? I18n.T("Weather")! : I18n.T(diary.Weather)!;
+
+        private string MoodText =>
+            string.IsNullOrEmpty(diary.Mood) ? I18n.T("Mood")! : I18n.T(diary.Mood)!;
+
+        private string LocationText =>
+            string.IsNullOrEmpty(diary.Location) ? I18n.T("Location") : diary.Location;
 
         protected override void OnInitialized()
         {
@@ -195,37 +193,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             diaryInsertTimeFormat = SettingService.Get(it => it.DiaryInsertTimeFormat);
         }
-
-        private List<TagModel> SelectedTags
-        {
-            get => diary.Tags ??= [];
-            set => diary.Tags = value;
-        }
-
-        private DateOnly SelectedDate
-        {
-            get => DateOnly.FromDateTime(diary.CreateTime);
-            set => diary.CreateTime = value.ToDateTime(SelectedTime);
-        }
-
-        private TimeOnly SelectedTime
-        {
-            get => TimeOnly.FromDateTime(diary.CreateTime);
-            set => diary.CreateTime = SelectedDate.ToDateTime(value);
-        }
-
-        private string WeatherIcon => GetWeatherIcon(diary.Weather);
-
-        private string MoodIcon => GetMoodIcon(diary.Mood);
-
-        private string WeatherText =>
-            string.IsNullOrEmpty(diary.Weather) ? I18n.T("Weather")! : I18n.T(diary.Weather)!;
-
-        private string MoodText =>
-            string.IsNullOrEmpty(diary.Mood) ? I18n.T("Mood")! : I18n.T(diary.Mood)!;
-
-        private string LocationText =>
-            string.IsNullOrEmpty(diary.Location) ? I18n.T("Location") : diary.Location;
 
         private string TitleSwitchText() => enableTitle ? "Close title" : "Open title";
 

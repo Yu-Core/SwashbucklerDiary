@@ -9,6 +9,8 @@ namespace SwashbucklerDiary.Maui.Essentials
 {
     public static partial class AppActivation
     {
+        private static readonly MethodInfo ArgumentsToIdMethod = typeof(AppActionsExtensions).GetMethod("ArgumentsToId", BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new Exception("Method ArgumentsToId does not exist");
         public static async Task LaunchAsync()
         {
             var activatedArgs = AppInstance.GetCurrent().GetActivatedEventArgs();
@@ -153,8 +155,6 @@ namespace SwashbucklerDiary.Maui.Essentials
             }
         }
 
-        private static readonly MethodInfo ArgumentsToIdMethod = typeof(AppActionsExtensions).GetMethod("ArgumentsToId", BindingFlags.NonPublic | BindingFlags.Static)
-            ?? throw new Exception("Method ArgumentsToId does not exist");
         static string? ArgumentsToId(string arguments)
         {
             return ArgumentsToIdMethod.Invoke(null, [arguments]) as string;

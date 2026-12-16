@@ -21,8 +21,11 @@ namespace SwashbucklerDiary.Rcl.Repository
         Task<bool> MovePrivacyDiariesAsync();
 
         Task<List<DiaryModel>> GetListIncludesAsync();
+
         Task<List<DiaryModel>> GetListIncludesAsync(Expression<Func<DiaryModel, bool>> expression);
+
         Task<List<DiaryModel>> GetListIncludesAsync(List<SortOption<DiaryModel>> sortOptions);
+
         Task<List<DiaryModel>> GetListIncludesAsync(Expression<Func<DiaryModel, bool>>? expression, List<SortOption<DiaryModel>>? sortOptions);
 
         Task<DateOnly[]> GetDistinctDatesAsync(Expression<Func<DiaryModel, bool>>? expression);

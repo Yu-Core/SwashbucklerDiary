@@ -6,6 +6,9 @@ namespace SwashbucklerDiary.Rcl.Components
 {
     public partial class FloatArea : MasaComponentBase
     {
+        private static Block _block = new("float-area");
+        private ModifierBuilder _blockModifierBuilder = _block.CreateModifierBuilder();
+
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
 
@@ -35,9 +38,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Parameter]
         public bool Row { get; set; }
-
-        private static Block _block = new("float-area");
-        private ModifierBuilder _blockModifierBuilder = _block.CreateModifierBuilder();
 
         protected override IEnumerable<string> BuildComponentClass()
         {

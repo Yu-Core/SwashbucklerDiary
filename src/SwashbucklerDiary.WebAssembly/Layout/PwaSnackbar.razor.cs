@@ -15,18 +15,22 @@ namespace SwashbucklerDiary.WebAssembly.Layout
         [Parameter]
         public Func<Task>? OnRefresh { get; set; }
 
+        private bool Top => BreakpointService.Breakpoint.Xs;
+        private bool Rigtht => BreakpointService.Breakpoint.SmAndUp;
+        private bool Bottom => BreakpointService.Breakpoint.SmAndUp;
+
+        public void Dispose()
+        {
+            BreakpointService.BreakpointChanged -= HandleBreakpointChange;
+            GC.SuppressFinalize(this);
+        }
+
         protected override void OnInitialized()
         {
             base.OnInitialized();
 
             BreakpointService.BreakpointChanged += HandleBreakpointChange;
         }
-
-        private bool Top => BreakpointService.Breakpoint.Xs;
-
-        private bool Rigtht => BreakpointService.Breakpoint.SmAndUp;
-
-        private bool Bottom => BreakpointService.Breakpoint.SmAndUp;
 
         private async Task Ignore()
         {
@@ -41,12 +45,6 @@ namespace SwashbucklerDiary.WebAssembly.Layout
             }
 
             InvokeAsync(StateHasChanged);
-        }
-
-        public void Dispose()
-        {
-            BreakpointService.BreakpointChanged -= HandleBreakpointChange;
-            GC.SuppressFinalize(this);
         }
     }
 }

@@ -8,11 +8,11 @@ namespace Microsoft.Maui.ApplicationModel
     {
         static readonly Assembly _launchingAssembly = Assembly.GetEntryAssembly();
 
-        public string PackageName =>
-            _launchingAssembly.GetAppInfoValue("PackageName") ?? _launchingAssembly.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? string.Empty;
-
         public static string PublisherName =>
             _launchingAssembly.GetAppInfoValue("PublisherName") ?? _launchingAssembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? string.Empty;
+
+        public string PackageName =>
+            _launchingAssembly.GetAppInfoValue("PackageName") ?? _launchingAssembly.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? string.Empty;
 
         public string Name =>
             _launchingAssembly.GetAppInfoValue("Name") ?? _launchingAssembly.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? string.Empty;

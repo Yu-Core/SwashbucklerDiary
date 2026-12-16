@@ -31,17 +31,6 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback OnCancel { get; set; }
 
-        public void SetProgress(long transferredSize, long totalSize)
-        {
-            InvokeAsync(() =>
-            {
-                this.percentage = totalSize == 0 ? 0 : (double)transferredSize / totalSize * 100;
-                this.transferredSize = transferredSize;
-                this.totalSize = totalSize;
-                StateHasChanged();
-            });
-        }
-
         private double Percentage => Math.Min(percentage, MaxPercentage);
 
         private long TransferredSize => totalSize <= 0 ? 0 : Math.Min(transferredSize, (long)(Percentage / 100 * totalSize));
@@ -70,6 +59,17 @@ namespace SwashbucklerDiary.Rcl.Components
 
                 return $"{totalSize / 1024} KB";
             }
+        }
+
+        public void SetProgress(long transferredSize, long totalSize)
+        {
+            InvokeAsync(() =>
+            {
+                this.percentage = totalSize == 0 ? 0 : (double)transferredSize / totalSize * 100;
+                this.transferredSize = transferredSize;
+                this.totalSize = totalSize;
+                StateHasChanged();
+            });
         }
     }
 }

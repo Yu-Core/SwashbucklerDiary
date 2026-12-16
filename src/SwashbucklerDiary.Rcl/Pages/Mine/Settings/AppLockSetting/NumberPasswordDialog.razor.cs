@@ -6,7 +6,6 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class NumberPasswordDialog : DialogComponentBase
     {
         private string? numberLockValue;
-
         private string? firstValue;
 
         [Parameter]

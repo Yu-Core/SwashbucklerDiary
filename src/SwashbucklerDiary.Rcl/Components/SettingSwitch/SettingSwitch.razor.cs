@@ -14,12 +14,12 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback<bool> ValueChanged { get; set; }
 
+        [Parameter]
+        public EventCallback<(string, bool)> OnChange { get; set; }
+
         [EditorRequired]
         [Parameter]
         public string SettingKey { get; set; } = string.Empty;
-
-        [Parameter]
-        public EventCallback<(string, bool)> OnChange { get; set; }
 
         private async Task HandleOnChange(bool value)
         {

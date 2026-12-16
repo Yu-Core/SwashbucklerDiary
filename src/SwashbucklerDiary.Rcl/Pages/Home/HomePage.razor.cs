@@ -11,25 +11,15 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class HomePage : ImportantComponentBase
     {
         private bool showWelcomeText;
-
         private bool showDate;
-
         private bool showAddTag;
-
         private bool showStatisticsCard;
-
         private string? searchText;
-
         private StringNumber tab = 0;
-
-        private SwiperTabItems swiperTabItems = default!;
-
+        private SwiperTabItems? swiperTabItems;
         private DiaryCardList? diaryCardList;
-
         private TagCardList? tagCardList;
-
         private DiaryCardList? templateCardList;
-
         private HomeInsights? homeInsights;
 
         private readonly List<TabListItem> tabListItems =
@@ -44,6 +34,11 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private ITagService TagService { get; set; } = default!;
+
+        private string? SwiperActiveItemSelector
+            => swiperTabItems?.ActiveItem is SwiperTabItem swiperTabItem
+            ? $"#{swiperTabItem.Id}"
+            : null;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -84,11 +79,6 @@ namespace SwashbucklerDiary.Rcl.Pages
                 await templateCardList.RefreshDataAsync();
             }
         }
-
-        private string? SwiperActiveItemSelector
-            => swiperTabItems?.ActiveItem is SwiperTabItem swiperTabItem
-            ? $"#{swiperTabItem.Id}"
-            : null;
 
         private void Search()
         {

@@ -128,6 +128,9 @@ namespace Microsoft.Maui.Storage
             return defaultValue;
         }
 
+        static string CleanSharedName(string sharedName) =>
+            string.IsNullOrEmpty(sharedName) ? string.Empty : sharedName;
+
         void Load()
         {
             if (!File.Exists(AppPreferencesPath))
@@ -160,9 +163,6 @@ namespace Microsoft.Maui.Storage
             using var stream = File.Create(AppPreferencesPath);
             JsonSerializer.Serialize(stream, _preferences, PreferencesJsonSerializerContext.Default.PreferencesDictionary);
         }
-
-        static string CleanSharedName(string sharedName) =>
-            string.IsNullOrEmpty(sharedName) ? string.Empty : sharedName;
     }
 }
 

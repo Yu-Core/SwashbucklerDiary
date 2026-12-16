@@ -14,6 +14,13 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
             Timeout = TimeSpan.FromSeconds(30)
         };
 
+        static readonly string[] unsafeHeaders =
+        [
+            "Host", "Connection", "Content-Length",
+            "TE", "Upgrade", "Proxy-Connection",
+            "Origin"
+        ];
+
         [Route(HttpVerbs.Get, "/api/proxy")]
         public async Task Proxy()
         {
@@ -85,13 +92,6 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
             // 写回响应内容
             await responseMessage.Content.CopyToAsync(response.OutputStream);
         }
-
-        static readonly string[] unsafeHeaders =
-        [
-            "Host", "Connection", "Content-Length",
-            "TE", "Upgrade", "Proxy-Connection",
-            "Origin"
-        ];
 
         private static bool IsUnsafeHeader(string header)
         {

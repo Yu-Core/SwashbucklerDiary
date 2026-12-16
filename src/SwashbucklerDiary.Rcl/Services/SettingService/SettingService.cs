@@ -1,4 +1,4 @@
-﻿using Masa.Blazor;
+using Masa.Blazor;
 using SwashbucklerDiary.Rcl.Essentials;
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
@@ -20,12 +20,12 @@ namespace SwashbucklerDiary.Rcl.Services
         protected IPreferences _preferences;
         protected ConcurrentDictionary<string, object> _tempSettings = [];
 
-        public event Action? SettingsChanged;
-
         public SettingService(IPreferences preferences)
         {
             _preferences = preferences;
         }
+
+        public event Action? SettingsChanged;
 
         public virtual Task<bool> ContainsKey(string key)
             => _preferences.ContainsKey(key);

@@ -8,21 +8,13 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class AppLockSettingPage
     {
         private string? appLockNumberPassword;
-
         private string? appLockPatternPassword;
-
         private string? appLockNumberPasswordSalt;
-
         private string? appLockPatternPasswordSalt;
-
         private bool appLockBiometric;
-
         private bool lockAppWhenLeave;
-
         private bool showNumberLock;
-
         private bool showPatternLock;
-
         private bool isBiometricSupported;
 
         [Inject]
@@ -30,6 +22,10 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IAppLockService AppLockService { get; set; } = default!;
+
+        private bool HasAppLockExcludeBiometric
+            => !string.IsNullOrEmpty(appLockNumberPassword)
+            || !string.IsNullOrEmpty(appLockPatternPassword);
 
         protected override void OnInitialized()
         {
@@ -63,10 +59,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             appLockPatternPasswordSalt = SettingService.Get(it => it.AppLockPatternPasswordSalt);
             lockAppWhenLeave = SettingService.Get(it => it.LockAppWhenLeave);
         }
-
-        private bool HasAppLockExcludeBiometric
-            => !string.IsNullOrEmpty(appLockNumberPassword)
-            || !string.IsNullOrEmpty(appLockPatternPassword);
 
         private async Task SetAppLockNumberPasswordAsync(string password)
         {

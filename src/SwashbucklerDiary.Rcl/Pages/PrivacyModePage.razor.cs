@@ -10,25 +10,15 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class PrivacyModePage : ImportantComponentBase
     {
         private bool _isRender = true;
-
         private bool privacyMode;
-
         private bool allowEnterPrivacyMode;
-
         private bool hidePrivacyModeEntrance;
-
         private string? privacyModeEntrancePassword;
-
         private bool showPrivacyModeEntrancePasswordDialog;
-
         private string? privacyModeFunctionSearchKey;
-
         private bool showPrivacyModeFunctionSearchKeyDialog;
-
         private bool showSetPrivacyDiary;
-
         private bool enablePrivacyModeDark;
-
         private bool showHidePrivacyModeEntranceConfirmDialog;
 
         [Inject]
@@ -39,6 +29,13 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
+
+        private bool Desktop => BreakpointService.Breakpoint.SmAndUp;
+        private bool Mobile => !Desktop;
+        private string? SwitchPrivacyModeText => privacyMode ? "Exit privacy mode" : "Enter privacy mode";
+
+        private string? PrivacyModeEntrancePasswordSetStateText
+            => string.IsNullOrEmpty(privacyModeEntrancePassword) ? I18n.T("No password set") : I18n.T("Password has been set");
 
         protected override void OnInitialized()
         {
@@ -77,15 +74,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             BreakpointService.BreakpointChanged -= HandleBreakpointChange;
         }
-
-        private bool Desktop => BreakpointService.Breakpoint.SmAndUp;
-
-        private bool Mobile => !Desktop;
-
-        private string? SwitchPrivacyModeText => privacyMode ? "Exit privacy mode" : "Enter privacy mode";
-
-        private string? PrivacyModeEntrancePasswordSetStateText
-            => string.IsNullOrEmpty(privacyModeEntrancePassword) ? I18n.T("No password set") : I18n.T("Password has been set");
 
         private void SwitchPrivacyMode()
         {

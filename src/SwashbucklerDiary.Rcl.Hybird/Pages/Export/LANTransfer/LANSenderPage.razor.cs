@@ -9,20 +9,14 @@ namespace SwashbucklerDiary.Rcl.Pages
 {
     public partial class LANSenderPage : ImportantComponentBase
     {
-        private TransferDialog? transferDialog;
-
-        private string? filePath;
-
         private readonly string multicastAddress = "239.0.0.1";
-
         private readonly int millisecondsOutTime = 20000;
 
+        private TransferDialog? transferDialog;
+        private string? filePath;
         private int multicastPort;
-
         private int tcpPort;
-
         private bool showTransferDialog;
-
         private string? transferDialogTitle;
 
         private readonly List<LANDeviceInfoListItem> lanDeviceInfoListItems = [];
@@ -41,20 +35,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private ILogger<LANSenderPage> Logger { get; set; } = default!;
-
-        private class LANDeviceInfoListItem : LANDeviceInfo
-        {
-            public LANDeviceInfoListItem(LANDeviceInfo deviceInfo)
-            {
-                DeviceName = deviceInfo.DeviceName;
-                IPAddress = deviceInfo.IPAddress;
-                DevicePlatform = deviceInfo.DevicePlatform;
-            }
-
-            public string? DeviceIcon { get; set; }
-
-            public Func<Task> OnClick { get; set; } = () => Task.CompletedTask;
-        }
 
         protected override void OnInitialized()
         {
@@ -260,6 +240,20 @@ namespace SwashbucklerDiary.Rcl.Pages
                 lanDeviceInfoListItems.Remove(item);
                 InvokeAsync(StateHasChanged);
             }
+        }
+
+        private class LANDeviceInfoListItem : LANDeviceInfo
+        {
+            public LANDeviceInfoListItem(LANDeviceInfo deviceInfo)
+            {
+                DeviceName = deviceInfo.DeviceName;
+                IPAddress = deviceInfo.IPAddress;
+                DevicePlatform = deviceInfo.DevicePlatform;
+            }
+
+            public string? DeviceIcon { get; set; }
+
+            public Func<Task> OnClick { get; set; } = () => Task.CompletedTask;
         }
     }
 }

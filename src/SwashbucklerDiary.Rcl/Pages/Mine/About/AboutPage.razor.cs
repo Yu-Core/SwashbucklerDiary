@@ -12,9 +12,7 @@ namespace SwashbucklerDiary.Rcl.Pages
         private readonly string recordNumber = "辽ICP备2023009191号-2A";
 
         private bool showSourceCode;
-
         private List<EntryListItem> codeSourceListItems = [];
-
         private List<EntryListItem> entryLists = [];
 
         [Inject]
@@ -25,6 +23,8 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IVersionUpdataManager VersionUpdataManager { get; set; } = default!;
+
+        private string AppVersion => PlatformIntegration.AppVersionString;
 
         protected override void InitializeDefaults()
         {
@@ -50,8 +50,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             var codeSources = await StaticWebAssets.ReadRclJsonAsync<List<CodeSource>>("json/code-source/code-source.json");
             codeSourceListItems = codeSources.Select(it => new EntryListItem(this, it.Icon ?? string.Empty, it.Name ?? string.Empty, () => ViewSourceCode(it.Url))).ToList();
         }
-
-        private string AppVersion => PlatformIntegration.AppVersionString;
 
         private async Task ViewSourceCode(string? url)
         {

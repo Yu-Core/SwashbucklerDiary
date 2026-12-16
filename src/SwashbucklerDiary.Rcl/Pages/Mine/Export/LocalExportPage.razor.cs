@@ -10,17 +10,11 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class LocalExportPage : ImportantComponentBase
     {
         private bool showExport;
-
         private bool showImport;
-
         private bool showConfirmImport;
-
         private string? importFilePath;
-
         private ImportKind importKind;
-
         private List<DiaryModel> diaries = [];
-
         private List<EntryListItem> importTypes = [];
 
         [Inject]

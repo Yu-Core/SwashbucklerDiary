@@ -10,15 +10,15 @@ namespace SwashbucklerDiary.Rcl.Services
         Breakpoint? _previousBreakpoint;
         Breakpoints? _previousBreakpointName;
 
-        public Breakpoint Breakpoint => _masaBlazor.Breakpoint;
-
-        public event EventHandler<MyBreakpointChangedEventArgs>? BreakpointChanged;
-
         public BreakpointService(MasaBlazor masaBlazor)
         {
             _masaBlazor = masaBlazor;
             _masaBlazor.BreakpointChanged += MasaBlazorBreakpointChanged;
         }
+
+        public event EventHandler<MyBreakpointChangedEventArgs>? BreakpointChanged;
+
+        public Breakpoint Breakpoint => _masaBlazor.Breakpoint;
 
         private void MasaBlazorBreakpointChanged(object? sender, BreakpointChangedEventArgs e)
         {

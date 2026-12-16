@@ -21,10 +21,10 @@ namespace SwashbucklerDiary.Rcl.Repository
             set => base.Context = value;
         }
 
+        public ITenant Itenant => base.Context.CopyNew();
+
         private string ConfigId
             => _settingService.GetTemp(it => it.PrivacyMode) ? SQLiteConstants.PrivacyDatabaseFilename : SQLiteConstants.MainDatabaseFilename;
-
-        public ITenant Itenant => base.Context.CopyNew();
 
         public virtual Task<int> CountAsync()
         {

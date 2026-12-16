@@ -5,8 +5,6 @@ namespace SwashbucklerDiary.Rcl.Components
 {
     public partial class MultiSizeDisplay : IDisposable
     {
-        private bool IsDesktop => MdAndUp ? BreakpointService.Breakpoint.MdAndUp : BreakpointService.Breakpoint.SmAndUp;
-
         [Inject]
         public BreakpointService BreakpointService { get; set; } = default!;
 
@@ -22,6 +20,7 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback<bool> OnUpdate { get; set; }
 
+        private bool IsDesktop => MdAndUp ? BreakpointService.Breakpoint.MdAndUp : BreakpointService.Breakpoint.SmAndUp;
 
         public void Dispose()
         {

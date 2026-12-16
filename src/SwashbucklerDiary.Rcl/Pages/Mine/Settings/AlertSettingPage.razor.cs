@@ -5,12 +5,11 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class AlertSettingPage : ImportantComponentBase
     {
         private int timeout;
-
         private bool showTimeout;
-
         private bool achievementsAlert;
-
         private Dictionary<string, int> timeoutItems = [];
+
+        private string TimeoutText => timeoutItems.FirstOrDefault(it => it.Value == timeout).Key;
 
         protected override void OnInitialized()
         {
@@ -26,8 +25,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             timeout = SettingService.Get(s => s.AlertTimeout);
             achievementsAlert = SettingService.Get(s => s.AchievementsAlert);
         }
-
-        private string TimeoutText => timeoutItems.FirstOrDefault(it => it.Value == timeout).Key;
 
         private async Task UpdateSetting()
         {

@@ -6,14 +6,8 @@ namespace SwashbucklerDiary.Rcl.Services
     public class AchievementService : IAchievementService
     {
         protected readonly IUserAchievementRepository _userAchievementRepository;
-
         protected readonly IUserStateModelRepository _userStateModelRepository;
-
         protected readonly IGlobalConfiguration _globalConfiguration;
-
-        protected List<AchievementModel> Achievements => _globalConfiguration.Achievements;
-
-        public event Action<UserStateModel>? UserStateChanged;
 
         public AchievementService(IUserAchievementRepository userAchievementRepository,
             IUserStateModelRepository userStateModelRepository,
@@ -23,6 +17,10 @@ namespace SwashbucklerDiary.Rcl.Services
             _userStateModelRepository = userStateModelRepository;
             _globalConfiguration = globalConfiguration;
         }
+
+        public event Action<UserStateModel>? UserStateChanged;
+
+        protected List<AchievementModel> Achievements => _globalConfiguration.Achievements;
 
         public async Task<List<string>> UpdateUserState(Achievement type)
         {
@@ -36,6 +34,17 @@ namespace SwashbucklerDiary.Rcl.Services
             var userState = await _userStateModelRepository.InsertOrUpdateAsync(type, count).ConfigureAwait(false);
             UserStateChanged?.Invoke(userState);
             return await CheckAchievement(userState!).ConfigureAwait(false);
+        }
+
+        public async Task<List<AchievementModel>> GetAchievements()
+        {
+            var userAchievements = await _userAchievementRepository.GetListAsync().ConfigureAwait(false);
+            foreach (var item in Achievements)
+            {
+                item.UserAchievement = userAchievements.FirstOrDefault(it => it.AchievementName == item.Name) ?? new();
+            }
+
+            return Achievements;
         }
 
         private async Task<List<string>> CheckAchievement(UserStateModel userState)
@@ -76,17 +85,6 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _userAchievementRepository.UpdateAsync(userAchievement).ConfigureAwait(false);
             }
             return messages;
-        }
-
-        public async Task<List<AchievementModel>> GetAchievements()
-        {
-            var userAchievements = await _userAchievementRepository.GetListAsync().ConfigureAwait(false);
-            foreach (var item in Achievements)
-            {
-                item.UserAchievement = userAchievements.FirstOrDefault(it => it.AchievementName == item.Name) ?? new();
-            }
-
-            return Achievements;
         }
     }
 }

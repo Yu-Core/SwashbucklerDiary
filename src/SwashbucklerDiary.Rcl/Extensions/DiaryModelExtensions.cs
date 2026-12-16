@@ -60,14 +60,6 @@ namespace SwashbucklerDiary.Rcl.Extensions
             return (titleResult, contentResult);
         }
 
-        private static string Truncate(string? text, int maxLength)
-        {
-            if (string.IsNullOrEmpty(text))
-                return string.Empty;
-
-            return text.Length <= maxLength ? text : text[..maxLength] + "...";
-        }
-
         public static int GetWordCount(this DiaryModel diary)
         {
             var wordCount = new WordCount();
@@ -91,6 +83,14 @@ namespace SwashbucklerDiary.Rcl.Extensions
                 ?? i18n.T(diary.Template ? "Template reference" : "Diary reference");
             string url = $"{urlScheme}://read/{diary.Id}{hash}";
             return $"[{title}]({url})";
+        }
+
+        private static string Truncate(string? text, int maxLength)
+        {
+            if (string.IsNullOrEmpty(text))
+                return string.Empty;
+
+            return text.Length <= maxLength ? text : text[..maxLength] + "...";
         }
     }
 }

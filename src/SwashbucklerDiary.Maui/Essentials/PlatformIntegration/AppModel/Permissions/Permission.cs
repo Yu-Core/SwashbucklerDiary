@@ -1,9 +1,8 @@
-﻿namespace SwashbucklerDiary.Maui.Essentials
+namespace SwashbucklerDiary.Maui.Essentials
 {
     public partial class PlatformIntegration
     {
         public static event Action<Type>? BeforeRequestPermissionAsync;
-
         public static event Action? AfterRequestPermissionAsync;
 
         private static async Task<bool> TryPermission<T>() where T : Permissions.BasePermission, new()

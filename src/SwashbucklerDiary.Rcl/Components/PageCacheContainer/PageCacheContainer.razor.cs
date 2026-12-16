@@ -38,6 +38,8 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter, EditorRequired]
         public IEnumerable<string> PermanentPaths { get; set; } = [];
 
+        private List<string> PageCachePaths => [.. permanentPaths.Union(pageCachePaths).Select(it => it.ToString())];
+
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -71,7 +73,30 @@ namespace SwashbucklerDiary.Rcl.Components
             permanentPaths = PermanentPaths.Select(it => new PathString(it)).ToList();
         }
 
-        private List<string> PageCachePaths => [.. permanentPaths.Union(pageCachePaths).Select(it => it.ToString())];
+        protected async Task HandleNavigateToStackBottomPath(LocationChangingContext context)
+        {
+            if (PlatformIntegration.CurrentPlatform.OS != AppOperatingSystem.Browser)
+            {
+                context.PreventNavigation();
+                AppLifecycle.QuitApp();
+            }
+            else
+            {
+                // 首次返回
+                if (firstEnter)
+                {
+                    firstEnter = false;
+                    context.PreventNavigation();
+                    await JS.HistoryBack();
+                }
+                // 二次返回
+                else
+                {
+                    firstEnter = true;
+                    historyPaths.RemoveAt(historyPaths.Count - 1);
+                }
+            }
+        }
 
         private void HandlePageCacheUpdate()
         {
@@ -359,31 +384,6 @@ namespace SwashbucklerDiary.Rcl.Components
                 if (aboutNavigationAction.Func is not null)
                 {
                     await aboutNavigationAction.Func.Invoke(context);
-                }
-            }
-        }
-
-        protected async Task HandleNavigateToStackBottomPath(LocationChangingContext context)
-        {
-            if (PlatformIntegration.CurrentPlatform.OS != AppOperatingSystem.Browser)
-            {
-                context.PreventNavigation();
-                AppLifecycle.QuitApp();
-            }
-            else
-            {
-                // 首次返回
-                if (firstEnter)
-                {
-                    firstEnter = false;
-                    context.PreventNavigation();
-                    await JS.HistoryBack();
-                }
-                // 二次返回
-                else
-                {
-                    firstEnter = true;
-                    historyPaths.RemoveAt(historyPaths.Count - 1);
                 }
             }
         }

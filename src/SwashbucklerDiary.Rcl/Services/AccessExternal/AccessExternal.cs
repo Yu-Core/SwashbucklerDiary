@@ -1,11 +1,10 @@
-﻿using SwashbucklerDiary.Rcl.Essentials;
+using SwashbucklerDiary.Rcl.Essentials;
 
 namespace SwashbucklerDiary.Rcl.Services
 {
     public abstract class AccessExternal : IAccessExternal
     {
         protected readonly IStaticWebAssets _staticWebAssets;
-
         protected readonly IPlatformIntegration _platformIntegration;
 
         public AccessExternal(IStaticWebAssets staticWebAssets,

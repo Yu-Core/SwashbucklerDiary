@@ -7,9 +7,7 @@ namespace SwashbucklerDiary.Rcl.Services
     public interface IMediaResourceManager
     {
         string? MarkdownLinkBase { get; }
-
         string AssetsDirectoryPath { get; }
-
         Dictionary<MediaResource, string> MediaResourceDirectoryPaths { get; }
 
         /// <summary>

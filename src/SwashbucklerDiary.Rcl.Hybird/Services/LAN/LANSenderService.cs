@@ -9,33 +9,20 @@ namespace SwashbucklerDiary.Rcl.Services
 {
     public class LANSenderService : ILANSenderService
     {
-        public event Action<LANDeviceInfo>? DeviceDiscovered;
-        public event Action<LANDeviceInfo>? DeviceTimeouted;
-        public event Action? SearchEnded;
-        public event Action? SendCanceled;
-        public event Action? SendAborted;
-        public event Action? SendCompleted;
-        public event Action<SocketException>? ConnectFailed;
-
-        private UdpClient? udpClient;
-
-        private IPAddress? _multicastIPAddress; // UDP组播地址
-
-        private int _multicastPort; // UDP组播端口
-
-        private int _tcpPort; //TCP端口
-
-        private int _millisecondsOutTime = 20000;
-
-        private CancellationTokenSource? udpClientCTS;
-
-        private CancellationTokenSource? tcpClientCTS;
+        private const int DeviceTimeout = 5000;
+        private const int DiscoveryInterval = 3000;
 
         private readonly ILogger<LANSenderService> _logger;
         private readonly Lock _devicesLock = new();
         private readonly Dictionary<string, LANDeviceInfo> _devices = new();
-        private const int DeviceTimeout = 5000;
-        private const int DiscoveryInterval = 3000;
+
+        private UdpClient? udpClient;
+        private IPAddress? _multicastIPAddress; // UDP组播地址
+        private int _multicastPort; // UDP组播端口
+        private int _tcpPort; //TCP端口
+        private int _millisecondsOutTime = 20000;
+        private CancellationTokenSource? udpClientCTS;
+        private CancellationTokenSource? tcpClientCTS;
 
         public LANSenderService(ILogger<LANSenderService> logger)
         {
@@ -43,7 +30,6 @@ namespace SwashbucklerDiary.Rcl.Services
         }
 
         public bool IsSearching => udpClientCTS is not null && !udpClientCTS.IsCancellationRequested;
-
         public bool IsSending => tcpClientCTS is not null && !tcpClientCTS.IsCancellationRequested;
 
         public void Dispose()
@@ -51,29 +37,6 @@ namespace SwashbucklerDiary.Rcl.Services
             udpClientCTS?.Cancel();
             tcpClientCTS?.Cancel();
             DisposeUdpClient();
-        }
-
-        private void DisposeUdpClient()
-        {
-            if (udpClient is not null)
-            {
-                try
-                {
-                    if (_multicastIPAddress is not null)
-                    {
-                        udpClient.DropMulticastGroup(_multicastIPAddress);
-                    }
-                }
-                catch (Exception e)
-                {
-                    _logger.LogInformation(e, "DropMulticastGroup error");
-                }
-                finally
-                {
-                    udpClient.Dispose();
-                    udpClient = null;
-                }
-            }
         }
 
         public void Start(string multicastAddress, int multicastPort, int millisecondsOutTime, int tcpPort)
@@ -100,83 +63,6 @@ namespace SwashbucklerDiary.Rcl.Services
         {
             StartUdpDiscovery();
             StartCleanupThread();
-        }
-
-        private void StartUdpDiscovery()
-        {
-            if (udpClient is null)
-            {
-                return;
-            }
-
-            if (IsSearching)
-            {
-                return;
-            }
-
-            udpClientCTS = new(_millisecondsOutTime);
-
-            Task.Run(async () =>
-            {
-                try
-                {
-                    while (IsSearching)
-                    {
-                        var receivedResults = await udpClient.ReceiveAsync(udpClientCTS.Token).ConfigureAwait(false);
-                        var jsonLANDeviceInfo = Encoding.UTF8.GetString(receivedResults.Buffer);
-                        try
-                        {
-                            LANDeviceInfo? deviceInfo = JsonSerializer.Deserialize<LANDeviceInfo>(jsonLANDeviceInfo);
-                            if (deviceInfo is null || deviceInfo.IPAddress is null)
-                            {
-                                continue;
-                            }
-
-                            lock (_devicesLock)
-                            {
-                                deviceInfo.LastSeen = DateTime.Now;
-                                string key = deviceInfo.IPAddress;
-                                if (_devices.TryGetValue(key, out var existing))
-                                {
-                                    existing.LastSeen = DateTime.Now;
-                                }
-                                else
-                                {
-                                    deviceInfo.LastSeen = DateTime.Now;
-                                    _devices[key] = deviceInfo;
-                                    DeviceDiscovered?.Invoke(deviceInfo);
-                                }
-                            }
-
-                        }
-                        catch (JsonException e)
-                        {
-                            _logger.LogInformation(e, "read LANDeviceInfo error");
-                            continue;
-                        }
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-                    _logger.LogInformation("LAN Discovery cancel");
-                }
-                catch (SocketException e)
-                {
-                    _logger.LogError(e, "LAN Discovery error");
-                    ConnectFailed?.Invoke(e);
-                }
-                catch (Exception e)
-                {
-                    _logger.LogError(e, "LAN Discovery error");
-                }
-                finally
-                {
-                    udpClientCTS.Cancel();
-                    udpClientCTS.Dispose();
-                    udpClientCTS = null;
-                    SearchEnded?.Invoke();
-                }
-            });
         }
 
         public async Task SendAsync(string ipAddress, string filePath, IProgress<TransferProgressArguments> progress)
@@ -276,6 +162,106 @@ namespace SwashbucklerDiary.Rcl.Services
             tcpClientCTS?.Cancel();
         }
 
+        private void DisposeUdpClient()
+        {
+            if (udpClient is not null)
+            {
+                try
+                {
+                    if (_multicastIPAddress is not null)
+                    {
+                        udpClient.DropMulticastGroup(_multicastIPAddress);
+                    }
+                }
+                catch (Exception e)
+                {
+                    _logger.LogInformation(e, "DropMulticastGroup error");
+                }
+                finally
+                {
+                    udpClient.Dispose();
+                    udpClient = null;
+                }
+            }
+        }
+
+        private void StartUdpDiscovery()
+        {
+            if (udpClient is null)
+            {
+                return;
+            }
+
+            if (IsSearching)
+            {
+                return;
+            }
+
+            udpClientCTS = new(_millisecondsOutTime);
+
+            Task.Run(async () =>
+            {
+                try
+                {
+                    while (IsSearching)
+                    {
+                        var receivedResults = await udpClient.ReceiveAsync(udpClientCTS.Token).ConfigureAwait(false);
+                        var jsonLANDeviceInfo = Encoding.UTF8.GetString(receivedResults.Buffer);
+                        try
+                        {
+                            LANDeviceInfo? deviceInfo = JsonSerializer.Deserialize<LANDeviceInfo>(jsonLANDeviceInfo);
+                            if (deviceInfo is null || deviceInfo.IPAddress is null)
+                            {
+                                continue;
+                            }
+
+                            lock (_devicesLock)
+                            {
+                                deviceInfo.LastSeen = DateTime.Now;
+                                string key = deviceInfo.IPAddress;
+                                if (_devices.TryGetValue(key, out var existing))
+                                {
+                                    existing.LastSeen = DateTime.Now;
+                                }
+                                else
+                                {
+                                    deviceInfo.LastSeen = DateTime.Now;
+                                    _devices[key] = deviceInfo;
+                                    DeviceDiscovered?.Invoke(deviceInfo);
+                                }
+                            }
+
+                        }
+                        catch (JsonException e)
+                        {
+                            _logger.LogInformation(e, "read LANDeviceInfo error");
+                            continue;
+                        }
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    _logger.LogInformation("LAN Discovery cancel");
+                }
+                catch (SocketException e)
+                {
+                    _logger.LogError(e, "LAN Discovery error");
+                    ConnectFailed?.Invoke(e);
+                }
+                catch (Exception e)
+                {
+                    _logger.LogError(e, "LAN Discovery error");
+                }
+                finally
+                {
+                    udpClientCTS.Cancel();
+                    udpClientCTS.Dispose();
+                    udpClientCTS = null;
+                    SearchEnded?.Invoke();
+                }
+            });
+        }
+
         private void StartCleanupThread()
         {
             if (udpClientCTS is null) return;
@@ -324,5 +310,12 @@ namespace SwashbucklerDiary.Rcl.Services
                 }
             }
         }
+        public event Action<LANDeviceInfo>? DeviceDiscovered;
+        public event Action<LANDeviceInfo>? DeviceTimeouted;
+        public event Action? SearchEnded;
+        public event Action? SendCanceled;
+        public event Action? SendAborted;
+        public event Action? SendCompleted;
+        public event Action<SocketException>? ConnectFailed;
     }
 }

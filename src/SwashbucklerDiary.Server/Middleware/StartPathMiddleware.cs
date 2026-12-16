@@ -7,6 +7,7 @@ namespace SwashbucklerDiary.Server.Middleware
     public class StartPathMiddleware
     {
         private readonly RequestDelegate _next;
+
         public StartPathMiddleware(RequestDelegate next)
         {
             _next = next;

@@ -1,4 +1,3 @@
-using Masa.Blazor.Core;
 using Masa.Blazor.Extensions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -69,11 +68,6 @@ namespace SwashbucklerDiary.Rcl.Components
             await RemoveScrollListener();
             await jSModule.TryDisposeAsync();
         }
-
-        private string InternalClass => new CssBuilder()
-            .Add("transition-swing")
-            .Add(Class)
-            .ToString();
 
         private async Task BackTop()
         {

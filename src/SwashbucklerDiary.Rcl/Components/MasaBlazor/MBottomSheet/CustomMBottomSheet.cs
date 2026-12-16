@@ -22,6 +22,12 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback OnClose { get; set; }
 
+        private int ZIndex
+        {
+            get => GetZIndex(this);
+            set => SetZIndex(this, value);
+        }
+
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -30,6 +36,45 @@ namespace SwashbucklerDiary.Rcl.Components
             BeforeShowContent = HandleOnBeforeShowContent;
             NavigateController.AddAboutNavigationAction(HandleAboutNavigationAction);
         }
+
+        protected override ValueTask DisposeAsyncCore()
+        {
+            NavigateController.RemoveAboutNavigationAction(HandleAboutNavigationAction);
+            if (Value)
+            {
+                NavigateController.RemoveHistoryAction(Close);
+            }
+
+            return base.DisposeAsyncCore();
+        }
+
+        protected override async Task OnActiveUpdatedAsync(bool firstActive, bool active)
+        {
+            if (Eager || !firstActive)
+            {
+                if (active)
+                {
+                    NavigateController.AddHistoryAction(Close);
+                }
+                else
+                {
+                    NavigateController.RemoveHistoryAction(Close);
+                }
+            }
+
+            if (!firstActive && !active && OnClose.HasDelegate)
+            {
+                await OnClose.InvokeAsync();
+            }
+
+            await base.OnActiveUpdatedAsync(firstActive, active);
+        }
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ZIndex")]
+        private static extern int GetZIndex(MDialog mdialog);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ZIndex")]
+        private static extern void SetZIndex(MDialog mdialog, int value);
 
         private async Task HandleAboutNavigationAction(NavigationActionContext context)
         {
@@ -72,50 +117,6 @@ namespace SwashbucklerDiary.Rcl.Components
             await HandleOnBeforeShowContent();
             StateHasChanged();
             await HandleOnAfterShowContent(false);
-        }
-
-        protected override ValueTask DisposeAsyncCore()
-        {
-            NavigateController.RemoveAboutNavigationAction(HandleAboutNavigationAction);
-            if (Value)
-            {
-                NavigateController.RemoveHistoryAction(Close);
-            }
-
-            return base.DisposeAsyncCore();
-        }
-
-        protected override async Task OnActiveUpdatedAsync(bool firstActive, bool active)
-        {
-            if (Eager || !firstActive)
-            {
-                if (active)
-                {
-                    NavigateController.AddHistoryAction(Close);
-                }
-                else
-                {
-                    NavigateController.RemoveHistoryAction(Close);
-                }
-            }
-
-            if (!firstActive && !active && OnClose.HasDelegate)
-            {
-                await OnClose.InvokeAsync();
-            }
-
-            await base.OnActiveUpdatedAsync(firstActive, active);
-        }
-
-        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ZIndex")]
-        private static extern int GetZIndex(MDialog mdialog);
-
-        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ZIndex")]
-        private static extern void SetZIndex(MDialog mdialog, int value);
-        private int ZIndex
-        {
-            get => GetZIndex(this);
-            set => SetZIndex(this, value);
         }
 
         private bool Close()

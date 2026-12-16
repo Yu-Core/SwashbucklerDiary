@@ -8,10 +8,6 @@ namespace SwashbucklerDiary.Gtk.Essentials
     {
         private readonly global::Gtk.Settings _gtkSettings;
 
-        public Theme SystemTheme { get; set; }
-
-        public event Action<Theme>? SystemThemeChanged;
-
         public GtkSystemThemeManager()
         {
             _gtkSettings = global::Gtk.Settings.GetDefault()!;
@@ -19,6 +15,10 @@ namespace SwashbucklerDiary.Gtk.Essentials
 
             SystemTheme = GetCurrentSystemTheme();
         }
+
+        public event Action<Theme>? SystemThemeChanged;
+
+        public Theme SystemTheme { get; set; }
 
         private void OnSystemThemeChanged(GObject.Object sender, GObject.Object.NotifySignalArgs args)
         {
@@ -37,7 +37,7 @@ namespace SwashbucklerDiary.Gtk.Essentials
             {
                 var bus = DBusConnection.Get(BusType.Session);
                 using var parameters = Variant.NewTuple([
-                    Variant.NewString("org.freedesktop.appearance"), 
+                    Variant.NewString("org.freedesktop.appearance"),
                     Variant.NewString("color-scheme")
                 ]);
 

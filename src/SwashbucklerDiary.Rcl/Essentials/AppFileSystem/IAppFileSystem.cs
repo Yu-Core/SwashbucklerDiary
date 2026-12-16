@@ -27,6 +27,7 @@ namespace SwashbucklerDiary.Rcl.Essentials
         void MoveFolder(string sourceFolder, string destinationFolder, SearchOption searchOption = SearchOption.AllDirectories, bool fileOverwrite = false);
 
         Task MoveFolderAsync(string sourceFolder, string destinationFolder, SearchOption searchOption = SearchOption.AllDirectories, bool fileOverwrite = false);
+
         /// <summary>
         /// 清除缓存
         /// </summary>

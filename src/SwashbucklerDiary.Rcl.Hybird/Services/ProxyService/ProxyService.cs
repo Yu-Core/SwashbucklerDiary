@@ -9,13 +9,29 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
     public class ProxyService : IProxyService, IDisposable
     {
         private WebServer? server;
-        public string ProxyUrl { get; }
 
         public ProxyService()
         {
             var baseUrl = $"http://localhost:{IPAddress.Loopback.GetAvailablePort()}/";
             ProxyUrl = $"{baseUrl}api/proxy/?url=";
             StartWebServer(baseUrl);
+        }
+
+        public string ProxyUrl { get; }
+
+        public void Dispose()
+        {
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                server?.Dispose();
+                server = null;
+            }
         }
 
         private void StartWebServer(string url)
@@ -32,21 +48,5 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
 
             server.RunAsync();
         }
-
-        protected virtual void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                server?.Dispose();
-                server = null;
-            }
-        }
-
-        public void Dispose()
-        {
-            Dispose(disposing: true);
-            GC.SuppressFinalize(this);
-        }
-
     }
 }

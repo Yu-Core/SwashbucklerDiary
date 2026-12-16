@@ -7,3 +7,10 @@
              Icon="arrow_upward"
              OnClick="BackTop">
 </FloatButton>
+
+@code{
+    private string InternalClass => new CssBuilder()
+        .Add("transition-swing")
+        .Add(Class)
+        .ToString();
+}

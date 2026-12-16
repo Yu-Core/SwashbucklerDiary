@@ -7,38 +7,24 @@ namespace SwashbucklerDiary.Rcl.Services
 {
     public abstract class VersionUpdataManager : IVersionUpdataManager
     {
-        public event Action? AfterVersionUpdate;
-        public event Action? OnCheckUpdate;
-
-        protected int updateCount;
-
         protected const string LatestVersionApiUrl = "https://api.github.com/repos/Yu-Core/SwashbucklerDiary/releases/latest";
-
         protected const string zh_CNLatestVersionApiUrl = "https://gitee.com/api/v5/repos/Yu-core/SwashbucklerDiary/releases/latest";
 
         protected readonly IDiaryService _diaryService;
-
         protected readonly IResourceService _resourceService;
-
         protected readonly ISettingService _settingService;
-
         protected readonly IMediaResourceManager _mediaResourceManager;
-
         protected readonly II18nService _i18n;
-
         protected readonly IVersionTracking _versionTracking;
-
         protected readonly IDiaryFileManager _diaryFileManager;
-
         protected readonly IStaticWebAssets _staticWebAssets;
-
         protected readonly IAppFileSystem _appFileSystem;
-
         protected readonly IAvatarService _avatarService;
 
         private readonly Lazy<HttpClient> _httpClient;
-
         private readonly SortedDictionary<Version, Func<Task>> _versionHandlers = [];
+
+        protected int updateCount;
 
         public VersionUpdataManager(IDiaryService diaryService,
             IResourceService resourceService,
@@ -70,6 +56,11 @@ namespace SwashbucklerDiary.Rcl.Services
 
             InitializeVersionHandlers();
         }
+
+        public event Action? AfterVersionUpdate;
+        public event Action? OnCheckUpdate;
+
+        protected HttpClient HttpClient => _httpClient.Value;
 
         public async Task HandleVersionUpdate()
         {
@@ -111,8 +102,6 @@ namespace SwashbucklerDiary.Rcl.Services
         {
             OnCheckUpdate?.Invoke();
         }
-
-        protected HttpClient HttpClient => _httpClient.Value;
 
         protected virtual void InitializeVersionHandlers()
         {
@@ -159,6 +148,25 @@ namespace SwashbucklerDiary.Rcl.Services
         protected virtual Task HandleVersionUpdate697()
         {
             return Task.CompletedTask;
+        }
+
+        protected virtual async Task HandleVersionUpdate1291()
+        {
+            Dictionary<string, string> directoryPaths = new()
+            {
+                ["Image"] = _mediaResourceManager.MediaResourceDirectoryPaths[MediaResource.Image],
+                ["Audio"] = _mediaResourceManager.MediaResourceDirectoryPaths[MediaResource.Audio],
+                ["Video"] = _mediaResourceManager.MediaResourceDirectoryPaths[MediaResource.Video],
+                ["Avatar"] = _avatarService.AvatarDirectoryPath,
+            };
+            foreach (var item in directoryPaths)
+            {
+                var oldPath = Path.Combine(_appFileSystem.AppDataDirectory, item.Key.ToString());
+                if (Directory.Exists(oldPath))
+                {
+                    await _appFileSystem.MoveFolderAsync(oldPath, item.Value).ConfigureAwait(false);
+                }
+            }
         }
 
         private async Task HandleVersionUpdate809()
@@ -213,25 +221,6 @@ namespace SwashbucklerDiary.Rcl.Services
             {
                 await _settingService.RemoveAsync(oldKey).ConfigureAwait(false);
                 await _settingService.SetAsync("NickName", oldValue).ConfigureAwait(false);
-            }
-        }
-
-        protected virtual async Task HandleVersionUpdate1291()
-        {
-            Dictionary<string, string> directoryPaths = new()
-            {
-                ["Image"] = _mediaResourceManager.MediaResourceDirectoryPaths[MediaResource.Image],
-                ["Audio"] = _mediaResourceManager.MediaResourceDirectoryPaths[MediaResource.Audio],
-                ["Video"] = _mediaResourceManager.MediaResourceDirectoryPaths[MediaResource.Video],
-                ["Avatar"] = _avatarService.AvatarDirectoryPath,
-            };
-            foreach (var item in directoryPaths)
-            {
-                var oldPath = Path.Combine(_appFileSystem.AppDataDirectory, item.Key.ToString());
-                if (Directory.Exists(oldPath))
-                {
-                    await _appFileSystem.MoveFolderAsync(oldPath, item.Value).ConfigureAwait(false);
-                }
             }
         }
 

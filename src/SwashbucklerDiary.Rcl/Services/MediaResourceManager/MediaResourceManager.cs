@@ -10,13 +10,9 @@ namespace SwashbucklerDiary.Rcl.Services
     public abstract class MediaResourceManager : IMediaResourceManager
     {
         protected readonly IPlatformIntegration _platformIntegration;
-
         protected readonly IAppFileSystem _appFileSystem;
-
         protected readonly II18nService _i18n;
-
         protected readonly ISettingService _settingService;
-
         protected readonly ILogger _logger;
 
         protected static readonly MediaResource[] _mediaResources =
@@ -27,12 +23,6 @@ namespace SwashbucklerDiary.Rcl.Services
         ];
 
         protected Dictionary<string, string> routeFilePathMap;
-
-        public Dictionary<MediaResource, string> MediaResourceDirectoryPaths { get; } = [];
-
-        public virtual string? MarkdownLinkBase => "";
-
-        public string AssetsDirectoryPath { get; }
 
         public MediaResourceManager(IPlatformIntegration mauiPlatformService,
             IAppFileSystem appFileSystem,
@@ -64,6 +54,13 @@ namespace SwashbucklerDiary.Rcl.Services
             };
         }
 
+        protected static readonly string customPathPrefix = $"{AppFileSystem.AppDataVirtualDirectoryName}/";
+
+        public Dictionary<MediaResource, string> MediaResourceDirectoryPaths { get; } = [];
+        public string AssetsDirectoryPath { get; }
+
+        public virtual string? MarkdownLinkBase => "";
+
         public async Task<ResourceModel?> AddAudioAsync()
         {
             string? filePath = await _platformIntegration.PickAudioAsync().ConfigureAwait(false);
@@ -80,38 +77,6 @@ namespace SwashbucklerDiary.Rcl.Services
         {
             string? filePath = await _platformIntegration.PickVideoAsync().ConfigureAwait(false);
             return await AddMediaFileAsync(filePath).ConfigureAwait(false);
-        }
-
-        private async Task<ResourceModel?> AddMediaFileAsync(string? filePath)
-        {
-            if (string.IsNullOrWhiteSpace(filePath))
-            {
-                return null;
-            }
-
-            var kind = GetResourceKind(filePath);
-            if (kind == MediaResource.Unknown)
-            {
-                return null;
-            }
-
-            string? uri = await CreateMediaResourceFileAsync(kind, filePath).ConfigureAwait(false);
-            if (string.IsNullOrEmpty(uri))
-            {
-                return null;
-            }
-
-            return new()
-            {
-                ResourceUri = uri,
-                ResourceType = kind
-            };
-        }
-
-        protected Task<string?> CreateMediaResourceFileAsync(MediaResource mediaResource, string? sourceFilePath)
-        {
-            var targetDirectoryPath = MediaResourceDirectoryPaths[mediaResource];
-            return CreateMediaResourceFileAsync(targetDirectoryPath, sourceFilePath);
         }
 
         public async Task<string?> CreateMediaResourceFileAsync(string targetDirectoryPath, string? sourceFilePath)
@@ -183,23 +148,6 @@ namespace SwashbucklerDiary.Rcl.Services
             return resources;
         }
 
-        static string GetPathOnly(string url, string baseUrl = "http://localhost")
-        {
-            if (string.IsNullOrWhiteSpace(url))
-                return string.Empty;
-
-            try
-            {
-                // 创建绝对 URI（即使输入是相对 URL 也能正常解析）
-                var uri = new Uri(new Uri(baseUrl), url);
-                return uri.AbsolutePath;
-            }
-            catch
-            {
-                return string.Empty;
-            }
-        }
-
         public MediaResource GetResourceKind(string uri)
         {
             var mime = StaticContentProvider.GetResponseContentTypeOrDefault(uri);
@@ -252,22 +200,6 @@ namespace SwashbucklerDiary.Rcl.Services
         }
 
         public abstract Task<string?> ToFilePathAsync(MediaResourcePath? mediaResourcePath);
-
-        protected async Task<string?> GetAudioFilePicturePath(string fileName, byte[] data)
-        {
-            string dir = Path.Combine(_appFileSystem.CacheDirectory, "AlbumCover");
-            Directory.CreateDirectory(dir);
-
-            string filePath = Path.Combine(dir, fileName);
-            if (!File.Exists(filePath))
-            {
-                await File.WriteAllBytesAsync(filePath, data).ConfigureAwait(false);
-                await _appFileSystem.SyncFS().ConfigureAwait(false);
-            }
-
-            var relativePath = FilePathToRelativeUrl(filePath);
-            return relativePath;
-        }
 
         public async Task<IEnumerable<ResourceModel>?> AddMediaFilesAsync(IEnumerable<string?>? filePaths)
         {
@@ -383,22 +315,7 @@ namespace SwashbucklerDiary.Rcl.Services
             return $"{string.Join("\n", insertContents)}\n\n";
         }
 
-        protected static readonly string customPathPrefix = $"{AppFileSystem.AppDataVirtualDirectoryName}/";
-
-        protected static string? CreateMediaFileInsertContent(string src, MediaResource mediaResource)
-        {
-            return mediaResource switch
-            {
-                MediaResource.Image => $"![]({src})",
-                MediaResource.Audio => $"<audio src=\"{src}\" controls ></audio>",
-                MediaResource.Video => $"<video src=\"{src}\" controls ></video>",
-                _ => null
-            };
-        }
-
         public virtual string? ReplaceDisplayedUrlToRelativeUrl(string? content) => content;
-
-        protected virtual string? RelativeUrlToDisplayedUrl(string? content) => content;
 
         public MediaResourcePath? ToMediaResourcePath(NavigationManager navigationManager, string? url)
         {
@@ -426,6 +343,84 @@ namespace SwashbucklerDiary.Rcl.Services
                 Url = absoluteUri,
                 RelativePathOfBaseUri = relativePath,
                 DisPlayedUrl = string.IsNullOrEmpty(relativePath) ? absoluteUri : RelativeUrlToDisplayedUrl(relativePath)
+            };
+        }
+
+        protected static string? CreateMediaFileInsertContent(string src, MediaResource mediaResource)
+        {
+            return mediaResource switch
+            {
+                MediaResource.Image => $"![]({src})",
+                MediaResource.Audio => $"<audio src=\"{src}\" controls ></audio>",
+                MediaResource.Video => $"<video src=\"{src}\" controls ></video>",
+                _ => null
+            };
+        }
+
+        protected Task<string?> CreateMediaResourceFileAsync(MediaResource mediaResource, string? sourceFilePath)
+        {
+            var targetDirectoryPath = MediaResourceDirectoryPaths[mediaResource];
+            return CreateMediaResourceFileAsync(targetDirectoryPath, sourceFilePath);
+        }
+
+        protected async Task<string?> GetAudioFilePicturePath(string fileName, byte[] data)
+        {
+            string dir = Path.Combine(_appFileSystem.CacheDirectory, "AlbumCover");
+            Directory.CreateDirectory(dir);
+
+            string filePath = Path.Combine(dir, fileName);
+            if (!File.Exists(filePath))
+            {
+                await File.WriteAllBytesAsync(filePath, data).ConfigureAwait(false);
+                await _appFileSystem.SyncFS().ConfigureAwait(false);
+            }
+
+            var relativePath = FilePathToRelativeUrl(filePath);
+            return relativePath;
+        }
+
+        protected virtual string? RelativeUrlToDisplayedUrl(string? content) => content;
+
+        static string GetPathOnly(string url, string baseUrl = "http://localhost")
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return string.Empty;
+
+            try
+            {
+                // 创建绝对 URI（即使输入是相对 URL 也能正常解析）
+                var uri = new Uri(new Uri(baseUrl), url);
+                return uri.AbsolutePath;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        private async Task<ResourceModel?> AddMediaFileAsync(string? filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+            {
+                return null;
+            }
+
+            var kind = GetResourceKind(filePath);
+            if (kind == MediaResource.Unknown)
+            {
+                return null;
+            }
+
+            string? uri = await CreateMediaResourceFileAsync(kind, filePath).ConfigureAwait(false);
+            if (string.IsNullOrEmpty(uri))
+            {
+                return null;
+            }
+
+            return new()
+            {
+                ResourceUri = uri,
+                ResourceType = kind
             };
         }
     }

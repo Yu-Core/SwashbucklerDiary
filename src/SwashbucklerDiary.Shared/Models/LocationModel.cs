@@ -1,16 +1,16 @@
-﻿namespace SwashbucklerDiary.Shared
+namespace SwashbucklerDiary.Shared
 {
     public class LocationModel : BaseModel
     {
-        public string? Name { get; set; }
-
-        public LocationModel() 
-        { 
+        public LocationModel()
+        {
         }
 
         public LocationModel(string name)
         {
             Name = name;
         }
+
+        public string? Name { get; set; }
     }
 }

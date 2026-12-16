@@ -10,18 +10,16 @@ namespace SwashbucklerDiary.Shared
     // from https://stackoverflow.com/questions/1633116/word-count-algorithm-in-c-sharp/23084797#23084797
     public class WordCount
     {
+
+        //public string Text { get; set; }
+
+        public WordCount() { }
         public int NonAsianWordCount { get; set; }
         public int AsianWordCount { get; set; }
         public int TextLineCount { get; set; }
         public int TotalWordCount { get; set; }
         public int CharacterCount { get; set; }
         public int CharacterCountWithSpaces { get; set; }
-
-        //public string Text { get; set; }
-
-        public WordCount() { }
-
-        ~WordCount() { }
 
         public void GetCountWords(string s)
         {
@@ -69,5 +67,7 @@ namespace SwashbucklerDiary.Shared
             TotalWordCount = AsianWordCount + NonAsianWordCount;
             #endregion
         }
+
+        ~WordCount() { }
     }
 }

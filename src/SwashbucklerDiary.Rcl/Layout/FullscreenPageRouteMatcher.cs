@@ -9,6 +9,7 @@ namespace SwashbucklerDiary.Rcl.Layout
         public FullscreenPageRouteMatcher(IEnumerable<Assembly> assemblies) : base(assemblies)
         {
         }
+
         protected override List<string> GetRouteTemplates(IEnumerable<Assembly> assemblies)
         {
             var routes = new List<string>();

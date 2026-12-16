@@ -13,16 +13,6 @@ namespace SwashbucklerDiary.Rcl.Models
 
         protected Func<bool>? _funcShow;
 
-        public string? Title => _title.ToT();
-
-        public string? Subtitle => _subtitle.ToT();
-
-        public string? Icon => _icon.ToT();
-
-        public bool Show => _funcShow?.Invoke() ?? true;
-
-        public EventCallback OnClick { get; set; }
-
         public EntryListItem(EntryListItem entryListItem)
         {
             _icon = entryListItem._icon;
@@ -30,21 +20,6 @@ namespace SwashbucklerDiary.Rcl.Models
             _subtitle = entryListItem._subtitle;
             _funcShow = entryListItem._funcShow;
             OnClick = entryListItem.OnClick;
-        }
-
-        protected EntryListItem(Func<bool>? funcShow)
-        {
-            _funcShow = funcShow;
-        }
-
-        protected EntryListItem(object receiver, Action actionOnClick, Func<bool>? funcShow) : this(funcShow)
-        {
-            OnClick = EventCallback.Factory.Create(receiver, actionOnClick);
-        }
-
-        protected EntryListItem(object receiver, Func<Task> funcOnClick, Func<bool>? funcShow) : this(funcShow)
-        {
-            OnClick = EventCallback.Factory.Create(receiver, funcOnClick);
         }
 
         public EntryListItem(object receiver, string title, Action actionOnClick, Func<bool>? funcShow = null) : this(receiver, actionOnClick, funcShow)
@@ -116,11 +91,35 @@ namespace SwashbucklerDiary.Rcl.Models
         {
             _subtitle = subtitle;
         }
+
+        protected EntryListItem(Func<bool>? funcShow)
+        {
+            _funcShow = funcShow;
+        }
+
+        protected EntryListItem(object receiver, Action actionOnClick, Func<bool>? funcShow) : this(funcShow)
+        {
+            OnClick = EventCallback.Factory.Create(receiver, actionOnClick);
+        }
+
+        protected EntryListItem(object receiver, Func<Task> funcOnClick, Func<bool>? funcShow) : this(funcShow)
+        {
+            OnClick = EventCallback.Factory.Create(receiver, funcOnClick);
+        }
+
+        public string? Title => _title.ToT();
+
+        public string? Subtitle => _subtitle.ToT();
+
+        public string? Icon => _icon.ToT();
+
+        public bool Show => _funcShow?.Invoke() ?? true;
+
+        public EventCallback OnClick { get; set; }
     }
 
     public class EntryListItem<T> : EntryListItem
     {
-        public T Value { get; set; }
 
         public EntryListItem(object receiver, string icon, string title, Action<T> actionOnClick, T value, Func<bool>? funcShow = null) : base(funcShow)
         {
@@ -137,15 +136,12 @@ namespace SwashbucklerDiary.Rcl.Models
             Value = value;
             OnClick = EventCallback.Factory.Create(receiver, () => funcOnClick.Invoke(Value));
         }
+        public T Value { get; set; }
     }
 
     [GenerateOneOf]
     public partial class TFunc<T> : OneOfBase<T, Func<T>>
     {
-        public T ToT() => Match(
-            t0 => t0,
-            t1 => t1.Invoke()
-        );
 
         public static bool operator ==(TFunc<T>? left, TFunc<T>? right)
         {
@@ -176,6 +172,10 @@ namespace SwashbucklerDiary.Rcl.Models
 
             return left.Value != right.Value;
         }
+        public T ToT() => Match(
+            t0 => t0,
+            t1 => t1.Invoke()
+        );
 
         public override bool Equals(object obj)
         {

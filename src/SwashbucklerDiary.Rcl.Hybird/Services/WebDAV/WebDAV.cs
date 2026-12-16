@@ -5,9 +5,9 @@ namespace SwashbucklerDiary.Rcl.Services
 {
     public class WebDAV : IWebDAV
     {
-        private WebDavClient? webDavClient;
-
         private const string webDavFolderName = "SwashbucklerDiary";
+
+        private WebDavClient? webDavClient;
 
         public bool Initialized { get; set; }
 
@@ -39,7 +39,7 @@ namespace SwashbucklerDiary.Rcl.Services
                     .OrderByDescending(it => it.LastModifiedDate)
                     .Select(it => new WebDAVFileInfo()
                     {
-                        Name  = Uri.UnescapeDataString(Path.GetFileName(it.Uri)),
+                        Name = Uri.UnescapeDataString(Path.GetFileName(it.Uri)),
                         Length = it.ContentLength,
                         LastModified = it.LastModifiedDate
                     })

@@ -6,11 +6,8 @@ namespace SwashbucklerDiary.Rcl.Services
     public class AlertService : IAlertService
     {
         private readonly IPopupService _popupService = default!;
-
         private readonly BreakpointService _breakpointService = default!;
-
         private readonly ISettingService _settingService = default!;
-
         private readonly INavigateController _navigateController = default!;
 
         public AlertService(IPopupService popupService,
@@ -27,19 +24,6 @@ namespace SwashbucklerDiary.Rcl.Services
         public Task EnqueueSnackbarAsync(string? message, int? timeout = null) => EnqueueSnackbarAsync(null, message, AlertTypes.None, timeout);
 
         public Task EnqueueSnackbarAsync(string? title, string? message, int? timeout = null) => EnqueueSnackbarAsync(title, message, AlertTypes.None, timeout);
-
-        private async Task EnqueueSnackbarAsync(string? title, string? message, AlertTypes type, int? timeout = null)
-        {
-            int timeout2 = timeout ?? _settingService.Get(s => s.AlertTimeout);
-            await _popupService.EnqueueSnackbarAsync(new()
-            {
-                Title = title,
-                Content = message,
-                Type = type,
-                Timeout = timeout2,
-                Closeable = _breakpointService.Breakpoint.SmAndUp
-            }).ConfigureAwait(false);
-        }
 
         public Task ErrorAsync(string? message, int? timeout = null) => ErrorAsync(null, message, timeout);
 
@@ -76,6 +60,19 @@ namespace SwashbucklerDiary.Rcl.Services
         {
             _navigateController.DisableNavigate = false;
             _popupService.HideLoader();
+        }
+
+        private async Task EnqueueSnackbarAsync(string? title, string? message, AlertTypes type, int? timeout = null)
+        {
+            int timeout2 = timeout ?? _settingService.Get(s => s.AlertTimeout);
+            await _popupService.EnqueueSnackbarAsync(new()
+            {
+                Title = title,
+                Content = message,
+                Type = type,
+                Timeout = timeout2,
+                Closeable = _breakpointService.Breakpoint.SmAndUp
+            }).ConfigureAwait(false);
         }
     }
 }

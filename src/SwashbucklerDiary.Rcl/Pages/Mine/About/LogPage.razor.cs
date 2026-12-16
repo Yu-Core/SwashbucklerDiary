@@ -13,27 +13,16 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class LogPage : ImportantComponentBase
     {
         private bool showSearch;
-
         private bool showMenu;
-
         private bool showFilter;
-
         private bool showDelete;
-
         private bool showShare;
-
         private List<EntryListItem> menuItems = [];
-
         private List<EntryListItem> shareItems = [];
-
         private List<LogModel> logs = [];
-
         private string? search;
-
         private DateOnly minDate;
-
         private DateOnly maxDate;
-
         private Dictionary<string, string> statisticalData = new();
 
         [Inject]
@@ -41,6 +30,11 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IAppFileSystem AppFileManager { get; set; } = default!;
+
+        private DateOnly DateOnlyMin => minDate;
+        private DateOnly DateOnlyMax => maxDate;
+        private bool IsSearchFiltered => !string.IsNullOrWhiteSpace(search);
+        private bool IsDateFiltered => DateOnlyMin != default || DateOnlyMax != default;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -81,13 +75,52 @@ namespace SwashbucklerDiary.Rcl.Pages
             return base.NavigateToBack();
         }
 
-        private DateOnly DateOnlyMin => minDate;
+        private static string BuildLogText(LogModel item)
+        {
+            StringBuilder text = new();
+            text.AppendLine($"Id: {item.Id}");
+            text.AppendLine($"Timestamp: {item.Timestamp:yyyy-MM-dd HH:mm:ss.fff}");
+            text.AppendLine($"Level: {item.Level}");
+            text.AppendLine($"LevelName: {item.LevelName ?? string.Empty}");
+            text.AppendLine($"Message: {item.Message ?? string.Empty}");
+            text.AppendLine($"MessageTemplate: {item.MessageTemplate ?? string.Empty}");
+            text.AppendLine($"Exception: {item.Exception ?? string.Empty}");
+            text.AppendLine($"Properties: {item.Properties ?? string.Empty}");
+            text.AppendLine($"SourceContext: {item.SourceContext ?? string.Empty}");
+            text.AppendLine($"MachineName: {item.MachineName ?? string.Empty}");
+            text.AppendLine($"ThreadId: {item.ThreadId}");
+            return text.ToString().TrimEnd();
+        }
 
-        private DateOnly DateOnlyMax => maxDate;
+        private static string GetLevelName(string? levelName)
+        {
+            if (string.IsNullOrWhiteSpace(levelName))
+            {
+                return "Unknown";
+            }
+            return levelName.ToLowerInvariant() switch
+            {
+                "information" => "info",
+                _ => levelName,
+            };
+        }
 
-        private bool IsSearchFiltered => !string.IsNullOrWhiteSpace(search);
+        private static string GetLevelColor(string? levelName)
+        {
+            if (string.IsNullOrWhiteSpace(levelName))
+            {
+                return "primary";
+            }
 
-        private bool IsDateFiltered => DateOnlyMin != default || DateOnlyMax != default;
+            return levelName.ToLowerInvariant() switch
+            {
+                "critical" or "fatal" or "error" => "error",
+                "warning" => "warning",
+                "information" or "info" => "info",
+                "debug" or "trace" => "secondary",
+                _ => "primary",
+            };
+        }
 
         private async Task OpenShareDialog()
         {
@@ -124,23 +157,6 @@ namespace SwashbucklerDiary.Rcl.Pages
         {
             await PlatformIntegration.SetClipboardAsync(BuildLogText(item));
             await AlertService.SuccessAsync(I18n.T("Copy successfully"));
-        }
-
-        private static string BuildLogText(LogModel item)
-        {
-            StringBuilder text = new();
-            text.AppendLine($"Id: {item.Id}");
-            text.AppendLine($"Timestamp: {item.Timestamp:yyyy-MM-dd HH:mm:ss.fff}");
-            text.AppendLine($"Level: {item.Level}");
-            text.AppendLine($"LevelName: {item.LevelName ?? string.Empty}");
-            text.AppendLine($"Message: {item.Message ?? string.Empty}");
-            text.AppendLine($"MessageTemplate: {item.MessageTemplate ?? string.Empty}");
-            text.AppendLine($"Exception: {item.Exception ?? string.Empty}");
-            text.AppendLine($"Properties: {item.Properties ?? string.Empty}");
-            text.AppendLine($"SourceContext: {item.SourceContext ?? string.Empty}");
-            text.AppendLine($"MachineName: {item.MachineName ?? string.Empty}");
-            text.AppendLine($"ThreadId: {item.ThreadId}");
-            return text.ToString().TrimEnd();
         }
 
         private async Task ShareText()
@@ -210,36 +226,6 @@ namespace SwashbucklerDiary.Rcl.Pages
                 ["Error count"] = errorCount.ToString(),
                 ["Warning count"] = warningCount.ToString(),
                 ["Latest time"] = latestTime,
-            };
-        }
-
-        private static string GetLevelName(string? levelName)
-        {
-            if (string.IsNullOrWhiteSpace(levelName))
-            {
-                return "Unknown";
-            }
-            return levelName.ToLowerInvariant() switch
-            {
-                "information" => "info",
-                _ => levelName,
-            };
-        }
-
-        private static string GetLevelColor(string? levelName)
-        {
-            if (string.IsNullOrWhiteSpace(levelName))
-            {
-                return "primary";
-            }
-
-            return levelName.ToLowerInvariant() switch
-            {
-                "critical" or "fatal" or "error" => "error",
-                "warning" => "warning",
-                "information" or "info" => "info",
-                "debug" or "trace" => "secondary",
-                _ => "primary",
             };
         }
 

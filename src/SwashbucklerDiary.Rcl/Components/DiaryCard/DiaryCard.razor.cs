@@ -28,6 +28,15 @@ namespace SwashbucklerDiary.Rcl.Components
         [CascadingParameter]
         public DiaryCardListOptions DiaryCardListOptions { get; set; } = default!;
 
+        private bool IsActive => Value.Id == DiaryCardListOptions.SelectedItemValue.Id
+            && DiaryCardListOptions.ShowMenu;
+
+        private string? TimeFormat => DiaryCardListOptions.TimeFormat;
+
+        private bool Markdown => DiaryCardListOptions.Markdown;
+
+        private bool AutoTitle => DiaryCardListOptions.AutoTitle;
+
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -48,15 +57,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
             SetContent();
         }
-
-        private bool IsActive => Value.Id == DiaryCardListOptions.SelectedItemValue.Id
-            && DiaryCardListOptions.ShowMenu;
-
-        private string? TimeFormat => DiaryCardListOptions.TimeFormat;
-
-        private bool Markdown => DiaryCardListOptions.Markdown;
-
-        private bool AutoTitle => DiaryCardListOptions.AutoTitle;
 
         private void SetContent()
         {

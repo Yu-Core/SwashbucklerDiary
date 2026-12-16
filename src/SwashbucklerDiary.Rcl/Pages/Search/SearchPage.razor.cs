@@ -13,34 +13,21 @@ namespace SwashbucklerDiary.Rcl.Pages
 {
     public partial class SearchPage : ImportantComponentBase
     {
-        private bool showTags;
-
-        private bool showWeather;
-
-        private bool showMood;
-
-        private bool showLocation;
-
-        private bool showTime;
-
-        private bool showFileTypes;
-
-        private bool showIconText;
-
-        private bool showFilterCondition;
-
-        private string? search;
-
-        private DateOnly minDate;
-
-        private DateOnly maxDate;
-
         private readonly string scrollContainerId = $"scroll-container-{Guid.NewGuid():N}";
 
+        private bool showTags;
+        private bool showWeather;
+        private bool showMood;
+        private bool showLocation;
+        private bool showTime;
+        private bool showFileTypes;
+        private bool showIconText;
+        private bool showFilterCondition;
+        private string? search;
+        private DateOnly minDate;
+        private DateOnly maxDate;
         private string scrollContainerSelector = string.Empty;
-
         private List<EntryListItem> filterItems = [];
-
         private DiaryCardList? diaryCardList;
 
         [Inject]
@@ -52,6 +39,53 @@ namespace SwashbucklerDiary.Rcl.Pages
         [Parameter]
         [SupplyParameterFromQuery]
         public string? Query { get; set; }
+
+        private DateOnly MinDate => minDate;
+        private DateOnly MaxDate => maxDate;
+        private bool IsTagsFiltered => SelectedTags.Count > 0;
+        private bool IsWeatherFiltered => SelectedWeathers.Count > 0;
+        private bool IsMoodFiltered => SelectedMoods.Count > 0;
+        private bool IsLocationFiltered => SelectedLocations.Count > 0;
+        private bool IsFileTypeFiltered => SelectedFileTypes.Count > 0;
+        private bool IsTimeFiltered => MinDate != default || MaxDate != default;
+        private bool IsSearchFiltered => !string.IsNullOrWhiteSpace(search);
+        private bool ShowClearFilter => IsTagsFiltered || IsWeatherFiltered || IsMoodFiltered || IsLocationFiltered || IsFileTypeFiltered || IsTimeFiltered;
+
+        private List<TagModel> SelectedTags
+        {
+            get => GetValue<List<TagModel>>([])!;
+            set => SetValue(value);
+        }
+
+        private List<string> SelectedWeathers
+        {
+            get => GetValue<List<string>>([])!;
+            set => SetValue(value);
+        }
+
+        private List<string> SelectedMoods
+        {
+            get => GetValue<List<string>>([])!;
+            set => SetValue(value);
+        }
+
+        private List<string> SelectedLocations
+        {
+            get => GetValue<List<string>>([])!;
+            set => SetValue(value);
+        }
+
+        private List<MediaResource> SelectedFileTypes
+        {
+            get => GetValue<List<MediaResource>>([]) ?? [];
+            set => SetValue(value);
+        }
+
+        private SearchFilterConditionForm SearchFilterConditionForm
+        {
+            get => GetValue<SearchFilterConditionForm>(new())!;
+            set => SetValue(value);
+        }
 
         protected override void OnInitialized()
         {
@@ -100,62 +134,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             await base.OnResume();
 
             await RefreshDiaryCardListAsync();
-        }
-
-        private DateOnly MinDate => minDate;
-
-        private DateOnly MaxDate => maxDate;
-
-        private bool IsTagsFiltered => SelectedTags.Count > 0;
-
-        private bool IsWeatherFiltered => SelectedWeathers.Count > 0;
-
-        private bool IsMoodFiltered => SelectedMoods.Count > 0;
-
-        private bool IsLocationFiltered => SelectedLocations.Count > 0;
-
-        private bool IsFileTypeFiltered => SelectedFileTypes.Count > 0;
-
-        private bool IsTimeFiltered => MinDate != default || MaxDate != default;
-
-        private bool IsSearchFiltered => !string.IsNullOrWhiteSpace(search);
-
-        private bool ShowClearFilter => IsTagsFiltered || IsWeatherFiltered || IsMoodFiltered || IsLocationFiltered || IsFileTypeFiltered || IsTimeFiltered;
-
-        private List<TagModel> SelectedTags
-        {
-            get => GetValue<List<TagModel>>([])!;
-            set => SetValue(value);
-        }
-
-        private List<string> SelectedWeathers
-        {
-            get => GetValue<List<string>>([])!;
-            set => SetValue(value);
-        }
-
-        private List<string> SelectedMoods
-        {
-            get => GetValue<List<string>>([])!;
-            set => SetValue(value);
-        }
-
-        private List<string> SelectedLocations
-        {
-            get => GetValue<List<string>>([])!;
-            set => SetValue(value);
-        }
-
-        private List<MediaResource> SelectedFileTypes
-        {
-            get => GetValue<List<MediaResource>>([]) ?? [];
-            set => SetValue(value);
-        }
-
-        private SearchFilterConditionForm SearchFilterConditionForm
-        {
-            get => GetValue<SearchFilterConditionForm>(new())!;
-            set => SetValue(value);
         }
 
         private void InitQuery()

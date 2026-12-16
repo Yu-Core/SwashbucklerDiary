@@ -2,14 +2,14 @@ namespace SwashbucklerDiary.Rcl.Essentials
 {
     public interface INavigateController
     {
-        bool DisableNavigate { get; set; }
-
         event Action<HistoryAction>? OnHistoryActionAdded;
         event Action<Func<HistoryAction, bool>>? OnHistoryActionRemoved;
         event Action<AboutNavigationAction>? OnAboutNavigationActionAdded;
         event Action<Func<AboutNavigationAction, bool>>? OnAboutNavigationActionRemoved;
         event Action<string>? OnPageCacheRemoved;
         event Action? OnBackPressed;
+
+        bool DisableNavigate { get; set; }
 
         void RemovePageCache(string url);
 

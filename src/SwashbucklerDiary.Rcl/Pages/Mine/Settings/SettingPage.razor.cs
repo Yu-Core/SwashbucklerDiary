@@ -7,9 +7,7 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class SettingPage : ImportantComponentBase
     {
         private bool showClearCache;
-
         private bool showQuickRecord;
-
         private string? cacheSize;
 
         [Inject]

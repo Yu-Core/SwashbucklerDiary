@@ -10,86 +10,6 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
         {
         }
 
-        protected override async Task OnRequestAsync(IHttpContext context)
-        {
-            MappedResourceInfo? info;
-
-            var path = context.RequestedPath;
-            info = MapUrlPath(path, context);
-            if (info == null)
-            {
-                // If mapping failed, send a "404 Not Found" response, or whatever OnMappingFailed chooses to do.
-                // For example, it may return a default resource (think a folder of images and an imageNotFound.jpg),
-                // or redirect the request.
-                await OnMappingFailed(context, null).ConfigureAwait(false);
-            }
-            else if (!IsHttpMethodAllowed(context.Request, out var sendResponseBody))
-            {
-                // If there is a mapped resource, check that the HTTP method is either GET or HEAD.
-                // Otherwise, send a "405 Method Not Allowed" response, or whatever OnMethodNotAllowed chooses to do.
-                await OnMethodNotAllowed(context, info).ConfigureAwait(false);
-            }
-            else if (info.IsDirectory && DirectoryLister == null)
-            {
-                // If a directory listing was requested, but there is no DirectoryLister,
-                // send a "403 Unauthorized" response, or whatever OnDirectoryNotListable chooses to do.
-                // For example, one could prefer to send "404 Not Found" instead.
-                await OnDirectoryNotListable(context, info).ConfigureAwait(false);
-            }
-            else
-            {
-                await HandleResource(context, info).ConfigureAwait(false);
-            }
-        }
-
-        private MappedResourceInfo? MapUrlPath(string urlPath, IMimeTypeProvider mimeTypeProvider)
-        {
-            var result = Provider.MapUrlPath(urlPath, mimeTypeProvider);
-
-            // If urlPath maps to a file, no further searching is needed.
-            if (result?.IsFile ?? false)
-                return result;
-
-            // Look for a default document.
-            // Don't append an additional slash if the URL path is "/".
-            // The default document, if found, must be a file, not a directory.
-            if (DefaultDocument != null)
-            {
-                var defaultDocumentPath = urlPath + (urlPath.Length > 1 ? "/" : string.Empty) + DefaultDocument;
-                var defaultDocumentResult = Provider.MapUrlPath(defaultDocumentPath, mimeTypeProvider);
-                if (defaultDocumentResult?.IsFile ?? false)
-                    return defaultDocumentResult;
-            }
-
-            // Try to apply default extension (but not if the URL path is "/",
-            // i.e. the only normalized, non-base URL path that ends in a slash).
-            // When the default extension is applied, the result must be a file.
-            if (DefaultExtension != null && urlPath.Length > 1)
-            {
-                var defaultExtensionResult = Provider.MapUrlPath(urlPath + DefaultExtension, mimeTypeProvider);
-                if (defaultExtensionResult?.IsFile ?? false)
-                    return defaultExtensionResult;
-            }
-
-            return result;
-        }
-
-        private static bool IsHttpMethodAllowed(IHttpRequest request, out bool sendResponseBody)
-        {
-            switch (request.HttpVerb)
-            {
-                case HttpVerbs.Head:
-                    sendResponseBody = false;
-                    return true;
-                case HttpVerbs.Get:
-                    sendResponseBody = true;
-                    return true;
-                default:
-                    sendResponseBody = default;
-                    return false;
-            }
-        }
-
         public async Task HandleResource(IHttpContext context, MappedResourceInfo info)
         {
             var path = info.Path;
@@ -144,6 +64,54 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
             }
         }
 
+        protected override async Task OnRequestAsync(IHttpContext context)
+        {
+            MappedResourceInfo? info;
+
+            var path = context.RequestedPath;
+            info = MapUrlPath(path, context);
+            if (info == null)
+            {
+                // If mapping failed, send a "404 Not Found" response, or whatever OnMappingFailed chooses to do.
+                // For example, it may return a default resource (think a folder of images and an imageNotFound.jpg),
+                // or redirect the request.
+                await OnMappingFailed(context, null).ConfigureAwait(false);
+            }
+            else if (!IsHttpMethodAllowed(context.Request, out var sendResponseBody))
+            {
+                // If there is a mapped resource, check that the HTTP method is either GET or HEAD.
+                // Otherwise, send a "405 Method Not Allowed" response, or whatever OnMethodNotAllowed chooses to do.
+                await OnMethodNotAllowed(context, info).ConfigureAwait(false);
+            }
+            else if (info.IsDirectory && DirectoryLister == null)
+            {
+                // If a directory listing was requested, but there is no DirectoryLister,
+                // send a "403 Unauthorized" response, or whatever OnDirectoryNotListable chooses to do.
+                // For example, one could prefer to send "404 Not Found" instead.
+                await OnDirectoryNotListable(context, info).ConfigureAwait(false);
+            }
+            else
+            {
+                await HandleResource(context, info).ConfigureAwait(false);
+            }
+        }
+
+        private static bool IsHttpMethodAllowed(IHttpRequest request, out bool sendResponseBody)
+        {
+            switch (request.HttpVerb)
+            {
+                case HttpVerbs.Head:
+                    sendResponseBody = false;
+                    return true;
+                case HttpVerbs.Get:
+                    sendResponseBody = true;
+                    return true;
+                default:
+                    sendResponseBody = default;
+                    return false;
+            }
+        }
+
         private static Range? ParseRange(string rangeHeader, long fileSize)
         {
             try
@@ -187,6 +155,38 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
             }
 
             return null;
+        }
+
+        private MappedResourceInfo? MapUrlPath(string urlPath, IMimeTypeProvider mimeTypeProvider)
+        {
+            var result = Provider.MapUrlPath(urlPath, mimeTypeProvider);
+
+            // If urlPath maps to a file, no further searching is needed.
+            if (result?.IsFile ?? false)
+                return result;
+
+            // Look for a default document.
+            // Don't append an additional slash if the URL path is "/".
+            // The default document, if found, must be a file, not a directory.
+            if (DefaultDocument != null)
+            {
+                var defaultDocumentPath = urlPath + (urlPath.Length > 1 ? "/" : string.Empty) + DefaultDocument;
+                var defaultDocumentResult = Provider.MapUrlPath(defaultDocumentPath, mimeTypeProvider);
+                if (defaultDocumentResult?.IsFile ?? false)
+                    return defaultDocumentResult;
+            }
+
+            // Try to apply default extension (but not if the URL path is "/",
+            // i.e. the only normalized, non-base URL path that ends in a slash).
+            // When the default extension is applied, the result must be a file.
+            if (DefaultExtension != null && urlPath.Length > 1)
+            {
+                var defaultExtensionResult = Provider.MapUrlPath(urlPath + DefaultExtension, mimeTypeProvider);
+                if (defaultExtensionResult?.IsFile ?? false)
+                    return defaultExtensionResult;
+            }
+
+            return result;
         }
 
         private class Range

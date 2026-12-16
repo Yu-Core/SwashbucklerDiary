@@ -14,6 +14,13 @@ namespace SwashbucklerDiary.Server.Controllers
             Timeout = TimeSpan.FromSeconds(30)
         };
 
+        static readonly string[] unsafeHeaders =
+        [
+            "Host", "Connection", "Content-Length",
+            "TE", "Upgrade", "Proxy-Connection",
+            "Origin"
+        ];
+
         [HttpGet]
         public async Task Proxy()
         {
@@ -80,13 +87,6 @@ namespace SwashbucklerDiary.Server.Controllers
                 await responseMessage.Content.CopyToAsync(response.Body);
             }
         }
-
-        static readonly string[] unsafeHeaders =
-        [
-            "Host", "Connection", "Content-Length",
-            "TE", "Upgrade", "Proxy-Connection",
-            "Origin"
-        ];
 
         private static bool IsUnsafeHeader(string header)
         {

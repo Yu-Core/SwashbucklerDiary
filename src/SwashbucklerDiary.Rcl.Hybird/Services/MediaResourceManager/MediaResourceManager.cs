@@ -42,23 +42,6 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
             return filePath;
         }
 
-        async Task<string> DownloadFileAndCreateTempFileAsync(string url)
-        {
-            string filePath = string.Empty;
-            try
-            {
-                using Stream stream = await _httpClient.GetStreamAsync(url).ConfigureAwait(false);
-                var fileName = Path.GetFileName(url);
-                filePath = await _appFileSystem.CreateTempFileAsync(fileName, stream).ConfigureAwait(false);
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "DownloadFile fail");
-            }
-
-            return filePath;
-        }
-
         public override string? ReplaceDisplayedUrlToRelativeUrl(string? content)
         {
             if (string.IsNullOrEmpty(content))
@@ -67,6 +50,12 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
             }
 
             return content.Replace($"{localFileWebAssetServer.UrlPrefix}/", "");
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
         }
 
         protected override string? RelativeUrlToDisplayedUrl(string? relativePath)
@@ -85,12 +74,6 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
             return relativePath;
         }
 
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
         protected virtual void Dispose(bool disposing)
         {
             if (disposing)
@@ -98,6 +81,23 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
                 _httpClient.Dispose();
                 localFileWebAssetServer.Dispose();
             }
+        }
+
+        async Task<string> DownloadFileAndCreateTempFileAsync(string url)
+        {
+            string filePath = string.Empty;
+            try
+            {
+                using Stream stream = await _httpClient.GetStreamAsync(url).ConfigureAwait(false);
+                var fileName = Path.GetFileName(url);
+                filePath = await _appFileSystem.CreateTempFileAsync(fileName, stream).ConfigureAwait(false);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "DownloadFile fail");
+            }
+
+            return filePath;
         }
     }
 }

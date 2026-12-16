@@ -32,19 +32,19 @@ namespace SwashbucklerDiary.Rcl.Components
         public EventCallback<string> ValueChanged { get; set; }
 
         [Parameter]
-        public List<string> Values { get; set; } = [];
-
-        [Parameter]
         public EventCallback<List<string>> ValuesChanged { get; set; }
-
-        [Parameter]
-        public List<LocationModel> Items { get; set; } = [];
 
         [Parameter]
         public EventCallback<List<LocationModel>> ItemsChanged { get; set; }
 
         [Parameter]
         public bool Multiple { get; set; }
+
+        [Parameter]
+        public List<string> Values { get; set; } = [];
+
+        [Parameter]
+        public List<LocationModel> Items { get; set; } = [];
 
         protected override void OnInitialized()
         {

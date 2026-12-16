@@ -78,6 +78,7 @@ namespace SwashbucklerDiary.Maui
         class OnBackPressedCallback(bool enabled) : AndroidX.Activity.OnBackPressedCallback(enabled)
         {
             private readonly Lazy<INavigateController> _navigateController = new(() => IPlatformApplication.Current!.Services.GetRequiredService<INavigateController>());
+
             private INavigateController NavigateController => _navigateController.Value;
 
             public override void HandleOnBackPressed()

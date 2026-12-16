@@ -1,4 +1,4 @@
-﻿using Masa.Blazor;
+using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.WebUtilities;
 using SwashbucklerDiary.Rcl.Models;
@@ -21,10 +21,13 @@ namespace SwashbucklerDiary.Rcl.Components
         public EventCallback<StringNumber?> ValueChanged { get; set; }
 
         [Parameter]
-        public List<TabListItem> Items { get; set; } = [];
+        public string? QueryParameterKey { get; set; }
 
         [Parameter]
-        public string? QueryParameterKey { get; set; }
+        public List<TabListItem> Items { get; set; } = [];
+
+        private string InternalQueryParameterKey
+            => string.IsNullOrEmpty(QueryParameterKey) ? defaultQueryParameterKey : QueryParameterKey;
 
         protected override async Task OnInitializedAsync()
         {
@@ -43,9 +46,6 @@ namespace SwashbucklerDiary.Rcl.Components
                 UpdateQueryParameter();
             }
         }
-
-        private string InternalQueryParameterKey
-            => string.IsNullOrEmpty(QueryParameterKey) ? defaultQueryParameterKey : QueryParameterKey;
 
         private async Task InitValueAsync()
         {

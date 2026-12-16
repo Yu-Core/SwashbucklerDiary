@@ -1,4 +1,4 @@
-﻿namespace SwashbucklerDiary.Rcl.Services
+namespace SwashbucklerDiary.Rcl.Services
 {
     public class AppLockService : IAppLockService
     {

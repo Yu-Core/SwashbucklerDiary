@@ -7,18 +7,15 @@ namespace SwashbucklerDiary.Rcl.Services
     {
         private readonly IStaticWebAssets _staticWebAssets;
 
-        public Dictionary<string, string> WeatherIcons { get; set; } = [];
-
-        public Dictionary<string, string> MoodIcons { get; set; } = [];
-
-        public Dictionary<AppOperatingSystem, string> AppPlatformIcons { get; set; } = [];
-
-        public List<AchievementModel> Achievements { get; set; } = [];
-
         public GlobalConfiguration(IStaticWebAssets staticWebAssets)
         {
             _staticWebAssets = staticWebAssets;
         }
+
+        public Dictionary<string, string> WeatherIcons { get; set; } = [];
+        public Dictionary<string, string> MoodIcons { get; set; } = [];
+        public Dictionary<AppOperatingSystem, string> AppPlatformIcons { get; set; } = [];
+        public List<AchievementModel> Achievements { get; set; } = [];
 
         public async Task InitializeAsync()
         {

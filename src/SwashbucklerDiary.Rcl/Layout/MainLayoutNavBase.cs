@@ -16,10 +16,10 @@ namespace SwashbucklerDiary.Rcl.Layout
         public string? Culture { get; set; }
 
         [Parameter]
-        public List<NavigationButton> Items { get; set; } = [];
+        public bool IsPermanentPath { get; set; }
 
         [Parameter]
-        public bool IsPermanentPath { get; set; }
+        public List<NavigationButton> Items { get; set; } = [];
 
         public void Dispose()
         {

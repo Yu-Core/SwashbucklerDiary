@@ -27,6 +27,14 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback OnClose { get; set; }
 
+        private ElementReference? OverlayRef => GetOverlayRef(this);
+
+        private int ZIndex
+        {
+            get => GetZIndex(this);
+            set => SetZIndex(this, value);
+        }
+
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -34,49 +42,6 @@ namespace SwashbucklerDiary.Rcl.Components
             AfterShowContent = HandleOnAfterShowContent;
             BeforeShowContent = HandleOnBeforeShowContent;
             NavigateController.AddAboutNavigationAction(HandleAboutNavigationAction);
-        }
-
-        private async Task HandleAboutNavigationAction(NavigationActionContext context)
-        {
-            await InvokeAsync(async () =>
-            {
-                if (!IsActive)
-                    return;
-
-                if (context.Path == context.CurrentPath)
-                {
-                    UpdateZIndexWhenPageHidden();
-                    return;
-                }
-
-                if (context.Path == context.TargetPath)
-                {
-                    await UpdateZIndexWhenPageVisible();
-                }
-            });
-        }
-
-        private void UpdateZIndexWhenPageHidden()
-        {
-            if (ZIndex == HiddenZIndex)
-                return;
-
-            _originalZIndex = ZIndex;
-            ZIndex = HiddenZIndex;
-            StateHasChanged();
-        }
-
-        private async Task UpdateZIndexWhenPageVisible()
-        {
-            if (ZIndex != HiddenZIndex)
-                return;
-
-            ZIndex = _originalZIndex;
-            _originalZIndex = 0;
-
-            await HandleOnBeforeShowContent();
-            StateHasChanged();
-            await HandleOnAfterShowContent(false);
         }
 
         protected override ValueTask DisposeAsyncCore()
@@ -121,18 +86,54 @@ namespace SwashbucklerDiary.Rcl.Components
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_OverlayRef")]
         private static extern ElementReference? GetOverlayRef(MDialog mdialog);
 
-        private ElementReference? OverlayRef => GetOverlayRef(this);
-
 
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ZIndex")]
         private static extern int GetZIndex(MDialog mdialog);
 
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ZIndex")]
         private static extern void SetZIndex(MDialog mdialog, int value);
-        private int ZIndex
+
+        private async Task HandleAboutNavigationAction(NavigationActionContext context)
         {
-            get => GetZIndex(this);
-            set => SetZIndex(this, value);
+            await InvokeAsync(async () =>
+            {
+                if (!IsActive)
+                    return;
+
+                if (context.Path == context.CurrentPath)
+                {
+                    UpdateZIndexWhenPageHidden();
+                    return;
+                }
+
+                if (context.Path == context.TargetPath)
+                {
+                    await UpdateZIndexWhenPageVisible();
+                }
+            });
+        }
+
+        private void UpdateZIndexWhenPageHidden()
+        {
+            if (ZIndex == HiddenZIndex)
+                return;
+
+            _originalZIndex = ZIndex;
+            ZIndex = HiddenZIndex;
+            StateHasChanged();
+        }
+
+        private async Task UpdateZIndexWhenPageVisible()
+        {
+            if (ZIndex != HiddenZIndex)
+                return;
+
+            ZIndex = _originalZIndex;
+            _originalZIndex = 0;
+
+            await HandleOnBeforeShowContent();
+            StateHasChanged();
+            await HandleOnAfterShowContent(false);
         }
 
         private bool Close()

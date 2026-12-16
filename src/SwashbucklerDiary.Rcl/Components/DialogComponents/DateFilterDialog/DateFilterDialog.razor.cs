@@ -20,6 +20,13 @@ namespace SwashbucklerDiary.Rcl.Components
         private DateOnly internalMaxDate;
         private DateOnly previousInternalMaxDate;
 
+        private static readonly Dictionary<string, DateOnly> DefaultDates = new()
+        {
+            { "Nearly a month", DateOnly.FromDateTime(DateTime.Now.AddMonths(-1)) },
+            { "Nearly three months", DateOnly.FromDateTime(DateTime.Now.AddMonths(-3)) },
+            { "Nearly six months", DateOnly.FromDateTime(DateTime.Now.AddMonths(-6)) },
+        };
+
         [Parameter]
         public override bool Visible
         {
@@ -44,13 +51,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Parameter]
         public EventCallback OnReset { get; set; }
-
-        private static readonly Dictionary<string, DateOnly> DefaultDates = new()
-        {
-            { "Nearly a month", DateOnly.FromDateTime(DateTime.Now.AddMonths(-1)) },
-            { "Nearly three months", DateOnly.FromDateTime(DateTime.Now.AddMonths(-3)) },
-            { "Nearly six months", DateOnly.FromDateTime(DateTime.Now.AddMonths(-6)) },
-        };
 
         private StringNumber DefaultDate
         {

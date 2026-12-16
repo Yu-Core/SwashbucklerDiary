@@ -11,13 +11,9 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class AppLockPage
     {
         private bool appLockBiometric;
-
         private string appLockNumberPassword = string.Empty;
-
         private string appLockPatternPassword = string.Empty;
-
         private string appLockNumberPasswordSalt = string.Empty;
-
         private string appLockPatternPasswordSalt = string.Empty;
 
         private StringNumber? tabs;
@@ -36,6 +32,19 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [SupplyParameterFromQuery]
         private string? ReturnUrl { get; set; }
+
+        private bool HasAppLockExcludeBiometric
+            => !string.IsNullOrEmpty(appLockNumberPassword)
+            || !string.IsNullOrEmpty(appLockPatternPassword);
+
+        public async Task HandlePatternLockOnFinish(LockFinishArguments args)
+        {
+            args.IsFail = !PasswordHasher.VerifyPassword(args.Value ?? string.Empty, appLockPatternPassword, appLockPatternPasswordSalt);
+            if (!args.IsFail)
+            {
+                await VerificationSuccessful();
+            }
+        }
 
         protected override async Task OnInitializedAsync()
         {
@@ -73,10 +82,6 @@ namespace SwashbucklerDiary.Rcl.Pages
             appLockPatternPasswordSalt = SettingService.Get(it => it.AppLockPatternPasswordSalt);
         }
 
-        private bool HasAppLockExcludeBiometric
-            => !string.IsNullOrEmpty(appLockNumberPassword)
-            || !string.IsNullOrEmpty(appLockPatternPassword);
-
         private async Task BiometricAuthenticateAsync()
         {
             if (!appLockBiometric)
@@ -112,15 +117,6 @@ namespace SwashbucklerDiary.Rcl.Pages
         private async Task HandleNumberLockOnFinish(LockFinishArguments args)
         {
             args.IsFail = !PasswordHasher.VerifyPassword(args.Value ?? string.Empty, appLockNumberPassword, appLockNumberPasswordSalt); ;
-            if (!args.IsFail)
-            {
-                await VerificationSuccessful();
-            }
-        }
-
-        public async Task HandlePatternLockOnFinish(LockFinishArguments args)
-        {
-            args.IsFail = !PasswordHasher.VerifyPassword(args.Value ?? string.Empty, appLockPatternPassword, appLockPatternPasswordSalt);
             if (!args.IsFail)
             {
                 await VerificationSuccessful();

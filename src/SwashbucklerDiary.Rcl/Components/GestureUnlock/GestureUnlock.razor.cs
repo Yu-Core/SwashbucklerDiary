@@ -26,6 +26,9 @@ namespace SwashbucklerDiary.Rcl.Components
         public string? Title { get; set; }
 
         [Parameter]
+        public EventCallback<LockFinishArguments> OnFinish { get; set; }
+
+        [Parameter]
         public Dictionary<string, object> Options { get; set; } = [];
 
         [Parameter]
@@ -33,9 +36,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Parameter(CaptureUnmatchedValues = true)]
         public virtual IDictionary<string, object> Attributes { get; set; } = new Dictionary<string, object>();
-
-        [Parameter]
-        public EventCallback<LockFinishArguments> OnFinish { get; set; }
 
         [JSInvokable]
         public async Task OnEnd(string[] value)
@@ -74,11 +74,6 @@ namespace SwashbucklerDiary.Rcl.Components
             MasaBlazor.OnThemeChange += HandleOnThemeChange;
         }
 
-        private async void HandleOnThemeChange(Theme theme)
-        {
-            await Render();
-        }
-
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             await base.OnAfterRenderAsync(firstRender);
@@ -98,6 +93,11 @@ namespace SwashbucklerDiary.Rcl.Components
             dotNetObjectReference?.Dispose();
             await jSModule.TryDisposeAsync();
             MasaBlazor.OnThemeChange -= HandleOnThemeChange;
+        }
+
+        private async void HandleOnThemeChange(Theme theme)
+        {
+            await Render();
         }
 
         private async Task Render()

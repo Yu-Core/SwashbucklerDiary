@@ -6,8 +6,10 @@ namespace SwashbucklerDiary.Rcl.Components
     {
         [Parameter]
         public string? Title { get; set; }
+
         [Parameter]
         public string? Text { get; set; }
+
         [Parameter]
         public RenderFragment? ActionsContent { get; set; }
     }

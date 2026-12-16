@@ -8,14 +8,14 @@ namespace SwashbucklerDiary.Rcl.Web.Essentials
     {
         private readonly DotNetObjectReference<object>? _dotNetObjectReference;
 
-        public Theme SystemTheme { get; set; }
-
-        public event Action<Theme>? SystemThemeChanged;
-
         public SystemThemeJSModule(IJSRuntime js) : base(js, "./_content/SwashbucklerDiary.Rcl.Web/js/systemTheme.js")
         {
             _dotNetObjectReference = DotNetObjectReference.Create<object>(this);
         }
+
+        public event Action<Theme>? SystemThemeChanged;
+
+        public Theme SystemTheme { get; set; }
 
         [JSInvokable]
         public void OnSystemThemeChanged(bool isDarkTheme)

@@ -10,6 +10,21 @@ namespace SwashbucklerDiary.Rcl.Essentials
 
         public abstract string CacheDirectory { get; }
 
+        public static string ConvertBytesToReadable(long bytes)
+        {
+            string[] sizes = ["B", "KB", "MB", "GB", "TB"];
+            int i = 0;
+            double size = bytes;
+
+            while (size >= 1024 && i < sizes.Length - 1)
+            {
+                size /= 1024;
+                i++;
+            }
+
+            return $"{size.ToString("0.#")} {sizes[i]}";
+        }
+
         public virtual Task SyncFS()
         {
             return Task.CompletedTask;
@@ -66,32 +81,6 @@ namespace SwashbucklerDiary.Rcl.Essentials
             await CopyStreamToFileAsync(sourceStream, destinationPath, bufferSize);
         }
 
-        /// <summary>
-        /// 异步复制流到文件（可自定义缓冲区）。
-        /// </summary>
-        private async Task CopyStreamToFileAsync(Stream sourceStream, string destinationPath, int bufferSize = 131072)
-        {
-            if (sourceStream == null)
-                throw new ArgumentNullException(nameof(sourceStream));
-
-            if (string.IsNullOrWhiteSpace(destinationPath))
-                throw new ArgumentException("目标文件路径不能为空。", nameof(destinationPath));
-
-            string? destDir = Path.GetDirectoryName(destinationPath);
-            if (!string.IsNullOrEmpty(destDir) && !Directory.Exists(destDir))
-                Directory.CreateDirectory(destDir);
-
-            using FileStream destinationStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize, useAsync: true);
-            await sourceStream.CopyToAsync(destinationStream, bufferSize);
-        }
-
-        private static int GetOptimalBufferSize(long fileSize)
-        {
-            if (fileSize < 10 * 1024 * 1024) return 64 * 1024;      // <10MB → 64KB
-            if (fileSize < 100 * 1024 * 1024) return 256 * 1024;    // 10~100MB → 256KB
-            return 1 * 1024 * 1024;                                 // >100MB → 1MB
-        }
-
         public async Task ClearFolderAsync(string targetDirectory, List<string>? excludeFiles = null)
         {
             if (!Directory.Exists(targetDirectory)) return;
@@ -119,34 +108,6 @@ namespace SwashbucklerDiary.Rcl.Essentials
             }).ConfigureAwait(false);
         }
 
-        private static void ClearDirectoryInternal(string directory, HashSet<string> excludePaths)
-        {
-            // 处理文件
-            foreach (var file in Directory.GetFiles(directory))
-            {
-                string absolutePath = Path.GetFullPath(file);
-                if (excludePaths.Contains(absolutePath))
-                    continue;
-
-                try { File.Delete(absolutePath); }
-                catch { }
-            }
-
-            // 递归处理子目录
-            foreach (var subDir in Directory.GetDirectories(directory))
-            {
-                string absolutePath = Path.GetFullPath(subDir);
-
-                // 检查是否在排除列表中
-                if (excludePaths.Contains(absolutePath))
-                    continue;
-
-                ClearDirectoryInternal(absolutePath, excludePaths);
-                try { Directory.Delete(subDir); }
-                catch { }
-            }
-        }
-
         public async Task<long> GetFolderSize(string path)
         {
             if (!Directory.Exists(path))
@@ -167,15 +128,6 @@ namespace SwashbucklerDiary.Rcl.Essentials
             }).ConfigureAwait(false);
 
             return total;
-        }
-
-        private static void CreateFileDirectory(string filePath)
-        {
-            string? directoryPath = Path.GetDirectoryName(filePath);
-            if (!Directory.Exists(directoryPath))
-            {
-                Directory.CreateDirectory(directoryPath!);
-            }
         }
 
         public void FileMove(string sourceFilePath, string targetFilePath, bool overwrite = false)
@@ -243,21 +195,6 @@ namespace SwashbucklerDiary.Rcl.Essentials
             return ConvertBytesToReadable(fileSizeInBytes);
         }
 
-        public static string ConvertBytesToReadable(long bytes)
-        {
-            string[] sizes = ["B", "KB", "MB", "GB", "TB"];
-            int i = 0;
-            double size = bytes;
-
-            while (size >= 1024 && i < sizes.Length - 1)
-            {
-                size /= 1024;
-                i++;
-            }
-
-            return $"{size.ToString("0.#")} {sizes[i]}";
-        }
-
         protected string CreateTempFilePath(string fileName)
         {
             // 在缓存目录下创建一个唯一的子目录
@@ -266,6 +203,69 @@ namespace SwashbucklerDiary.Rcl.Essentials
 
             // 拼接最终路径
             return Path.Combine(uniqueDir, fileName);
+        }
+
+        private static int GetOptimalBufferSize(long fileSize)
+        {
+            if (fileSize < 10 * 1024 * 1024) return 64 * 1024;      // <10MB → 64KB
+            if (fileSize < 100 * 1024 * 1024) return 256 * 1024;    // 10~100MB → 256KB
+            return 1 * 1024 * 1024;                                 // >100MB → 1MB
+        }
+
+        private static void ClearDirectoryInternal(string directory, HashSet<string> excludePaths)
+        {
+            // 处理文件
+            foreach (var file in Directory.GetFiles(directory))
+            {
+                string absolutePath = Path.GetFullPath(file);
+                if (excludePaths.Contains(absolutePath))
+                    continue;
+
+                try { File.Delete(absolutePath); }
+                catch { }
+            }
+
+            // 递归处理子目录
+            foreach (var subDir in Directory.GetDirectories(directory))
+            {
+                string absolutePath = Path.GetFullPath(subDir);
+
+                // 检查是否在排除列表中
+                if (excludePaths.Contains(absolutePath))
+                    continue;
+
+                ClearDirectoryInternal(absolutePath, excludePaths);
+                try { Directory.Delete(subDir); }
+                catch { }
+            }
+        }
+
+        private static void CreateFileDirectory(string filePath)
+        {
+            string? directoryPath = Path.GetDirectoryName(filePath);
+            if (!Directory.Exists(directoryPath))
+            {
+                Directory.CreateDirectory(directoryPath!);
+            }
+        }
+
+        /// <summary>
+        /// 异步复制流到文件（可自定义缓冲区）。
+        /// </summary>
+        private async Task CopyStreamToFileAsync(Stream sourceStream, string destinationPath, int bufferSize = 131072)
+        {
+            if (sourceStream == null)
+                throw new ArgumentNullException(nameof(sourceStream));
+
+            if (string.IsNullOrWhiteSpace(destinationPath))
+                throw new ArgumentException("目标文件路径不能为空。", nameof(destinationPath));
+
+            string? destDir = Path.GetDirectoryName(destinationPath);
+            if (!string.IsNullOrEmpty(destDir) && !Directory.Exists(destDir))
+                Directory.CreateDirectory(destDir);
+
+            using FileStream destinationStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize, useAsync: true);
+            await sourceStream.CopyToAsync(destinationStream, bufferSize);
         }
     }
 }

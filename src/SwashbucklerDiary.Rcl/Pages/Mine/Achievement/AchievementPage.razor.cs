@@ -1,4 +1,4 @@
-﻿using SwashbucklerDiary.Rcl.Components;
+using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Shared;
 using System.Linq.Expressions;
 
@@ -7,13 +7,9 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class AchievementPage : ImportantComponentBase
     {
         private string? search;
-
         private bool showSearch;
-
         private List<AchievementModel> allAchievements = [];
-
         private List<AchievementModel> _achievements = [];
-
         private Dictionary<string, string> statisticalData = new();
 
         protected override async Task OnAfterRenderAsync(bool firstRender)

@@ -23,24 +23,6 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public EventCallback OnClose { get; set; }
 
-        private Task BeforeShowAddTable()
-        {
-            rows = defaultRows;
-            cols = defaultCols;
-            return Task.CompletedTask;
-        }
-
-        private async Task HandleOnOK()
-        {
-            await InternalVisibleChanged(false);
-            var md = CreateTableMd(rows, cols);
-
-            if (OnOK.HasDelegate)
-            {
-                await OnOK.InvokeAsync(md);
-            }
-        }
-
         private static string CreateTableMd(int rows, int cols)
         {
             // 生成表格
@@ -72,6 +54,24 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             return $"\n{markdownTable}\n\n";
+        }
+
+        private Task BeforeShowAddTable()
+        {
+            rows = defaultRows;
+            cols = defaultCols;
+            return Task.CompletedTask;
+        }
+
+        private async Task HandleOnOK()
+        {
+            await InternalVisibleChanged(false);
+            var md = CreateTableMd(rows, cols);
+
+            if (OnOK.HasDelegate)
+            {
+                await OnOK.InvokeAsync(md);
+            }
         }
     }
 }

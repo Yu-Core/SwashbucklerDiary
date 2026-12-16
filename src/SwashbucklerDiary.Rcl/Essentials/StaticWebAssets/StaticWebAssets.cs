@@ -31,6 +31,7 @@ namespace SwashbucklerDiary.Rcl.Essentials
             => ReadTextAsyncCore(NormalizePath(relativePath));
 
         protected abstract Task<T> ReadJsonAsyncCore<T>(string relativePath, JsonSerializerOptions options);
+
         protected abstract Task<string> ReadTextAsyncCore(string relativePath);
 
         private static string NormalizePath(string filename) =>

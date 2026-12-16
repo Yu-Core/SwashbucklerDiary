@@ -8,9 +8,7 @@ namespace SwashbucklerDiary.Rcl.Pages
     public partial class LocationPage : ImportantComponentBase
     {
         bool showAdd;
-
         List<LocationModel> locations = [];
-
         private Dictionary<string, string> statisticalData = new();
 
         [Inject]

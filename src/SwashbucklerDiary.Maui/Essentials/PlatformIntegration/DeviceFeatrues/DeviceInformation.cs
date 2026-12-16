@@ -16,6 +16,7 @@ namespace SwashbucklerDiary.Maui.Essentials
 #else
            = new UnknownAppPlatform();
 #endif
+
         public string DeviceName => DeviceInfo.Current.Name;
 
 #if WINDOWS

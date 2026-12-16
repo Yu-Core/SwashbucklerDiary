@@ -13,14 +13,24 @@ namespace SwashbucklerDiary.WebAssembly.Essentials
 
         Dictionary<string, List<string>> versionTrail = null!;
 
-        string LastInstalledVersion => versionTrail[versionsKey]?.LastOrDefault() ?? string.Empty;
-
-        string LastInstalledBuild => versionTrail[buildsKey]?.LastOrDefault() ?? string.Empty;
-
         public VersionTracking(IJSRuntime jSRuntime)
         {
             _jSRuntime = jSRuntime;
         }
+
+        public bool IsFirstLaunchEver { get; private set; }
+        public bool IsFirstLaunchForCurrentVersion { get; private set; }
+        public bool IsFirstLaunchForCurrentBuild { get; private set; }
+        public string CurrentVersion => PlatformIntegration.VersionString;
+        public string CurrentBuild => PlatformIntegration.BuildString;
+        public string? PreviousVersion => GetPrevious(versionsKey);
+        public string? PreviousBuild => GetPrevious(buildsKey);
+        public string? FirstInstalledVersion => versionTrail[versionsKey].FirstOrDefault();
+        public string? FirstInstalledBuild => versionTrail[buildsKey].FirstOrDefault();
+        public IReadOnlyList<string> VersionHistory => versionTrail[versionsKey].ToArray();
+        public IReadOnlyList<string> BuildHistory => versionTrail[buildsKey].ToArray();
+        string LastInstalledVersion => versionTrail[versionsKey]?.LastOrDefault() ?? string.Empty;
+        string LastInstalledBuild => versionTrail[buildsKey]?.LastOrDefault() ?? string.Empty;
 
         public async Task Track()
         {
@@ -28,6 +38,33 @@ namespace SwashbucklerDiary.WebAssembly.Essentials
                 return;
 
             await InitVersionTracking();
+        }
+
+        public bool IsFirstLaunchForVersion(string version)
+            => CurrentVersion == version && IsFirstLaunchForCurrentVersion;
+
+        public bool IsFirstLaunchForBuild(string build)
+            => CurrentBuild == build && IsFirstLaunchForCurrentBuild;
+
+        public string GetStatus()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine();
+            sb.AppendLine("VersionTracking");
+            sb.AppendLine($"  IsFirstLaunchEver:              {IsFirstLaunchEver}");
+            sb.AppendLine($"  IsFirstLaunchForCurrentVersion: {IsFirstLaunchForCurrentVersion}");
+            sb.AppendLine($"  IsFirstLaunchForCurrentBuild:   {IsFirstLaunchForCurrentBuild}");
+            sb.AppendLine();
+            sb.AppendLine($"  CurrentVersion:                 {CurrentVersion}");
+            sb.AppendLine($"  PreviousVersion:                {PreviousVersion}");
+            sb.AppendLine($"  FirstInstalledVersion:          {FirstInstalledVersion}");
+            sb.AppendLine($"  VersionHistory:                 [{string.Join(", ", VersionHistory)}]");
+            sb.AppendLine();
+            sb.AppendLine($"  CurrentBuild:                   {CurrentBuild}");
+            sb.AppendLine($"  PreviousBuild:                  {PreviousBuild}");
+            sb.AppendLine($"  FirstInstalledBuild:            {FirstInstalledBuild}");
+            sb.AppendLine($"  BuildHistory:                   [{string.Join(", ", BuildHistory)}]");
+            return sb.ToString();
         }
 
         /// <summary>
@@ -89,55 +126,6 @@ namespace SwashbucklerDiary.WebAssembly.Essentials
                 await WriteHistory(versionsKey, versionTrail[versionsKey]);
                 await WriteHistory(buildsKey, versionTrail[buildsKey]);
             }
-        }
-
-        public bool IsFirstLaunchEver { get; private set; }
-
-        public bool IsFirstLaunchForCurrentVersion { get; private set; }
-
-        public bool IsFirstLaunchForCurrentBuild { get; private set; }
-
-        public string CurrentVersion => PlatformIntegration.VersionString;
-
-        public string CurrentBuild => PlatformIntegration.BuildString;
-
-        public string? PreviousVersion => GetPrevious(versionsKey);
-
-        public string? PreviousBuild => GetPrevious(buildsKey);
-
-        public string? FirstInstalledVersion => versionTrail[versionsKey].FirstOrDefault();
-
-        public string? FirstInstalledBuild => versionTrail[buildsKey].FirstOrDefault();
-
-        public IReadOnlyList<string> VersionHistory => versionTrail[versionsKey].ToArray();
-
-        public IReadOnlyList<string> BuildHistory => versionTrail[buildsKey].ToArray();
-
-        public bool IsFirstLaunchForVersion(string version)
-            => CurrentVersion == version && IsFirstLaunchForCurrentVersion;
-
-        public bool IsFirstLaunchForBuild(string build)
-            => CurrentBuild == build && IsFirstLaunchForCurrentBuild;
-
-        public string GetStatus()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine();
-            sb.AppendLine("VersionTracking");
-            sb.AppendLine($"  IsFirstLaunchEver:              {IsFirstLaunchEver}");
-            sb.AppendLine($"  IsFirstLaunchForCurrentVersion: {IsFirstLaunchForCurrentVersion}");
-            sb.AppendLine($"  IsFirstLaunchForCurrentBuild:   {IsFirstLaunchForCurrentBuild}");
-            sb.AppendLine();
-            sb.AppendLine($"  CurrentVersion:                 {CurrentVersion}");
-            sb.AppendLine($"  PreviousVersion:                {PreviousVersion}");
-            sb.AppendLine($"  FirstInstalledVersion:          {FirstInstalledVersion}");
-            sb.AppendLine($"  VersionHistory:                 [{string.Join(", ", VersionHistory)}]");
-            sb.AppendLine();
-            sb.AppendLine($"  CurrentBuild:                   {CurrentBuild}");
-            sb.AppendLine($"  PreviousBuild:                  {PreviousBuild}");
-            sb.AppendLine($"  FirstInstalledBuild:            {FirstInstalledBuild}");
-            sb.AppendLine($"  BuildHistory:                   [{string.Join(", ", BuildHistory)}]");
-            return sb.ToString();
         }
 
         async ValueTask<string[]> ReadHistory(string key)

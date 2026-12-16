@@ -14,73 +14,41 @@ namespace SwashbucklerDiary.Rcl.Pages
 {
     public partial class ReadPage : ImportantComponentBase
     {
-        private bool showDelete;
-
-        private bool showMenu;
-
-        private bool showShare;
-
-        private bool showExport;
-
-        private bool enableMarkdown;
-
-        private bool showSetPrivacy;
-
-        private bool showHighlightSearch;
-
-        private bool showMobileOutline = false;
-
-        private bool showReferencedSituation;
-
-        private bool showOtherInfo;
-
-        private bool showTagUsedSituation;
-
-        private bool privacyMode;
-
-        private bool firstLineIndent;
-
-        private bool taskListLineThrough;
-
-        private bool outline;
-
-        private bool rightOutline;
-
-        private bool imageLazy;
-
-        private bool afterFirstQuery;
-
-        private bool highlightSearchAutofocus = true;
-
         private readonly string scrollContainerId = $"scroll-container-{Guid.NewGuid():N}";
-
-        private string? search;
-
-        private string scrollContainerSelector = string.Empty;
-
-        private string? urlScheme;
-
-        private string? diaryTimeFormat;
-
-        private int wordCount = 0;
-
-        private Guid? defaultTemplateId;
-
-        private DiaryModel diary = new();
-
-        private MarkdownPreview? markdownPreview;
-
-        private ElementReference outlineElement;
-
-        private List<EntryListItem> menuItems = [];
-
-        private List<EntryListItem> shareItems = [];
-
-        private List<DiaryModel> exportDiaries = [];
-
         private readonly string highlightSearchContainerClass = $"search-{Guid.NewGuid():N}";
-
         private readonly string screenshotClass = $"screenshot-{Guid.NewGuid():N}";
+
+        private bool showDelete;
+        private bool showMenu;
+        private bool showShare;
+        private bool showExport;
+        private bool enableMarkdown;
+        private bool showSetPrivacy;
+        private bool showHighlightSearch;
+        private bool showMobileOutline = false;
+        private bool showReferencedSituation;
+        private bool showOtherInfo;
+        private bool showTagUsedSituation;
+        private bool privacyMode;
+        private bool firstLineIndent;
+        private bool taskListLineThrough;
+        private bool outline;
+        private bool rightOutline;
+        private bool imageLazy;
+        private bool afterFirstQuery;
+        private bool highlightSearchAutofocus = true;
+        private string? search;
+        private string scrollContainerSelector = string.Empty;
+        private string? urlScheme;
+        private string? diaryTimeFormat;
+        private int wordCount = 0;
+        private Guid? defaultTemplateId;
+        private DiaryModel diary = new();
+        private MarkdownPreview? markdownPreview;
+        private ElementReference outlineElement;
+        private List<EntryListItem> menuItems = [];
+        private List<EntryListItem> shareItems = [];
+        private List<DiaryModel> exportDiaries = [];
 
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
@@ -102,6 +70,21 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [SupplyParameterFromQuery]
         public string? Query { get; set; }
+
+        private List<TagModel> Tags => diary.Tags ?? [];
+        private TagModel? SelectedTag { get; set; }
+        private bool IsTop => diary.Top;
+        private bool IsPrivate => privacyMode;
+        private bool ShowTitle => !string.IsNullOrEmpty(diary.Title);
+        private bool ShowWeather => !string.IsNullOrEmpty(diary.Weather);
+        private bool ShowMood => !string.IsNullOrEmpty(diary.Mood);
+        private bool ShowLocation => !string.IsNullOrEmpty(diary.Location);
+        private bool ShowAppBar => !showHighlightSearch;
+        private string? WeatherIcon => GlobalConfiguration.GetWeatherIcon(diary.Weather!);
+        private string? MoodIcon => GlobalConfiguration.GetMoodIcon(diary.Mood!);
+        private string? WeatherText => I18n.T(diary.Weather);
+        private string? MoodText => I18n.T(diary.Mood);
+        private string? LocationText => diary.Location;
 
         protected override void OnInitialized()
         {
@@ -189,34 +172,6 @@ namespace SwashbucklerDiary.Rcl.Pages
 
             privacyMode = SettingService.GetTemp(s => s.PrivacyMode);
         }
-
-        private List<TagModel> Tags => diary.Tags ?? [];
-
-        private TagModel? SelectedTag { get; set; }
-
-        private bool IsTop => diary.Top;
-
-        private bool IsPrivate => privacyMode;
-
-        private bool ShowTitle => !string.IsNullOrEmpty(diary.Title);
-
-        private bool ShowWeather => !string.IsNullOrEmpty(diary.Weather);
-
-        private bool ShowMood => !string.IsNullOrEmpty(diary.Mood);
-
-        private bool ShowLocation => !string.IsNullOrEmpty(diary.Location);
-
-        private bool ShowAppBar => !showHighlightSearch;
-
-        private string? WeatherIcon => GlobalConfiguration.GetWeatherIcon(diary.Weather!);
-
-        private string? MoodIcon => GlobalConfiguration.GetMoodIcon(diary.Mood!);
-
-        private string? WeatherText => I18n.T(diary.Weather);
-
-        private string? MoodText => I18n.T(diary.Mood);
-
-        private string? LocationText => diary.Location;
 
         private string TopText() => IsTop ? "Cancel top" : "Top";
 

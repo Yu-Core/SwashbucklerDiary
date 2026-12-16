@@ -10,37 +10,18 @@ namespace SwashbucklerDiary.Rcl.Services
 {
     public class LANReceiverService : ILANReceiverService
     {
-        public event Action? ReceiveStart;
-        public event Action? ReceiveAborted;
-        public event Action? ReceiveCanceled;
-        public event Action<string>? ReceiveCompleted;
-        public event Action<SocketException>? ConnectFailed;
-
-        private IPAddress? _multicastAddress; // UDP组播地址
-
-        private int _multicastPort; // UDP组播端口
-
-        private int _tcpPort; //TCP端口
-
-        private UdpClient? udpClient;
-
-        private TcpListener? tcpListener;
-
-        private LANDeviceInfo? lanDeviceInfo;
-
-        private CancellationTokenSource? udpClientCTS;
-
-        private CancellationTokenSource? tcpClientCTS;
-
         private readonly ILogger<LANReceiverService> _logger;
-
         private readonly IPlatformIntegration _platformIntegration;
-
         private readonly IAppFileSystem _appFileSystem;
 
-        public bool IsMulticasting => udpClientCTS is not null && !udpClientCTS.IsCancellationRequested;
-
-        public bool IsReceiving => tcpClientCTS is not null && !tcpClientCTS.IsCancellationRequested;
+        private IPAddress? _multicastAddress; // UDP组播地址
+        private int _multicastPort; // UDP组播端口
+        private int _tcpPort; //TCP端口
+        private UdpClient? udpClient;
+        private TcpListener? tcpListener;
+        private LANDeviceInfo? lanDeviceInfo;
+        private CancellationTokenSource? udpClientCTS;
+        private CancellationTokenSource? tcpClientCTS;
 
         public LANReceiverService(
             IPlatformIntegration platformIntegration,
@@ -51,6 +32,9 @@ namespace SwashbucklerDiary.Rcl.Services
             _logger = logger;
             _appFileSystem = appFileSystem;
         }
+
+        public bool IsMulticasting => udpClientCTS is not null && !udpClientCTS.IsCancellationRequested;
+        public bool IsReceiving => tcpClientCTS is not null && !tcpClientCTS.IsCancellationRequested;
 
         public void Dispose()
         {
@@ -89,6 +73,30 @@ namespace SwashbucklerDiary.Rcl.Services
 
             Receive(progress);
             Multicast();
+        }
+
+        public LANDeviceInfo GetLocalLANDeviceInfo()
+        {
+            string deviceName = _platformIntegration.DeviceName;
+            string ipAddress = LANHelper.GetLocalIPv4Address();
+            var devicePlatform = _platformIntegration.CurrentPlatform.OS;
+
+            return new()
+            {
+                DeviceName = deviceName,
+                IPAddress = ipAddress,
+                DevicePlatform = devicePlatform
+            };
+        }
+
+        public void CancelMulticast()
+        {
+            udpClientCTS?.Cancel();
+        }
+
+        public void CancelReceive()
+        {
+            tcpClientCTS?.Cancel();
         }
 
         private void Multicast()
@@ -246,29 +254,10 @@ namespace SwashbucklerDiary.Rcl.Services
                 }
             });
         }
-
-        public LANDeviceInfo GetLocalLANDeviceInfo()
-        {
-            string deviceName = _platformIntegration.DeviceName;
-            string ipAddress = LANHelper.GetLocalIPv4Address();
-            var devicePlatform = _platformIntegration.CurrentPlatform.OS;
-
-            return new()
-            {
-                DeviceName = deviceName,
-                IPAddress = ipAddress,
-                DevicePlatform = devicePlatform
-            };
-        }
-
-        public void CancelMulticast()
-        {
-            udpClientCTS?.Cancel();
-        }
-
-        public void CancelReceive()
-        {
-            tcpClientCTS?.Cancel();
-        }
+        public event Action? ReceiveStart;
+        public event Action? ReceiveAborted;
+        public event Action? ReceiveCanceled;
+        public event Action<string>? ReceiveCompleted;
+        public event Action<SocketException>? ConnectFailed;
     }
 }

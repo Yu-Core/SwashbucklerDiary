@@ -11,6 +11,15 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public string? Format { get; set; }
 
+        public void Dispose()
+        {
+            cts?.Cancel();
+            cts?.Dispose();
+            timer?.Dispose();
+
+            GC.SuppressFinalize(this);
+        }
+
         protected override void OnInitialized()
         {
             base.OnInitialized();
@@ -38,15 +47,6 @@ namespace SwashbucklerDiary.Rcl.Components
                     // 正常取消，无需处理
                 }
             });
-        }
-
-        public void Dispose()
-        {
-            cts?.Cancel();
-            cts?.Dispose();
-            timer?.Dispose();
-
-            GC.SuppressFinalize(this);
         }
     }
 }
