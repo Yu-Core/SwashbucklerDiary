@@ -423,7 +423,6 @@
   "After opening the application, directly enter the editing page": "بعد فتح التطبيق، الدخول مباشرة إلى صفحة التحرير",
   "Set as default template": "تعيين كقالب افتراضي",
   "Cancel default template": "إلغاء القالب الافتراضي",
-  "Default": "افتراضي",
   "Only effective when no default template is set": "فعال فقط عندما لا يكون هناك قالب افتراضي محدد",
   "Copy detailed information": "نسخ المعلومات التفصيلية",
   "Default template": "القالب الافتراضي",

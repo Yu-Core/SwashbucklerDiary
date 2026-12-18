@@ -423,7 +423,6 @@
   "After opening the application, directly enter the editing page": "앱을 열면 바로 편집 페이지로 이동",
   "Set as default template": "기본 템플릿으로 설정",
   "Cancel default template": "기본 템플릿 취소",
-  "Default": "기본",
   "Only effective when no default template is set": "기본 템플릿이 설정되지 않은 경우에만 유효",
   "Copy detailed information": "상세 정보 복사",
   "Default template": "기본 템플릿",

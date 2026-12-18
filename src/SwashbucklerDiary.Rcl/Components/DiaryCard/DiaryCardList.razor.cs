@@ -132,11 +132,11 @@ namespace SwashbucklerDiary.Rcl.Components
         protected override List<SortOption<DiaryModel>> GetSortOptionList()
         {
             var sortOptions = base.GetSortOptionList();
-            sortOptions.Add(new(it => it.Top, true));
+            sortOptions.Insert(0, new(it => it.Top, true));
             if (Template)
             {
                 var defaultTemplateId = options.DefaultTemplateId;
-                sortOptions.Add(new(it => it.Template && defaultTemplateId == it.Id, true));
+                sortOptions.Insert(1, new(it => it.Template && defaultTemplateId == it.Id, true));
             }
 
             return sortOptions;
@@ -154,8 +154,8 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             SelectedItem.Top = !SelectedItem.Top;
             SelectedItem.UpdateTime = DateTime.Now;
-            await InvokeAsync(StateHasChanged);
             await DiaryService.UpdateAsync(SelectedItem, it => new { it.Top, it.UpdateTime });
+            await InternalRefreshDataAsync();
         }
 
         private void Delete()

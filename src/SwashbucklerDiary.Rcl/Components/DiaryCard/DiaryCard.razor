@@ -41,11 +41,20 @@
                         </MIcon>
                     }
 
-                    @if (DiaryCardListOptions.Template && Value.Template && Value.Id == DiaryCardListOptions.DefaultTemplateId)
+                    @if (Value.Template)
                     {
-                        <MChip Small>
-                            @I18n.T("Defalut")
-                        </MChip>
+                        @if (DiaryCardListOptions.Template && Value.Id == DiaryCardListOptions.DefaultTemplateId)
+                        {
+                            <MChip Class="me-2" Small>
+                                @I18n.T("Default template")
+                            </MChip>
+                        }
+                        else
+                        {
+                            <MChip Class="me-2" Small>
+                                @I18n.T("Template")
+                            </MChip>
+                        }
                     }
                 </div>
             </div>
@@ -54,11 +63,6 @@
             @if (Value.Top)
             {
                 <MIcon Style="width:36px;">keep</MIcon>
-            }
-
-            @if (Value.Template)
-            {
-                <MIcon Style="width:36px;">space_dashboard</MIcon>
             }
 
             <MButton @attributes="activatorAttributes"

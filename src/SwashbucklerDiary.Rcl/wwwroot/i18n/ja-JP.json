@@ -423,7 +423,6 @@
   "After opening the application, directly enter the editing page": "アプリを開いた後、直接編集ページに入る",
   "Set as default template": "デフォルトのテンプレートとして設定",
   "Cancel default template": "デフォルトテンプレートをキャンセル",
-  "Default": "デフォルト",
   "Only effective when no default template is set": "デフォルトテンプレートが設定されていない場合のみ有効",
   "Copy detailed information": "詳細情報をコピー",
   "Default template": "デフォルトテンプレート",
