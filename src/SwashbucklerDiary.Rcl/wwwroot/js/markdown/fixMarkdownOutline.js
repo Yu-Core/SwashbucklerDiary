@@ -21,7 +21,7 @@ function scrollToTargetItem(previewElement, element) {
         return;
     }
 
-    const targetElement = previewElement.querySelector('#' + targetId);
+    const targetElement = previewElement.querySelector('#' + CSS.escape(targetId));
     if (targetElement) {
         setTimeout(() => {
             targetElement.scrollIntoView({ behavior: "smooth" });
