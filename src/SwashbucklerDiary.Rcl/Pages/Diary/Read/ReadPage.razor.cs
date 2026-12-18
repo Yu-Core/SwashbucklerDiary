@@ -319,7 +319,7 @@ namespace SwashbucklerDiary.Rcl.Pages
         private async Task CopyReference()
         {
             // NavigationManager.Uri may not contain hash
-            var hash = await JS.EvaluateJavascript<string>("window.location.hash");
+            var hash = await JS.EvaluateJavascript<string>("decodeURIComponent(window.location.hash)");
             var text = diary.GetReferenceText(I18n, urlScheme, hash);
             await PlatformIntegration.SetClipboardAsync(text);
             await AlertService.SuccessAsync(I18n.T("Copy successfully"));
@@ -328,7 +328,7 @@ namespace SwashbucklerDiary.Rcl.Pages
         private async Task CopyExternalLink()
         {
             string text;
-            var hash = await JS.EvaluateJavascript<string>("window.location.hash");
+            var hash = await JS.EvaluateJavascript<string>("decodeURIComponent(window.location.hash)");
             if (PlatformIntegration.CurrentPlatform.OS == AppOperatingSystem.Browser)
             {
                 text = NavigationManager.ToAbsoluteUri($"read/{Id}{hash}").ToString();

@@ -2,7 +2,7 @@ import { fixOutineClick, fixMobileOutlientClick } from '../../js/markdown/fixMar
 
 function after(dotNetCallbackRef, element, options) {
     handleToolbar(dotNetCallbackRef, element);
-    renderOutline(element, options.outlineElement);
+    renderOutline(dotNetCallbackRef, element, options.outlineElement);
     if (options.copyCutPatch) {
         fixCopyCut(dotNetCallbackRef, element);
     }
@@ -105,7 +105,7 @@ function insertMiddleElement(parent, destination) {
     parent.appendChild(destination);
 }
 
-function renderOutline(element, outlineElement) {
+function renderOutline(dotNetCallbackRef, element, outlineElement) {
     if (!element || !outlineElement || !element.Vditor) {
         return;
     }
@@ -113,10 +113,10 @@ function renderOutline(element, outlineElement) {
     const vditor = element.Vditor.vditor;
     const contentElement = vditor[vditor.currentMode].element;
     Vditor.outlineRender(contentElement, outlineElement, vditor);
-    fixOutineClick(outlineElement.firstElementChild, contentElement);
+    fixOutineClick(dotNetCallbackRef, outlineElement.firstElementChild, contentElement);
 }
 
-function renderMobileOutline(element, outlineElement) {
+function renderMobileOutline(dotNetCallbackRef, element, outlineElement) {
     if (!element || !outlineElement || !element.Vditor) {
         return;
     }
@@ -124,7 +124,7 @@ function renderMobileOutline(element, outlineElement) {
     const vditor = element.Vditor.vditor;
     const contentElement = vditor[vditor.currentMode].element;
     Vditor.outlineRender(contentElement, outlineElement, vditor);
-    fixMobileOutlientClick(outlineElement.firstElementChild, contentElement);
+    fixMobileOutlientClick(dotNetCallbackRef, outlineElement.firstElementChild, contentElement);
 }
 
 function fixCopyCut(dotNetCallbackRef, element) {

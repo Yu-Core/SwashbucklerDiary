@@ -30,14 +30,14 @@ namespace SwashbucklerDiary.Rcl.Components
             await base.InvokeVoidAsync("upload", element, inputFileElement);
         }
 
-        public async Task RenderOutline(ElementReference element, ElementReference? outlineElement)
+        public async Task RenderOutline(DotNetObjectReference<object> dotNetObjectReference, ElementReference element, ElementReference? outlineElement)
         {
-            await base.InvokeVoidAsync("renderOutline", [element, outlineElement]);
+            await base.InvokeVoidAsync("renderOutline", [dotNetObjectReference, element, outlineElement]);
         }
 
-        public async Task RenderMobileOutline(ElementReference element, ElementReference? outlineElement)
+        public async Task RenderMobileOutline(DotNetObjectReference<object> dotNetObjectReference, ElementReference element, ElementReference? outlineElement)
         {
-            await base.InvokeVoidAsync("renderMobileOutline", [element, outlineElement]);
+            await base.InvokeVoidAsync("renderMobileOutline", [dotNetObjectReference, element, outlineElement]);
         }
 
         public ValueTask<TooltipInfo[]?> GetTooltipInfos(ElementReference element)

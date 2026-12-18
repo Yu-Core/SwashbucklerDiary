@@ -15,10 +15,5 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             await InvokeVoidAsync("afterMarkdown", [dotNetObjectReference, element, options]);
         }
-
-        public async Task RenderOutline(ElementReference? element, ElementReference? outlineElement)
-        {
-            await InvokeVoidAsync("renderOutline", [element, outlineElement]);
-        }
     }
 }

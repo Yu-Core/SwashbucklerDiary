@@ -1,4 +1,4 @@
-import { fixOutineClick } from '../../js/markdown/fixMarkdownOutline.js'
+import { fixOutineClick, scrollToId } from '../../js/markdown/fixMarkdownOutline.js'
 
 // Store event listeners to prevent duplicates
 const eventListeners = new WeakMap();
@@ -18,8 +18,8 @@ function preview(dotNetCallbackRef, previewElement, text, options, optimize) {
         after: () => {
             processMediaElements(previewElement);
             if (optimize) {
-                handleUrlHash();
-                fixToc(previewElement);
+                handleUrlHash(dotNetCallbackRef, previewElement);
+                fixToc(dotNetCallbackRef, previewElement);
                 fixAnchorLinkNavigate(dotNetCallbackRef, previewElement);
             }
 
@@ -48,8 +48,8 @@ async function md2htmlPreview(dotNetCallbackRef, previewElement, text, options, 
 
     processMediaElements(previewElement);
     if (patch) {
-        handleUrlHash();
-        fixToc(previewElement);
+        handleUrlHash(dotNetCallbackRef, previewElement);
+        fixToc(dotNetCallbackRef, previewElement);
         fixAnchorLinkNavigate(dotNetCallbackRef, previewElement);
     }
 
@@ -113,18 +113,14 @@ function processIframes(element) {
     });
 }
 
-function handleUrlHash() {
+function handleUrlHash(dotNetCallbackRef, element) {
     if (!location.hash) return;
 
-    const anchor = decodeURIComponent(location.hash.substring(1));
-    const targetElement = document.getElementById(anchor);
-    if (targetElement) {
-        targetElement.scrollIntoView({ behavior: "smooth" });
-    }
+    scrollToId(dotNetCallbackRef, element, location.hash.slice(1));
 }
 
-function fixToc(previewElement) {
-    fixOutineClick(previewElement, previewElement);
+function fixToc(dotNetCallbackRef, previewElement) {
+    fixOutineClick(dotNetCallbackRef, previewElement, previewElement);
 }
 
 function fixAnchorLinkNavigate(dotNetCallbackRef, element) {
@@ -133,28 +129,20 @@ function fixAnchorLinkNavigate(dotNetCallbackRef, element) {
         return;
     }
 
-    const clickHandler = (event) => {
-        const link = event.target.closest("a[href^='#']");
-        if (!link) {
-            return;
-        }
+    const handleAnchorClick = (event) => {
+        const anchor = event.target.closest?.("a[href^='#']");
+        if (!anchor) return;
 
         event.preventDefault();
-        const hash = link.getAttribute('href');
-        const url = new URL(window.location.href);
-        url.hash = hash;
-        dotNetCallbackRef.invokeMethodAsync('NavigateToReplace', url.toString());
 
-        const targetElement = document.querySelector(decodeURIComponent(hash));
-        if (targetElement) {
-            setTimeout(() => {
-                targetElement.scrollIntoView({ behavior: "smooth" });
-            }, 100);
-        }
-    }
+        const hashFragment = anchor.getAttribute('href'); // 含 "#" 的完整片段
+        if (!hashFragment || hashFragment === '#') return;
 
-    element.addEventListener('click', clickHandler);
-    eventListeners.set(element, clickHandler);
+        scrollToId(dotNetCallbackRef, element, hashFragment.slice(1));
+    };
+
+    element.addEventListener('click', handleAnchorClick);
+    eventListeners.set(element, handleAnchorClick);
 }
 
 export { preview, md2htmlPreview, renderLazyLoadingImage }

@@ -103,6 +103,12 @@ namespace SwashbucklerDiary.Rcl.Components
         }
 
         [JSInvokable]
+        public void NavigateToReplace(string url)
+        {
+            NavigationManager.NavigateTo(url, replace: true);
+        }
+
+        [JSInvokable]
         public async Task SetClipboard(string text)
         {
             await PlatformIntegration.SetClipboardAsync(text);
@@ -443,22 +449,22 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private async Task RenderOutlineAsync()
         {
-            if (jSModule is null)
+            if (jSModule is null || _dotNetObjectReference is null)
             {
                 return;
             }
 
-            await jSModule.RenderOutline(mMarkdown.Ref, OutlineElement);
+            await jSModule.RenderOutline(_dotNetObjectReference, mMarkdown.Ref, OutlineElement);
         }
 
         private async Task RenderMobileOutlineAsync()
         {
-            if (jSModule is null)
+            if (jSModule is null || _dotNetObjectReference is null)
             {
                 return;
             }
 
-            await jSModule.RenderMobileOutline(mMarkdown.Ref, mobileOutlineElement);
+            await jSModule.RenderMobileOutline(_dotNetObjectReference, mMarkdown.Ref, mobileOutlineElement);
         }
 
         private async Task InternalValueChanged(string value)

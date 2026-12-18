@@ -31,10 +31,5 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             await InvokeVoidAsync("renderLazyLoadingImage", element);
         }
-
-        public async Task RenderOutline(ElementReference previewElement, ElementReference outlineElement)
-        {
-            await InvokeVoidAsync("renderOutline", [previewElement, outlineElement]);
-        }
     }
 }

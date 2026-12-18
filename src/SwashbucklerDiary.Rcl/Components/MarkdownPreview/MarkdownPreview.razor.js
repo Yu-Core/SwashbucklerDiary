@@ -28,7 +28,7 @@ function afterMarkdown(dotNetCallbackRef, element, options) {
 
     handleUrlScheme(element, options.schemes);
 
-    renderOutline(element, options.outlineElement);
+    renderOutline(dotNetCallbackRef, element, options.outlineElement);
     renderMobileOutline(dotNetCallbackRef, element, options.mobileOutlineElement);
 
     if (options.linkCard) {
@@ -92,13 +92,13 @@ function handleLinkBase(element, linkBase) {
     })
 }
 
-function renderOutline(previewElement, outlineElement) {
+function renderOutline(dotNetCallbackRef, previewElement, outlineElement) {
     if (!previewElement || !outlineElement) {
         return;
     }
 
     Vditor.outlineRender(previewElement, outlineElement);
-    fixOutineClick(outlineElement.firstElementChild, previewElement);
+    fixOutineClick(dotNetCallbackRef, outlineElement.firstElementChild, previewElement);
 }
 
 function renderMobileOutline(dotNetCallbackRef, previewElement, mobileOutlineElement) {

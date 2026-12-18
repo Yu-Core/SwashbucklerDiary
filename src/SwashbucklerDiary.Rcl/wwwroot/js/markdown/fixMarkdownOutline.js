@@ -1,32 +1,11 @@
-function fixOutineClick(listenElement, previewElement) {
+function fixOutineClick(dotNetCallbackRef, listenElement, previewElement) {
     if (!listenElement || !previewElement) {
         return;
     }
 
     listenElement.addEventListener('click', (event) => {
-        scrollToTargetItem(previewElement, event.target);
+        scrollToTargetItem(dotNetCallbackRef, previewElement, event.target);
     });
-}
-
-function scrollToTargetItem(previewElement, element) {
-    if (element.classList.contains("vditor-outline__action")) return;
-
-    const tocItem = element.closest('[data-target-id]');
-    if (!tocItem) {
-        return;
-    }
-
-    const targetId = tocItem.getAttribute('data-target-id');
-    if (!targetId) {
-        return;
-    }
-
-    const targetElement = previewElement.querySelector('#' + CSS.escape(targetId));
-    if (targetElement) {
-        setTimeout(() => {
-            targetElement.scrollIntoView({ behavior: "smooth" });
-        }, 100);
-    }
 }
 
 function fixMobileOutlientClick(dotNetCallbackRef, listenElement, previewElement) {
@@ -34,16 +13,50 @@ function fixMobileOutlientClick(dotNetCallbackRef, listenElement, previewElement
         return;
     }
 
-    listenElement.addEventListener('click', (event) => {
+    listenElement.addEventListener('click', async (event) => {
         if (event.target.classList.contains("vditor-outline__action")) {
             return;
         }
 
-        dotNetCallbackRef.invokeMethodAsync('CloseMobileOutline');
-        setTimeout(() => {
-            scrollToTargetItem(previewElement, event.target);
-        }, 200);
+        await dotNetCallbackRef.invokeMethodAsync('CloseMobileOutline');
+        scrollToTargetItem(dotNetCallbackRef, previewElement, event.target);
     });
 }
 
-export { fixOutineClick, fixMobileOutlientClick }
+function scrollToTargetItem(dotNetCallbackRef, previewElement, element) {
+    if (element.classList.contains("vditor-outline__action")) return;
+
+    const tocItem = element.closest('[data-target-id]');
+    if (!tocItem) return;
+
+    const dataTargetId = tocItem.getAttribute('data-target-id');
+    if (!dataTargetId) return;
+
+    scrollToId(dotNetCallbackRef, previewElement, dataTargetId);
+}
+
+function scrollToId(dotNetCallbackRef, previewElement, id) {
+    if (!previewElement || !id) return;
+
+    let targetId = id;
+    try {
+        targetId = decodeURIComponent(id);
+    } catch {
+        /* 保留原始 id */
+    }
+
+    const targetElement = previewElement.querySelector('#' + CSS.escape(targetId));
+    if (!targetElement) return;
+
+    if (!location.hash || location.hash.slice(1) != id) {
+        const targetUrl = new URL(window.location.href);
+        targetUrl.hash = '#' + targetId;
+        dotNetCallbackRef.invokeMethodAsync('NavigateToReplace', targetUrl.toString());
+    }
+
+    requestAnimationFrame(() => {
+        targetElement.scrollIntoView({ behavior: "smooth" });
+    })
+}
+
+export { fixOutineClick, fixMobileOutlientClick, scrollToId }

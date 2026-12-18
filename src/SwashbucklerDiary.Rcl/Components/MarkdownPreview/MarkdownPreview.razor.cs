@@ -95,6 +95,12 @@ namespace SwashbucklerDiary.Rcl.Components
             await InvokeAsync(StateHasChanged);
         }
 
+        [JSInvokable]
+        public void NavigateToReplace(string url)
+        {
+            NavigationManager.NavigateTo(url, replace: true);
+        }
+
         public async Task RenderLazyLoadingImage()
         {
             if (vditorMarkdownPreview is null || !imageLazy)
