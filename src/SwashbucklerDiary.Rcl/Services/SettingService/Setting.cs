@@ -66,7 +66,7 @@ namespace SwashbucklerDiary.Rcl.Services
         public string AppLockNumberPasswordSalt { get; set; } = string.Empty;
         public string AppLockPatternPasswordSalt { get; set; } = string.Empty;
         public bool OriginalFileName { get; set; }
-        public bool LinkCard { get; set; } = true;
+        public bool LinkCard { get; set; } = false;
         public bool DiaryCardDefaultTitle { get; set; } = true;
         public int HomeInsightsDiaryWordCountRange { get; set; } = 7;
         public int HomeInsightsMoodDistributionRange { get; set; } = 30;
