@@ -660,3 +660,45 @@ wc-waterfall > * {
         min-height: 88px;
     }
 }
+
+@supports (aspect-ratio: 1 / 1) {
+    .img-borken {
+        width: 240px;
+        max-width: 100%;
+        aspect-ratio: 3 / 2;
+        background: rgba(var(--m-theme-inverse-surface));
+        /* 隐藏浏览器默认的 broken icon 和 alt 文字 */
+        color: transparent;
+        font-size: 0;
+        position: relative;
+        overflow: hidden;
+        pointer-events: none;
+    }
+        /* 只有图片加载失败时，伪元素才会渲染 */
+        .img-borken::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: rgba(var(--m-theme-inverse-surface)) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bbbbbb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='8.5' cy='10' r='1.5'/><path d='M21 16l-5-5-9 9'/></svg>") center / 56px no-repeat;
+        }
+
+        .img-borken::after {
+            content: var(--img-broken-text,'Image load failed');
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 70px;
+            color: rgba(var(--m-theme-inverse-on-surface),var(--m-medium-emphasis-opacity));
+            font-size: 13px;
+            font-family: system-ui, sans-serif;
+            font-size: 13px;
+        }
+}

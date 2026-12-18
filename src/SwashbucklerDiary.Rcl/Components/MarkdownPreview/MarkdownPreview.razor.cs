@@ -183,7 +183,7 @@ namespace SwashbucklerDiary.Rcl.Components
 
             if (imageLazy)
             {
-                _options.Add("lazyLoadImage", $"_content/{StaticWebAssets.RclAssemblyName}/img/loading.gif");
+                _options.Add("lazyLoadImage", $"_content/{StaticWebAssets.RclAssemblyName}/img/img.gif");
             }
         }
 

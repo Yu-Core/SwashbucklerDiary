@@ -1,4 +1,4 @@
-﻿// 通用的元素选择函数
+// 通用的元素选择函数
 function getElements(target) {
     if (target == null) {
         return [];
@@ -30,4 +30,13 @@ function preventDefaultOnmousedown(target) {
 
 function evaluateJavascript(fn) {
     return new Function('return ' + fn)();
+}
+
+if (CSS.supports("aspect-ratio", "1 / 1")) {
+    window.addEventListener("error", function (event) {
+        const target = event.target;
+        if (target instanceof HTMLImageElement) {
+            target.classList.add("img-borken");
+        }
+    }, true);
 }

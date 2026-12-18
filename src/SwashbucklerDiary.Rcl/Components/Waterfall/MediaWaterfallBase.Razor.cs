@@ -30,7 +30,7 @@ namespace SwashbucklerDiary.Rcl.Components
 
         protected int Gap { get; } = 16;
 
-        protected int Cols => BreakpointService.Breakpoint.Xs ? 2 : 3;
+        protected int Cols => BreakpointService.Breakpoint.SmAndDown ? 2 : 3;
 
         protected override void OnInitialized()
         {
@@ -70,11 +70,6 @@ namespace SwashbucklerDiary.Rcl.Components
 
         protected async void HandleBreakpointChange(object? sender, MyBreakpointChangedEventArgs e)
         {
-            if (!e.XsChanged)
-            {
-                return;
-            }
-
             await InvokeAsync(StateHasChanged);
         }
 

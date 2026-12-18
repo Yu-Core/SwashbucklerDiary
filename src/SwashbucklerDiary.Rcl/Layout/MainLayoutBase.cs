@@ -156,6 +156,7 @@ namespace SwashbucklerDiary.Rcl.Layout
             //await JSRuntime.EvaluateJavascript($"document.documentElement.lang = '{cultureInfo.Name}';");
             await JSRuntime.EvaluateJavascript($"document.title = '{I18n.T("Swashbuckler Diary")}';");
             await JSRuntime.EvaluateJavascript($"document.dir = '{(MasaBlazor.RTL ? "rtl" : "ltr")}';");
+            await JSRuntime.EvaluateJavascript($"document.documentElement.style.setProperty('--img-broken-text',`'{I18n.T("Image load failed")}'`);");
         }
 
         protected void HandleSettingsChanged()
