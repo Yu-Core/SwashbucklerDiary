@@ -79,8 +79,12 @@ namespace SwashbucklerDiary.Rcl.Extensions
 
         public static string GetReferenceText(this DiaryModel diary, II18nService i18n, string? urlScheme, string? hash = null)
         {
-            string title = diary.GetDisplayTitleAndContent(false).Title
-                ?? i18n.T(diary.Template ? "Template reference" : "Diary reference");
+            string title = diary.GetDisplayTitleAndContent(false).Title;
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                title = i18n.T(diary.Template ? "Template reference" : "Diary reference");
+            }
+
             string url = $"{urlScheme}://read/{diary.Id}{hash}";
             return $"[{title}]({url})";
         }
