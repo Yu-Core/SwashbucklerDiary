@@ -511,16 +511,57 @@ namespace SwashbucklerDiary.Rcl.Services
 
         protected async Task RestoreDiaryResourceAsync(string outputFolder)
         {
+            // 数据库已经在调用此方法前还原，可用资源 URI 确定文件应保存的位置。
+            var resources = await _resourceService.QueryAsync().ConfigureAwait(false);
+            var resourceUris = resources
+                .Where(r => !string.IsNullOrEmpty(r.ResourceUri))
+                .Select(r => r.ResourceUri!)
+                .ToHashSet(StringComparer.Ordinal);
+        
             foreach (var item in _mediaResourceManager.MediaResourceDirectoryPaths)
             {
-                var sourceDir = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, item.Key.ToString());
+                var sourceDir = Path.Combine(
+                    outputFolder,
+                    AppFileSystem.AppDataVirtualDirectoryName,
+                    item.Key.ToString());
+        
                 if (!Directory.Exists(sourceDir))
                 {
                     continue;
                 }
-
-                var targetDir = item.Value;
-                await _appFileSystem.MoveFolderAsync(sourceDir, targetDir, SearchOption.AllDirectories).ConfigureAwait(false);
+        
+                var targetDir = Path.GetFullPath(item.Value);
+                var targetPrefix = Path.TrimEndingDirectorySeparator(targetDir)
+                                   + Path.DirectorySeparatorChar;
+        
+                foreach (var sourceFile in Directory.EnumerateFiles(
+                             sourceDir, "*", SearchOption.AllDirectories))
+                {
+                    var relativePath = Path.GetRelativePath(sourceDir, sourceFile);
+                    var uri = $"{AppFileSystem.AppDataVirtualDirectoryName}/" +
+                              $"{item.Key}/{relativePath.Replace('\\', '/')}";
+        
+                    // 有数据库记录时，沿用程序现有的 URI → 本地路径规则。
+                    // 没有记录的文件仍按备份原路径还原。
+                    var targetFile = resourceUris.Contains(uri)
+                        ? _mediaResourceManager.RelativeUrlToFilePath(uri)
+                        : Path.Combine(targetDir, relativePath);
+        
+                    targetFile = Path.GetFullPath(targetFile);
+        
+                    // 解码后的路径必须仍在对应媒体目录内。
+                    if (!targetFile.StartsWith(targetPrefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidDataException($"媒体文件路径超出目标目录：{uri}");
+                    }
+        
+                    if (File.Exists(targetFile))
+                    {
+                        continue; // 保持原有的“不覆盖已存在文件”行为。
+                    }
+        
+                    _appFileSystem.FileMove(sourceFile, targetFile);
+                }
             }
         }
 
