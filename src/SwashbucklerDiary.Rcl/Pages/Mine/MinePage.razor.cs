@@ -94,6 +94,7 @@ namespace SwashbucklerDiary.Rcl.Pages
                 new(this, "language", "Language", () => showLanguage = true),
                 new(this, "dark_mode", "Night mode", () => showTheme = true),
                 new(this, "trophy", "Achievement", () => To("achievement")),
+                new(this, "mdi:mdi-chart-line", "Writing charts", () => To("writingCharts")),
                 new(this, "location_on", "Location", () => To("location")),
                 new(this, "build", "Fix Tool", () => To("fixTool")),
                 new(this, "mail", "Contact us", () => showFeedback = true),

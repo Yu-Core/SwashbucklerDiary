@@ -1,0 +1,100 @@
+@page "/writingCharts"
+@namespace SwashbucklerDiary.Rcl.Pages
+@inherits ImportantComponentBase
+@using SwashbucklerDiary.Rcl.Pages
+
+<AppBar Title="@(I18n.T("Writing charts"))"
+        OnClick="NavigateToBack">
+</AppBar>
+
+<ScrollContainer>
+    <div class="writing-charts-page">
+        <p>统计当前数据库中的非模板日记，字数规则与个人主页一致。按“创建时间”归属日期。</p>
+        <fieldset disabled="@busy">
+        <div class="writing-chart-settings">
+            <label>开始日期 <input type="date" value="@startText" @onchange="StartChanged" disabled="@busy" /></label>
+            <label>结束日期 <input type="date" value="@endText" @onchange="EndChanged" disabled="@busy" /></label>
+            <label>月度折线图年份（留空为最新年份）
+                <input type="number" min="1" max="9999" @bind="monthlyYearText" @bind:after="SettingsChanged" disabled="@busy" />
+            </label>
+            <label>热力图年份（留空为最新年份）
+                <input type="number" min="1" max="9999" @bind="heatmapYearText" @bind:after="SettingsChanged" disabled="@busy" />
+            </label>
+        </div>
+        <div class="writing-chart-settings">
+            <label><input type="checkbox" @bind="daily" @bind:after="SettingsChanged" disabled="@busy" /> 单日总字数榜</label>
+            <label>数量 <input type="number" min="1" max="50" @bind="dailyTop" @bind:after="SettingsChanged" disabled="@busy" /></label>
+            <label><input type="checkbox" @bind="monthly" @bind:after="SettingsChanged" disabled="@busy" /> 单月总字数榜</label>
+            <label>数量 <input type="number" min="1" max="50" @bind="monthlyTop" @bind:after="SettingsChanged" disabled="@busy" /></label>
+            <label><input type="checkbox" @bind="yearlyLine" @bind:after="SettingsChanged" disabled="@busy" /> 年度总字数折线图</label>
+            <label><input type="checkbox" @bind="monthlyLine" @bind:after="SettingsChanged" disabled="@busy" /> 指定年月度总字数折线图</label>
+            <label><input type="checkbox" @bind="heatmap" @bind:after="SettingsChanged" disabled="@busy" /> 指定年逐日热力图</label>
+            <label><input type="checkbox" @bind="longest" @bind:after="SettingsChanged" disabled="@busy" /> 单篇最长日记榜</label>
+            <label>数量 <input type="number" min="1" max="50" @bind="longestTop" @bind:after="SettingsChanged" disabled="@busy" /></label>
+            <label><input type="checkbox" @bind="streak" @bind:after="SettingsChanged" disabled="@busy" /> 连续写作天数榜</label>
+            <label>数量 <input type="number" min="1" max="50" @bind="streakTop" @bind:after="SettingsChanged" disabled="@busy" /></label>
+        </div>
+        <div class="writing-chart-settings">
+            <label>综合图统计文字字号 <input type="number" min="100" max="160" step="5" @bind="overviewFontPercent" @bind:after="SettingsChanged" disabled="@busy" /> %</label>
+            <label><input type="checkbox" @bind="rememberSettings" @bind:after="RememberChanged" disabled="@busy" /> 记住本页选择</label>
+            <button type="button" @onclick="ResetSettings" disabled="@busy">重置选项</button>
+        </div>
+        <details>
+            <summary>黑名单（按日记 Id）</summary>
+            <p>每行一个 Id，也可用逗号分隔。月度和年度折线图始终包含黑名单；其余图表会排除。</p>
+            <textarea rows="5" placeholder="在下面的日记索引中复制 Id" @bind="excludedText" @bind:event="oninput" @bind:after="SettingsChanged" disabled="@busy"></textarea>
+            <label>查找日记 <input type="search" @bind="searchText" @bind:event="oninput" disabled="@busy" /></label>
+            <div class="writing-diary-index">
+                @foreach (var diary in MatchingDiaries)
+                {
+                    <div>@diary.Day.ToString("yyyy-MM-dd") · @diary.Title · @diary.Words 字<br /><code>@diary.Id</code></div>
+                }
+            </div>
+        </details>
+        <button type="button" class="writing-primary" @onclick="Generate" disabled="@busy">生成图片</button>
+        </fieldset>
+        @if (!string.IsNullOrEmpty(error)) { <p role="alert" class="writing-error">@error</p> }
+        @if (busy)
+        {
+            <div class="writing-busy" role="status" aria-live="assertive"><div>正在生成图片，请稍候…</div></div>
+        }
+        @if (images.Count > 0)
+        {
+            <div class="writing-results">
+                @foreach (var image in images)
+                {
+                    <section>
+                        <div class="writing-result-heading">
+                            <h2>@image.Title</h2>
+                            <button type="button" disabled="@busy" @onclick="() => Save(image)">保存 PNG</button>
+                        </div>
+                        <img src="@image.PreviewUrl" alt="@image.Title" loading="lazy" />
+                    </section>
+                }
+            </div>
+        }
+    </div>
+</ScrollContainer>
+
+<style>
+    .writing-charts-page { padding: 20px; max-width: 1200px; margin: auto; }
+    .writing-charts-page fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    .writing-chart-settings { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 16px 0; }
+    .writing-chart-settings label { display: flex; align-items: center; gap: 6px; }
+    .writing-chart-settings input[type=number] { width: 70px; }
+    .writing-chart-settings input[type=date] { width: 160px; }
+    .writing-charts-page input, .writing-charts-page textarea { color: inherit; background: rgba(140,140,140,.1); border: 1px solid #9a9a9a; border-radius: 5px; padding: 5px; }
+    .writing-charts-page textarea { display: block; width: 100%; resize: vertical; }
+    .writing-diary-index { max-height: 230px; overflow: auto; margin: 8px 0 18px; }
+    .writing-diary-index div { padding: 5px; border-bottom: 1px solid #aaa6; overflow-wrap: anywhere; }
+    .writing-charts-page button { cursor: pointer; padding: 8px 14px; border-radius: 7px; border: 1px solid #7493b8; color: inherit; }
+    .writing-charts-page button:disabled { cursor: wait; }
+    .writing-primary { background: #376ea9; color: white !important; }
+    .writing-error { color: #c04444; }
+    .writing-results { display: grid; gap: 22px; margin-top: 20px; }
+    .writing-results section { border-radius: 10px; padding: 12px; background: rgba(140,140,140,.08); }
+    .writing-results img { width: 100%; height: auto; display: block; }
+    .writing-result-heading { display: flex; justify-content: space-between; align-items: center; }
+    .writing-result-heading h2 { font-size: 1.1rem; }
+    .writing-busy { position: fixed; z-index: 99999; inset: 0; background: #162338bd; display: grid; place-items: center; color: white; font-size: 1.25rem; pointer-events: all; }
+</style>
