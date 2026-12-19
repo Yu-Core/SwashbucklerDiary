@@ -13,7 +13,7 @@ namespace SwashbucklerDiary.Rcl.Services
         {
             var dataReference = await InvokeAsync<IJSStreamReference>("getScreenshotStream", selector, proxyUrl);
             if (dataReference is null) return null;
-            return await dataReference.OpenReadStreamAsync(maxAllowedSize: 10_000_000);
+            return await dataReference.OpenReadStreamAsync(maxAllowedSize: 50_000_000);
         }
     }
 }
