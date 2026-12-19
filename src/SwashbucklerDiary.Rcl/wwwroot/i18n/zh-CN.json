@@ -1,5 +1,6 @@
 {
   "Swashbuckler Diary": "侠客日记",
+  "Writing charts": "写作图表",
   "Word count unit": "字",
   "OK": "确认",
   "Cancel": "取消",
@@ -570,5 +571,5 @@
   "Search application features": "搜索应用功能",
   "Search log content": "搜索日志内容",
   "Search achievement": "搜索成就",
-  "Image load failed": "图片加载失败",
+  "Image load failed": "图片加载失败"
 }
