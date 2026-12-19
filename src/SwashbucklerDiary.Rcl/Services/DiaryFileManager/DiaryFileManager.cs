@@ -708,24 +708,56 @@ namespace SwashbucklerDiary.Rcl.Services
         private void RestoreAvatar(string outputFolder, string previousAvatarUri)
         {
             string avatarUri = _settingService.Get(s => s.Avatar);
-            string avatarFileName = Path.GetFileName(avatarUri);
-            string sourceFilePath = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, AvatarService.AvatarDirectoryName, avatarFileName);
-            if (!File.Exists(sourceFilePath))
+            string avatarUriPrefix =
+                $"{AppFileSystem.AppDataVirtualDirectoryName}/{AvatarService.AvatarDirectoryName}/";
+        
+            if (string.IsNullOrEmpty(avatarUri) ||
+                !avatarUri.StartsWith(avatarUriPrefix, StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
-
-            string targetFilePath = Path.Combine(_avatarService.AvatarDirectoryPath, avatarFileName);
-            if (File.Exists(targetFilePath))
+        
+            string sourceRoot = Path.GetFullPath(Path.Combine(
+                outputFolder,
+                AppFileSystem.AppDataVirtualDirectoryName,
+                AvatarService.AvatarDirectoryName));
+        
+            string relativePath = avatarUri[avatarUriPrefix.Length..]
+                .Replace('/', Path.DirectorySeparatorChar);
+            string sourceFilePath = Path.GetFullPath(Path.Combine(sourceRoot, relativePath));
+        
+            string targetRoot = Path.GetFullPath(_avatarService.AvatarDirectoryPath);
+            string targetFilePath = _mediaResourceManager.RelativeUrlToFilePath(avatarUri);
+            if (string.IsNullOrEmpty(targetFilePath))
             {
-                File.Delete(targetFilePath);
+                return;
             }
-
-            _appFileSystem.FileMove(sourceFilePath, targetFilePath);
+        
+            targetFilePath = Path.GetFullPath(targetFilePath);
+            var comparison = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+        
+            if (!sourceFilePath.StartsWith(
+                    Path.TrimEndingDirectorySeparator(sourceRoot) + Path.DirectorySeparatorChar,
+                    comparison) ||
+                !targetFilePath.StartsWith(
+                    Path.TrimEndingDirectorySeparator(targetRoot) + Path.DirectorySeparatorChar,
+                    comparison) ||
+                !File.Exists(sourceFilePath))
+            {
+                return;
+            }
+        
+            _appFileSystem.FileMove(sourceFilePath, targetFilePath, overwrite: true);
+        
             if (avatarUri != previousAvatarUri)
             {
-                string previousAvatarPath = _mediaResourceManager.RelativeUrlToFilePath(previousAvatarUri);
-                if (File.Exists(previousAvatarPath))
+                string previousAvatarPath =
+                    _mediaResourceManager.RelativeUrlToFilePath(previousAvatarUri);
+        
+                if (File.Exists(previousAvatarPath) &&
+                    !Path.GetFullPath(previousAvatarPath).Equals(targetFilePath, comparison))
                 {
                     File.Delete(previousAvatarPath);
                 }
