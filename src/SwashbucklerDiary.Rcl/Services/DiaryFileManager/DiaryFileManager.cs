@@ -327,7 +327,7 @@ namespace SwashbucklerDiary.Rcl.Services
             }
             else
             {
-                await RestoreDiaryResourceAsync(outputFolder).ConfigureAwait(false);
+                await RestoreDiaryResourceAsync(outputFolder, diaries).ConfigureAwait(false);
             }
 
             return await _diaryService.ImportAsync(diaries).ConfigureAwait(false);
@@ -370,7 +370,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 }
             }
 
-            await RestoreDiaryResourceAsync(outputFolder).ConfigureAwait(false);
+            await RestoreDiaryResourceAsync(outputFolder, diaries).ConfigureAwait(false);
 
             return await _diaryService.ImportAsync(diaries).ConfigureAwait(false);
         }
@@ -509,18 +509,71 @@ namespace SwashbucklerDiary.Rcl.Services
             }).ConfigureAwait(false);
         }
 
-        protected async Task RestoreDiaryResourceAsync(string outputFolder)
+        protected async Task RestoreDiaryResourceAsync(
+            string outputFolder,
+            IEnumerable<DiaryModel>? diaries = null)
         {
+            // 数据库备份：从已还原的数据库读取 URI。
+            // JSON / Markdown：从本次导入、尚未写入数据库的日记读取 URI。
+            List<ResourceModel> resources = diaries is null
+                ? await _resourceService.QueryAsync().ConfigureAwait(false)
+                : diaries.SelectMany(d =>
+                    (d.Resources ?? [])
+                    .Concat(_mediaResourceManager.GetDiaryResources(d.Content ?? string.Empty)))
+                  .ToList();
+        
+            var resourceUris = resources
+                .Where(r => !string.IsNullOrEmpty(r.ResourceUri))
+                .Select(r => r.ResourceUri)
+                .ToHashSet(StringComparer.Ordinal);
+        
             foreach (var item in _mediaResourceManager.MediaResourceDirectoryPaths)
             {
-                var sourceDir = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, item.Key.ToString());
+                var sourceDir = Path.Combine(
+                    outputFolder,
+                    AppFileSystem.AppDataVirtualDirectoryName,
+                    item.Key.ToString());
+        
                 if (!Directory.Exists(sourceDir))
                 {
                     continue;
                 }
-
-                var targetDir = item.Value;
-                await _appFileSystem.MoveFolderAsync(sourceDir, targetDir, SearchOption.AllDirectories).ConfigureAwait(false);
+        
+                var targetDir = Path.GetFullPath(item.Value);
+                var targetPrefix = Path.TrimEndingDirectorySeparator(targetDir)
+                                   + Path.DirectorySeparatorChar;
+        
+                foreach (var sourceFile in Directory
+                             .EnumerateFiles(sourceDir, "*", SearchOption.AllDirectories)
+                             .ToList())
+                {
+                    var relativePath = Path.GetRelativePath(sourceDir, sourceFile);
+                    var uri = $"{AppFileSystem.AppDataVirtualDirectoryName}/" +
+                              $"{item.Key}/{relativePath.Replace('\\', '/')}";
+        
+                    // 只对确实被本次日记引用的路径应用现有 URI 解码规则。
+                    var targetFile = resourceUris.Contains(uri)
+                        ? _mediaResourceManager.RelativeUrlToFilePath(uri)
+                        : Path.Combine(targetDir, relativePath);
+        
+                    targetFile = Path.GetFullPath(targetFile);
+        
+                    var comparison = OperatingSystem.IsWindows()
+                        ? StringComparison.OrdinalIgnoreCase
+                        : StringComparison.Ordinal;
+        
+                    if (!targetFile.StartsWith(targetPrefix, comparison))
+                    {
+                        throw new InvalidDataException($"媒体文件路径超出目标目录：{uri}");
+                    }
+        
+                    if (File.Exists(targetFile))
+                    {
+                        continue; // 保持现有的不覆盖行为。
+                    }
+        
+                    _appFileSystem.FileMove(sourceFile, targetFile);
+                }
             }
         }
 
