@@ -415,13 +415,15 @@ wc-waterfall > * {
     cursor: pointer;
 }
 
-.first-line-indent .vditor-reset > p {
-    text-indent: 2rem;
-}
-
+.first-line-indent .vditor-reset > p,
 .first-line-indent.vditor-reset > p {
     text-indent: 2rem;
 }
+
+    .first-line-indent .vditor-reset > p:has(img),
+    .first-line-indent.vditor-reset > p:has(img) {
+        text-indent: initial;
+    }
 
 .text-preview {
     white-space: break-spaces;

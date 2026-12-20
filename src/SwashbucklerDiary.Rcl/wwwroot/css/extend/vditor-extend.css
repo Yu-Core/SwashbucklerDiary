@@ -73,15 +73,15 @@
         background-color: #000;
         border-radius: 8px;
         max-height: unset;
+        display: block;
+        margin-bottom: 16px;
     }
 
     .vditor-reset audio {
         border-radius: 9999px;
+        display: block;
+        margin-bottom: 16px;
     }
-
-        .vditor-reset audio::-webkit-media-controls {
-            width: 100%;
-        }
 
     .vditor-reset img {
         border-radius: 8px;
