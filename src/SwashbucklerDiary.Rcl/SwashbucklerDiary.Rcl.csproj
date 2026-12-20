@@ -26,6 +26,7 @@
 		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
 		<PackageReference Include="SqlSugarCoreNoDrive.Aot" Version="5.1.4.186" />
 		<PackageReference Include="TagLibSharp" Version="2.3.0" />
+		<PackageReference Include="Toolbelt.Blazor.HotKeys2" Version="6.2.1" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\SwashbucklerDiary.Shared\SwashbucklerDiary.Shared.csproj" />

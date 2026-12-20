@@ -150,6 +150,11 @@
     "Url": "https://github.com/mono/taglib-sharp/blob/main/COPYING"
   },
   {
+    "Name": "Toolbelt.Blazor.HotKeys2",
+    "License": "Mozilla Public License 2.0",
+    "Url": "https://github.com/jsakamoto/Toolbelt.Blazor.HotKeys2/blob/main/LICENSE"
+  },
+  {
     "Name": "WebDavClient",
     "License": "MIT license",
     "Url": "https://github.com/skazantsev/WebDavClient/blob/main/LICENSE.txt"
