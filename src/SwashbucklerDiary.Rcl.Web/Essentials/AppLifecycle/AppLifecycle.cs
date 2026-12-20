@@ -11,7 +11,7 @@ namespace SwashbucklerDiary.Rcl.Web.Essentials
             _jSModule.Stopped += NotifyStopped;
         }
 
-        public override async void QuitApp()
+        public override async void QuitApp(bool directly = false)
         {
             await _jSModule.Quit();
         }

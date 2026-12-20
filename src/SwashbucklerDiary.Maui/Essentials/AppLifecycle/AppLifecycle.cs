@@ -20,9 +20,15 @@ namespace SwashbucklerDiary.Maui.Essentials
         public static IAppLifecycle Default
             => defaultImplementation ??= new AppLifecycle();
 
-        public override void QuitApp()
+        public override void QuitApp(bool directly = false)
         {
 #if ANDROID
+            if (directly)
+            {
+                Microsoft.Maui.Controls.Application.Current!.Quit();
+                return;
+            }
+
             string text = I18n.T("Press again to exit");
 
             if (string.IsNullOrEmpty(text))

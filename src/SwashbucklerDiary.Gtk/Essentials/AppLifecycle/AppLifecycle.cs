@@ -10,7 +10,7 @@ namespace SwashbucklerDiary.Gtk.Essentials
         public static IAppLifecycle Default
             => defaultImplementation ??= new AppLifecycle();
 
-        public override void QuitApp()
+        public override void QuitApp(bool directly = false)
         {
             Application.GetDefault()?.Quit();
         }
