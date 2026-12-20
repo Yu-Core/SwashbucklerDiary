@@ -133,7 +133,7 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             if (!_isEditorInitialized)
             {
-                return ValueTask.FromResult<string?>(null);
+                return ValueTask.FromResult(Value);
             }
 
             return mMarkdown.GetValueAsync();
