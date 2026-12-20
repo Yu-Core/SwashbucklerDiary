@@ -20,6 +20,7 @@ namespace SwashbucklerDiary.Rcl.Pages
         private bool showSetPrivacyDiary;
         private bool enablePrivacyModeDark;
         private bool showHidePrivacyModeEntranceConfirmDialog;
+        private bool showPrivacyModeDataPrompt;
 
         [Inject]
         private BreakpointService BreakpointService { get; set; } = default!;
@@ -66,6 +67,7 @@ namespace SwashbucklerDiary.Rcl.Pages
             privacyModeFunctionSearchKey = SettingService.Get(s => s.PrivacyModeFunctionSearchKey, I18n.T("Privacy mode"));
             showSetPrivacyDiary = SettingService.Get(s => s.SetPrivacyDiary);
             enablePrivacyModeDark = SettingService.Get(s => s.PrivacyModeDark);
+            showPrivacyModeDataPrompt = SettingService.Get(s => s.PrivacyModeDataPrompt);
         }
 
         protected override async ValueTask DisposeAsyncCore()
@@ -174,6 +176,12 @@ namespace SwashbucklerDiary.Rcl.Pages
             privacyModeEntrancePassword = string.Empty;
 
             await SettingService.RemoveAsync(s => s.PrivacyModeEntrancePassword);
+        }
+
+        private Task PermanentClosePrivacyModeDataPrompt()
+        {
+            showPrivacyModeDataPrompt = false;
+            return SettingService.SetAsync(s => s.PrivacyModeDataPrompt, false);
         }
     }
 }
