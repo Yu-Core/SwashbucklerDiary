@@ -573,5 +573,6 @@
   "Image load failed": "图片加载失败",
   "Prompt": "提示",
   "The data in privacy mode and normal mode are independent of each other, and the backup or export only contains the data in the current mode.": "隐私模式与正常模式下的数据是相互独立的，备份或导出只包含当前模式下的数据。",
-  "Understand": "了解"
+  "Understand": "了解",
+  "The generated file size is too large": "生成文件体积过大"
 }

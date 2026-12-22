@@ -1,5 +1,6 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using SqlSugar;
 using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Rcl.Essentials;
@@ -7,7 +8,6 @@ using SwashbucklerDiary.Rcl.Extensions;
 using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
 using SwashbucklerDiary.Shared;
-using System.Diagnostics;
 using System.Linq.Expressions;
 
 namespace SwashbucklerDiary.Rcl.Pages
@@ -58,6 +58,9 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IScreenshot ScreenshotService { get; set; } = default!;
+
+        [Inject]
+        private ILogger<ReadPage> Logger { get; set; } = default!;
 
         [Inject]
         private BreakpointService BreakpointService { get; set; } = default!;
@@ -247,6 +250,7 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private async Task ShareImage()
         {
+            string? filePath;
             AlertService.StartLoading();
 
             try
@@ -258,29 +262,34 @@ namespace SwashbucklerDiary.Rcl.Pages
                     await markdownPreview.RenderLazyLoadingImage();
                 }
 
-                DateTime beforDT = System.DateTime.Now;
-
-                //耗时巨大的代码  
-                var filePath = await ScreenshotService.CaptureAsync($".{screenshotClass}");
-
-                DateTime afterDT = System.DateTime.Now;
-                TimeSpan ts = afterDT.Subtract(beforDT);
-                Debug.WriteLine("DateTime总共花费{0}ms.", ts.TotalMilliseconds);
-
-                if (!string.IsNullOrEmpty(filePath))
-                {
-                    await PlatformIntegration.ShareFileAsync(I18n.T("Share"), filePath);
-                }
-                else
-                {
-                    await AlertService.ErrorAsync("文件过大");
-                }
+                filePath = await ScreenshotService.CaptureAsync($".{screenshotClass}");
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                Logger.LogError(ex, "The generated file size is too large");
+                await AlertService.ErrorAsync(I18n.T("The generated file size is too large"));
+                return;
             }
             finally
             {
                 AlertService.StopLoading();
             }
 
+            if (string.IsNullOrWhiteSpace(filePath))
+            {
+                Logger.LogWarning("Failed to capture diary image for sharing");
+                await AlertService.ErrorAsync(I18n.T("Share fail"));
+                return;
+            }
+
+            if (!File.Exists(filePath))
+            {
+                Logger.LogWarning("Captured diary image does not exist");
+                await AlertService.ErrorAsync(I18n.T("File does not exist"));
+                return;
+            }
+
+            await PlatformIntegration.ShareFileAsync(I18n.T("Share"), filePath);
             await HandleAchievements(Achievement.Share);
         }
 
