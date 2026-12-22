@@ -4,7 +4,8 @@ namespace SwashbucklerDiary.Rcl.Services
 {
     public class Screenshot : IScreenshot
     {
-        private readonly string screenshotFileName = "Screenshot.png";
+        private const string _screenshotFileName = "screenshot.png";
+        private const int _maxAllowedSize = 50_000_000;
         private readonly ScreenshotJSModule _module;
         private readonly IAppFileSystem _appFileSystem;
         private readonly IProxyService _proxyService;
@@ -20,9 +21,10 @@ namespace SwashbucklerDiary.Rcl.Services
 
         public async Task<string?> CaptureAsync(string selector)
         {
-            using var stream = await _module.GetScreenshotStream(selector, _proxyService.ProxyUrl);
-            if (stream is null) return null;
-            return await _appFileSystem.CreateTempFileAsync(screenshotFileName, stream);
+            var dataReference = await _module.GetScreenshotStream(selector, _proxyService.ProxyUrl);
+            if (dataReference is null) return null;
+            using var dataReferenceStream = await dataReference.OpenReadStreamAsync(maxAllowedSize: _maxAllowedSize);
+            return await _appFileSystem.CreateTempFileAsync(_screenshotFileName, dataReferenceStream);
         }
     }
 }

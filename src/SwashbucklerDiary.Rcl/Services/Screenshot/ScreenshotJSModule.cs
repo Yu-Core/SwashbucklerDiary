@@ -9,11 +9,9 @@ namespace SwashbucklerDiary.Rcl.Services
         {
         }
 
-        public async Task<Stream?> GetScreenshotStream(string selector, string proxyUrl)
+        public ValueTask<IJSStreamReference?> GetScreenshotStream(string selector, string proxyUrl)
         {
-            var dataReference = await InvokeAsync<IJSStreamReference>("getScreenshotStream", selector, proxyUrl);
-            if (dataReference is null) return null;
-            return await dataReference.OpenReadStreamAsync(maxAllowedSize: 50_000_000);
+            return InvokeAsync<IJSStreamReference>("getScreenshotStream", selector, proxyUrl);
         }
     }
 }
