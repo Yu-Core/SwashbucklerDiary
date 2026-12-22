@@ -121,10 +121,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 return;
             }
 
-            if (string.IsNullOrEmpty(Value))
-            {
-                await Focus();
-            }
+            await Focus();
 
             await mMarkdown.InsertValueAsync(value);
         }
@@ -133,7 +130,7 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             if (!_isEditorInitialized)
             {
-                return ValueTask.FromResult<string?>(null);
+                return ValueTask.FromResult(Value);
             }
 
             return mMarkdown.GetValueAsync();

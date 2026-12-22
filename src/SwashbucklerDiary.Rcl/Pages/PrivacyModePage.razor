@@ -254,4 +254,34 @@
             </MCardActions>
         </MCard>
     </CustomMDialog>
+
+    <CustomMDialog @bind-Value="showPrivacyModeDataPrompt"
+                   ContentClass="rounded-lg"
+                   MaxWidth="420">
+        <MCard>
+            <MCardTitle Class="font-weight-bold flex-nowrap">
+                <wc-auto-scroll-text>@(I18n.T("Prompt"))</wc-auto-scroll-text>
+                <MSpacer></MSpacer>
+                <MButton Icon="true"
+                         OnClick="@(() => showPrivacyModeDataPrompt = false)">
+                    <MIcon>close</MIcon>
+                </MButton>
+            </MCardTitle>
+            <MCardText Class="pb-0">
+                @(I18n.T("The data in privacy mode and normal mode are independent of each other, and the backup or export only contains the data in the current mode."))
+            </MCardText>
+            <MCardActions>
+                <MSpacer></MSpacer>
+                <MButton Text
+                         OnClick="PermanentClosePrivacyModeDataPrompt">
+                    @(I18n.T("Don't prompt again"))
+                </MButton>
+                <MButton Text
+                         Color="primary"
+                         OnClick="() => showPrivacyModeDataPrompt = false">
+                    @(I18n.T("Understand"))
+                </MButton>
+            </MCardActions>
+        </MCard>
+    </CustomMDialog>
 }

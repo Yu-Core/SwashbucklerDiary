@@ -22,6 +22,6 @@ namespace SwashbucklerDiary.Rcl.Essentials
         /// <summary>
         /// 退出应用
         /// </summary>
-        void QuitApp();
+        void QuitApp(bool directly = false);
     }
 }

@@ -23,6 +23,6 @@ namespace SwashbucklerDiary.Rcl.Essentials
         public void NotifyAfterFirstEntered()
             => AfterFirstEntered?.Invoke();
 
-        public abstract void QuitApp();
+        public abstract void QuitApp(bool directly = false);
     }
 }

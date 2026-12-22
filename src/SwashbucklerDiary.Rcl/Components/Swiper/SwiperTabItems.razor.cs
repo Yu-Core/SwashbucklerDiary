@@ -10,13 +10,9 @@ namespace SwashbucklerDiary.Rcl.Components
     public partial class SwiperTabItems : MasaComponentBase
     {
         private StringNumber _previousValue = 0;
-
         private bool _isRendered;
-
         private int _registeredTabItemsIndex;
-
         private DotNetObjectReference<object>? _dotNetObjectReference;
-
         private SwiperJsModule? jsModule;
 
         [Inject]
@@ -45,12 +41,15 @@ namespace SwashbucklerDiary.Rcl.Components
         [JSInvokable]
         public async Task UpdateValue(int value)
         {
-            Value = value;
-            _previousValue = value;
+            if (Value == value) return;
+
+            Value = _previousValue = value;
             if (ValueChanged.HasDelegate)
             {
                 await ValueChanged.InvokeAsync(value);
             }
+
+            await InvokeAsync(StateHasChanged);
         }
 
         public void RegisterTabItem(SwiperTabItem tabItem)
@@ -78,7 +77,12 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             await base.OnParametersSetAsync();
 
-            await SlideToAsync();
+            if (_previousValue != Value)
+            {
+                _previousValue = Value;
+                if (jsModule is null) return;
+                await jsModule.SlideToAsync(Ref, Value.ToInt32());
+            }
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -162,18 +166,6 @@ namespace SwashbucklerDiary.Rcl.Components
             _dotNetObjectReference ??= DotNetObjectReference.Create<object>(this);
 
             await jsModule.Init(_dotNetObjectReference, Ref, options);
-        }
-
-        private async Task SlideToAsync()
-        {
-            if (jsModule is null || _previousValue == Value)
-            {
-                return;
-            }
-
-            _previousValue = Value;
-
-            await jsModule.SlideToAsync(Ref, Value.ToInt32());
         }
     }
 }

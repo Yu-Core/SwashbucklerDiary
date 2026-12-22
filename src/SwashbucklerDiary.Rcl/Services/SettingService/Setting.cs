@@ -71,5 +71,6 @@ namespace SwashbucklerDiary.Rcl.Services
         public int HomeInsightsDiaryWordCountRange { get; set; } = 7;
         public int HomeInsightsMoodDistributionRange { get; set; } = 30;
         public int HomeInsightsActiveTrendRange { get; set; } = 90;
+        public bool PrivacyModeDataPrompt { get; set; } = true;
     }
 }

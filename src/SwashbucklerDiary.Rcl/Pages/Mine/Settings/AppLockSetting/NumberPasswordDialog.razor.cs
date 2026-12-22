@@ -7,6 +7,7 @@ namespace SwashbucklerDiary.Rcl.Pages
     {
         private string? numberLockValue;
         private string? firstValue;
+        private bool disableKeyboard = true;
 
         [Parameter]
         public string? Value { get; set; }
@@ -21,6 +22,7 @@ namespace SwashbucklerDiary.Rcl.Pages
         {
             numberLockValue = null;
             firstValue = null;
+            disableKeyboard = false;
         }
 
         private async Task HandleOnFinish(LockFinishArguments args)
@@ -60,6 +62,11 @@ namespace SwashbucklerDiary.Rcl.Pages
             {
                 await OnFinish.InvokeAsync(args.Value);
             }
+        }
+
+        private void HandleOnClose()
+        {
+            disableKeyboard = true;
         }
     }
 }

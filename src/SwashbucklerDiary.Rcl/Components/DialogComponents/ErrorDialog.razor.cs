@@ -37,7 +37,7 @@ namespace SwashbucklerDiary.Rcl.Components
 
         private void Quit()
         {
-            AppLifecycle.QuitApp();
+            AppLifecycle.QuitApp(directly: true);
         }
     }
 }
