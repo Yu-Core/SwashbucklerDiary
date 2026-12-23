@@ -53,7 +53,7 @@ namespace SwashbucklerDiary.Rcl.Services
         protected async Task<string> SetAvatarAsync(string filePath)
         {
             string previousAvatarUri = _settingService.Get(s => s.Avatar);
-            string previousAvatarPath = _mediaResourceManager.RelativeUrlToFilePath(previousAvatarUri);
+            string previousAvatarPath = _mediaResourceManager.LocalResourceLinkToFilePath(previousAvatarUri);
             if (File.Exists(previousAvatarPath))
             {
                 File.Delete(previousAvatarPath);

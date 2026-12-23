@@ -118,11 +118,16 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _appFileSystem.SyncFS().ConfigureAwait(false);
             }
 
-            return FilePathToRelativeUrl(targetFilePath);
+            return FilePathToLocalResourceLink(targetFilePath);
         }
 
-        public List<ResourceModel> GetDiaryResources(string content)
+        public List<ResourceModel> GetDiaryResources(string? content)
         {
+            if (string.IsNullOrEmpty(content))
+            {
+                return [];
+            }
+
             var resourceUris = new HashSet<string>();
             var resources = new List<ResourceModel>();
             string pattern = @$"(?<=\(|"")({customPathPrefix}.+?\.\S+?)(?=\)|"")";
@@ -164,7 +169,7 @@ namespace SwashbucklerDiary.Rcl.Services
 
         public async Task<AudioFileInfo> GetAudioFileInfo(string uri)
         {
-            string? filePath = RelativeUrlToFilePath(uri);
+            string? filePath = LocalResourceLinkToFilePath(uri);
             if (!File.Exists(filePath))
             {
                 return new();
@@ -224,8 +229,8 @@ namespace SwashbucklerDiary.Rcl.Services
             return resources;
         }
 
-        // 将真实的文件路径转化为 URL 相对路径
-        public string FilePathToRelativeUrl(string filePath)
+        // 将真实的文件路径转化为本地资源链接
+        public string FilePathToLocalResourceLink(string filePath)
         {
             if (string.IsNullOrEmpty(filePath))
             {
@@ -252,20 +257,20 @@ namespace SwashbucklerDiary.Rcl.Services
             return $"{match.Key.TrimStart('/')}/{relativePath}".TrimEnd('/');
         }
 
-        // 将相对URL转换为文件路径
-        public string RelativeUrlToFilePath(string relativeUrl)
+        // 将本地资源链接转换为文件路径
+        public string LocalResourceLinkToFilePath(string link)
         {
-            if (string.IsNullOrEmpty(relativeUrl))
+            if (string.IsNullOrEmpty(link))
             {
                 return string.Empty;
             }
 
-            // 标准化URL输入
-            var normalizedUrl = $"{Uri.UnescapeDataString(relativeUrl).Trim('/')}";
+            // 标准化链接输入
+            var normalizedLink = link.Trim('/');
 
             // 查找匹配的最长路由前缀
             var match = routeFilePathMap
-                .Where(pair => normalizedUrl.StartsWith($"{pair.Key.TrimStart('/')}/", StringComparison.OrdinalIgnoreCase))
+                .Where(pair => normalizedLink.StartsWith($"{pair.Key.TrimStart('/')}/", StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(pair => pair.Key.Length)
                 .FirstOrDefault();
 
@@ -274,8 +279,8 @@ namespace SwashbucklerDiary.Rcl.Services
                 return string.Empty;
             }
 
-            // 获取URL剩余部分并转换分隔符
-            var remainingPath = normalizedUrl.Substring(match.Key.Length)
+            // 获取链接剩余部分并转换分隔符
+            var remainingPath = normalizedLink.Substring(match.Key.Length)
                 .TrimStart('/')
                 .Replace('/', Path.DirectorySeparatorChar);
 
@@ -375,27 +380,22 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _appFileSystem.SyncFS().ConfigureAwait(false);
             }
 
-            var relativePath = FilePathToRelativeUrl(filePath);
+            var relativePath = FilePathToLocalResourceLink(filePath);
             return relativePath;
         }
 
         protected virtual string? RelativeUrlToDisplayedUrl(string? content) => content;
 
-        static string GetPathOnly(string url, string baseUrl = "http://localhost")
+        static string GetPathOnly(string url)
         {
             if (string.IsNullOrWhiteSpace(url))
                 return string.Empty;
 
-            try
-            {
-                // 创建绝对 URI（即使输入是相对 URL 也能正常解析）
-                var uri = new Uri(new Uri(baseUrl), url);
-                return uri.AbsolutePath;
-            }
-            catch
-            {
-                return string.Empty;
-            }
+            int dot = url.IndexOf('.');
+            if (dot < 0) return string.Empty;
+
+            int cut = url.IndexOfAny(['#', '?'], dot + 1);
+            return cut < 0 ? url : url[..cut];
         }
 
         private async Task<ResourceModel?> AddMediaFileAsync(string? filePath)
