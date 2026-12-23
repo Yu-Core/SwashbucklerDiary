@@ -25,7 +25,7 @@ namespace SwashbucklerDiary.Rcl.Web.Services
             string? filePath = null;
             if (path.RelativePathOfBaseUri is string relativePath)
             {
-                filePath = RelativeUrlToFilePath(relativePath);
+                filePath = LocalResourceLinkToFilePath(relativePath);
             }
 
             return Task.FromResult<string?>(filePath);

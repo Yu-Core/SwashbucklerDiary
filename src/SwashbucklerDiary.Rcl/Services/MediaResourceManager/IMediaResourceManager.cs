@@ -39,7 +39,7 @@ namespace SwashbucklerDiary.Rcl.Services
         /// </summary>
         /// <param name="content"></param>
         /// <returns></returns>
-        List<ResourceModel> GetDiaryResources(string content);
+        List<ResourceModel> GetDiaryResources(string? content);
 
         /// <summary>
         /// 通过uri获得媒体资源的类型
@@ -58,9 +58,9 @@ namespace SwashbucklerDiary.Rcl.Services
 
         string? CreateMediaFilesInsertContent(IEnumerable<ResourceModel>? resources);
 
-        string RelativeUrlToFilePath(string urlRelativePath);
+        string LocalResourceLinkToFilePath(string link);
 
-        string FilePathToRelativeUrl(string filePath);
+        string FilePathToLocalResourceLink(string filePath);
 
         MediaResourcePath? ToMediaResourcePath(NavigationManager navigationManager, string? url);
 

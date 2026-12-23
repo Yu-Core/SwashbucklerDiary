@@ -107,7 +107,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 File.Delete(zipFilePath);
             }
 
-            await Task.Run(() => ZipFile.CreateFromDirectory(outputFolder, zipFilePath)).ConfigureAwait(false);
+            await ZipFile.CreateFromDirectoryAsync(outputFolder, zipFilePath).ConfigureAwait(false);
             return zipFilePath;
         }
 
@@ -146,7 +146,7 @@ namespace SwashbucklerDiary.Rcl.Services
             }
 
             // 将所有json文件添加到压缩包中
-            await Task.Run(() => ZipFile.CreateFromDirectory(outputFolder, zipFilePath)).ConfigureAwait(false);
+            await ZipFile.CreateFromDirectoryAsync(outputFolder, zipFilePath).ConfigureAwait(false);
             return zipFilePath;
         }
 
@@ -251,9 +251,9 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _appFileSystem.ClearFolderAsync(outputFolder).ConfigureAwait(false);
             }
 
-            await Task.Run(() => ZipFile.ExtractToDirectory(filePath, outputFolder)).ConfigureAwait(false);
+            await ZipFile.ExtractToDirectoryAsync(filePath, outputFolder).ConfigureAwait(false);
 
-            Version? version = GetVersion(outputFolder);
+            Version? version = ExtractVersion(outputFolder);
 
             // 获取文件夹下的db文件
             string[] dbFiles = Directory.GetFiles(outputFolder, "*.db3");
@@ -267,11 +267,14 @@ namespace SwashbucklerDiary.Rcl.Services
             if (version is null)
             {
                 await AllUseNewResourceUriAsync().ConfigureAwait(false);
-                await RestoreOldDiaryResourceAsync(outputFolder).ConfigureAwait(false);
             }
-            else
+
+            await RestoreDiaryResourceFileAsync(outputFolder, version).ConfigureAwait(false);
+
+            if (version is not null && version < new Version("1.40.1"))
             {
-                await RestoreDiaryResourceAsync(outputFolder).ConfigureAwait(false);
+                await UpdateAllDiariesResourcesAsync().ConfigureAwait(false);
+                await _resourceService.DeleteAllUnusedResourcesWithFilesAsync();
             }
 
             string previousAvatarUri = _settingService.Get(s => s.Avatar);
@@ -299,8 +302,8 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _appFileSystem.ClearFolderAsync(outputFolder).ConfigureAwait(false);
             }
 
-            ZipFile.ExtractToDirectory(filePath, outputFolder);
-            Version? version = GetVersion(outputFolder);
+            await ZipFile.ExtractToDirectoryAsync(filePath, outputFolder).ConfigureAwait(false);
+            Version? version = ExtractVersion(outputFolder);
 
             // 获取文件夹下的所有json文件
             string[] jsonFiles = Directory.GetFiles(outputFolder, "*.json");
@@ -316,6 +319,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 var diary = await JsonSerializer.DeserializeAsync<DiaryModel>(openStream).ConfigureAwait(false);
                 if (diary is not null)
                 {
+                    diary.Resources = _mediaResourceManager.GetDiaryResources(diary.Content);
                     diaries.Add(diary);
                 }
             }
@@ -323,12 +327,9 @@ namespace SwashbucklerDiary.Rcl.Services
             if (version is null)
             {
                 await UseNewResourceUriAsync(diaries).ConfigureAwait(false);
-                await RestoreOldDiaryResourceAsync(outputFolder).ConfigureAwait(false);
             }
-            else
-            {
-                await RestoreDiaryResourceAsync(outputFolder).ConfigureAwait(false);
-            }
+
+            await RestoreDiaryResourceFileAsync(outputFolder, version).ConfigureAwait(false);
 
             return await _diaryService.ImportAsync(diaries).ConfigureAwait(false);
         }
@@ -351,7 +352,8 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _appFileSystem.ClearFolderAsync(outputFolder).ConfigureAwait(false);
             }
 
-            await Task.Run(() => ZipFile.ExtractToDirectory(filePath, outputFolder)).ConfigureAwait(false);
+            await ZipFile.ExtractToDirectoryAsync(filePath, outputFolder).ConfigureAwait(false);
+            Version? version = ExtractVersion(outputFolder);
 
             string[] mdFilePaths = Directory.GetFiles(outputFolder, "*.md", SearchOption.AllDirectories);
             if (mdFilePaths.Length == 0)
@@ -370,7 +372,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 }
             }
 
-            await RestoreDiaryResourceAsync(outputFolder).ConfigureAwait(false);
+            await RestoreDiaryResourceFileAsync(outputFolder, version).ConfigureAwait(false);
 
             return await _diaryService.ImportAsync(diaries).ConfigureAwait(false);
         }
@@ -404,7 +406,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 File.Delete(zipFilePath);
             }
 
-            await Task.Run(() => ZipFile.CreateFromDirectory(outputFolder, zipFilePath)).ConfigureAwait(false);
+            await ZipFile.CreateFromDirectoryAsync(outputFolder, zipFilePath).ConfigureAwait(false);
             return zipFilePath;
         }
 
@@ -472,7 +474,7 @@ namespace SwashbucklerDiary.Rcl.Services
 
         protected void CopyUriFileToOutFolder(string uri, string outFolder)
         {
-            var filePath = _mediaResourceManager.RelativeUrlToFilePath(uri);
+            var filePath = _mediaResourceManager.LocalResourceLinkToFilePath(uri);
             if (!File.Exists(filePath))
             {
                 return;
@@ -509,8 +511,18 @@ namespace SwashbucklerDiary.Rcl.Services
             }).ConfigureAwait(false);
         }
 
-        protected async Task RestoreDiaryResourceAsync(string outputFolder)
+        protected async Task RestoreDiaryResourceFileAsync(string outputFolder, Version? version)
         {
+            if (version is null)
+            {
+                await RestoreOldDiaryResourceAsync(outputFolder).ConfigureAwait(false);
+            }
+
+            if (version is null || version < new Version(1, 40, 1))
+            {
+                await RestoreDiaryResourceAsync1401(outputFolder).ConfigureAwait(false);
+            }
+
             foreach (var item in _mediaResourceManager.MediaResourceDirectoryPaths)
             {
                 var sourceDir = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, item.Key.ToString());
@@ -532,7 +544,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 return;
             }
 
-            var targetDir = Path.Combine(_appFileSystem.AppDataDirectory, "Image");
+            var targetDir = Path.Combine(_mediaResourceManager.AssetsDirectoryPath, "Image");
             await _appFileSystem.MoveFolderAsync(sourceDir, targetDir, SearchOption.TopDirectoryOnly).ConfigureAwait(false);
         }
 
@@ -555,7 +567,7 @@ namespace SwashbucklerDiary.Rcl.Services
             await writer.WriteAsync(content).ConfigureAwait(false);
         }
 
-        private static Version? GetVersion(string outputFolder)
+        private static Version? ExtractVersion(string outputFolder)
         {
             var versionJsonPath = Path.Combine(outputFolder, versionInfoFileName);
             if (File.Exists(versionJsonPath))
@@ -614,12 +626,14 @@ namespace SwashbucklerDiary.Rcl.Services
 
             await CopyDiaryResourceAsync(diaries, outputFolder).ConfigureAwait(false);
 
+            await CreateExportVersionInfoAsync(outputFolder, fileExtension).ConfigureAwait(false);
+
             if (File.Exists(zipFilePath))
             {
                 File.Delete(zipFilePath);
             }
 
-            await Task.Run(() => ZipFile.CreateFromDirectory(outputFolder, zipFilePath)).ConfigureAwait(false);
+            await ZipFile.CreateFromDirectoryAsync(outputFolder, zipFilePath).ConfigureAwait(false);
             return zipFilePath;
         }
 
@@ -724,7 +738,7 @@ namespace SwashbucklerDiary.Rcl.Services
             _appFileSystem.FileMove(sourceFilePath, targetFilePath);
             if (avatarUri != previousAvatarUri)
             {
-                string previousAvatarPath = _mediaResourceManager.RelativeUrlToFilePath(previousAvatarUri);
+                string previousAvatarPath = _mediaResourceManager.LocalResourceLinkToFilePath(previousAvatarUri);
                 if (File.Exists(previousAvatarPath))
                 {
                     File.Delete(previousAvatarPath);
@@ -751,6 +765,44 @@ namespace SwashbucklerDiary.Rcl.Services
         {
             bool privacyMode = _settingService.GetTemp(it => it.PrivacyMode);
             return privacyMode ? PrivacyDatabasePath : DatabasePath;
+        }
+
+        private Task RestoreDiaryResourceAsync1401(string outputFolder)
+        {
+            return Task.Run(() =>
+            {
+                foreach (var item in _mediaResourceManager.MediaResourceDirectoryPaths)
+                {
+                    var sourceDir = Path.Combine(outputFolder, AppFileSystem.AppDataVirtualDirectoryName, item.Key.ToString());
+                    if (!Directory.Exists(sourceDir))
+                    {
+                        continue;
+                    }
+
+                    foreach (var file in Directory.GetFiles(sourceDir, "*", SearchOption.AllDirectories))
+                    {
+                        string? dir = Path.GetDirectoryName(file);
+                        if (dir is null)
+                        {
+                            continue;
+                        }
+
+                        string name = Path.GetFileName(file);
+                        string unescaped = Uri.UnescapeDataString(name);
+                        if (unescaped != name)
+                        {
+                            string newPath = Path.Combine(dir, unescaped);
+                            if (File.Exists(newPath))
+                            {
+                                File.Delete(file);
+                                continue;
+                            }
+
+                            File.Move(file, newPath);
+                        }
+                    }
+                }
+            });
         }
     }
 }

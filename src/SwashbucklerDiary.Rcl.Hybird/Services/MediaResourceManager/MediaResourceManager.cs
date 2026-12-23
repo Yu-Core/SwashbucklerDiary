@@ -32,7 +32,7 @@ namespace SwashbucklerDiary.Rcl.Hybird.Services
             string? filePath = null;
             if (path.RelativePathOfBaseUri is string relativePath)
             {
-                filePath = RelativeUrlToFilePath(relativePath);
+                filePath = LocalResourceLinkToFilePath(relativePath);
             }
             else if (path.Url is string url)
             {

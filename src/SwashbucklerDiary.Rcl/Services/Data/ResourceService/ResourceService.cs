@@ -54,7 +54,7 @@ namespace SwashbucklerDiary.Rcl.Services
         private async Task DeleteResourceFiles(List<string> resourceUris)
         {
             var filePaths = resourceUris
-                .Select(it => _mediaResourceManager.RelativeUrlToFilePath(it))
+                .Select(it => _mediaResourceManager.LocalResourceLinkToFilePath(it))
                 .Where(it => !string.IsNullOrEmpty(it))
                 .ToList();
             foreach (var directoryPath in _mediaResourceManager.MediaResourceDirectoryPaths.Values)
