@@ -278,8 +278,8 @@ namespace SwashbucklerDiary.Rcl.Services
             }
 
             string previousAvatarUri = _settingService.Get(s => s.Avatar);
-            await ReadSettingsFileAsync(outputFolder).ConfigureAwait(false);
-            RestoreAvatar(outputFolder, previousAvatarUri);
+            await ReadSettingsFileAsync(outputFolder, version).ConfigureAwait(false);
+            RestoreAvatarFile(outputFolder, previousAvatarUri);
             await _appFileSystem.SyncFS();
             return true;
         }
@@ -696,7 +696,7 @@ namespace SwashbucklerDiary.Rcl.Services
             return $"{prefix}_{dataTime}_v{version}{suffix}";
         }
 
-        private async Task ReadSettingsFileAsync(string outputFolder)
+        private async Task ReadSettingsFileAsync(string outputFolder, Version? version)
         {
             var settingsJsonPath = Path.Combine(outputFolder, settingsFileName);
             if (!File.Exists(settingsJsonPath)) return;
@@ -704,6 +704,11 @@ namespace SwashbucklerDiary.Rcl.Services
             using FileStream stream = File.OpenRead(settingsJsonPath);
             var settingsObject = JsonSerializer.Deserialize<Setting>(stream);
             if (settingsObject is null) return;
+
+            if (version is not null && version < new Version("1.40.2"))
+            {
+                await RestoreAvatarAsync1402(outputFolder, settingsObject).ConfigureAwait(false);
+            }
 
             await _settingService.SetSettingsFromObjectAsync(settingsObject, it => !excludedSettings.Contains(it)).ConfigureAwait(false);
         }
@@ -719,7 +724,7 @@ namespace SwashbucklerDiary.Rcl.Services
             return diary;
         }
 
-        private void RestoreAvatar(string outputFolder, string previousAvatarUri)
+        private void RestoreAvatarFile(string outputFolder, string previousAvatarUri)
         {
             string avatarUri = _settingService.Get(s => s.Avatar);
             string avatarFileName = Path.GetFileName(avatarUri);
@@ -803,6 +808,31 @@ namespace SwashbucklerDiary.Rcl.Services
                     }
                 }
             });
+        }
+
+        private static async Task RestoreAvatarAsync1402(string outputFolder, Setting setting)
+        {
+            string avatar = setting.Avatar;
+            if (string.IsNullOrEmpty(avatar)) return;
+            if (!avatar.StartsWith("appdata/")) return;
+
+            string defaultAvatarPrefix = "appdata/Avatar/";
+
+            string fixedAvatar = defaultAvatarPrefix + avatar.Replace(defaultAvatarPrefix, string.Empty).Split('/').Last();
+            if (fixedAvatar == avatar) return;
+
+            string avatarFilePath = Path.Combine(outputFolder, avatar.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(avatarFilePath)) return;
+            string fixedAvatarFilePath = Path.Combine(outputFolder, fixedAvatar.Replace('/', Path.DirectorySeparatorChar));
+
+            if (File.Exists(fixedAvatarFilePath))
+            {
+                File.Delete(fixedAvatarFilePath);
+            }
+
+            File.Move(avatarFilePath, fixedAvatarFilePath);
+
+            setting.Avatar = fixedAvatar;
         }
     }
 }
