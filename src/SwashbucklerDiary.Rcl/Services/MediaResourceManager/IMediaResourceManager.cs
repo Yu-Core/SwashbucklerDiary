@@ -48,7 +48,7 @@ namespace SwashbucklerDiary.Rcl.Services
         /// <returns></returns>
         MediaResource GetResourceKind(string uri);
 
-        Task<string?> CreateMediaResourceFileAsync(string targetDirectoryPath, string? sourceFilePath);
+        Task<string?> CreateMediaResourceFileAsync(string targetDirectoryPath, string? sourceFilePath, bool? useOriginalFileName = null);
 
         Task<AudioFileInfo> GetAudioFileInfo(string uri);
 

@@ -59,7 +59,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 File.Delete(previousAvatarPath);
             }
 
-            string uri = await _mediaResourceManager.CreateMediaResourceFileAsync(AvatarDirectoryPath, filePath).ConfigureAwait(false) ?? string.Empty;
+            string uri = await _mediaResourceManager.CreateMediaResourceFileAsync(AvatarDirectoryPath, filePath, useOriginalFileName: false).ConfigureAwait(false) ?? string.Empty;
             await _settingService.SetAsync(s => s.Avatar, uri);
             return uri;
         }

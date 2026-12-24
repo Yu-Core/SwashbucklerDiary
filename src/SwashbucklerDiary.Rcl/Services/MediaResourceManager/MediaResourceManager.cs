@@ -79,17 +79,17 @@ namespace SwashbucklerDiary.Rcl.Services
             return await AddMediaFileAsync(filePath).ConfigureAwait(false);
         }
 
-        public async Task<string?> CreateMediaResourceFileAsync(string targetDirectoryPath, string? sourceFilePath)
+        public async Task<string?> CreateMediaResourceFileAsync(string targetDirectoryPath, string? sourceFilePath, bool? useOriginalFileName = null)
         {
             if (string.IsNullOrEmpty(sourceFilePath))
             {
                 return null;
             }
 
-            bool useOriginalFileName = _settingService.Get(it => it.OriginalFileName);
+            useOriginalFileName ??= _settingService.Get(it => it.OriginalFileName);
 
             string targetFilePath;
-            if (useOriginalFileName)
+            if (useOriginalFileName.GetValueOrDefault() == true)
             {
                 var fn = Path.GetFileName(sourceFilePath);
                 string folderName = Guid.NewGuid().ToString("N");
@@ -104,7 +104,7 @@ namespace SwashbucklerDiary.Rcl.Services
                 targetFilePath = Path.Combine(targetDirectoryPath, fn);
             }
 
-            if (useOriginalFileName || !File.Exists(targetFilePath))
+            if (useOriginalFileName.GetValueOrDefault() == true || !File.Exists(targetFilePath))
             {
                 if (sourceFilePath.StartsWith(_appFileSystem.CacheDirectory))
                 {

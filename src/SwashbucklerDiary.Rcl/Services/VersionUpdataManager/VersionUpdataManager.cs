@@ -114,6 +114,7 @@ namespace SwashbucklerDiary.Rcl.Services
             AddVersionHandler("1.29.1", HandleVersionUpdate1291);
             AddVersionHandler("1.33.9", HandleVersionUpdate1339);
             AddVersionHandler("1.40.1", HandleVersionUpdate1401);
+            AddVersionHandler("1.40.2", HandleVersionUpdate1402);
         }
 
         protected void AddVersionHandler(string versionString, Func<Task> handler)
@@ -241,6 +242,36 @@ namespace SwashbucklerDiary.Rcl.Services
             }
 
             await _resourceService.DeleteAllUnusedResourcesWithFilesAsync();
+        }
+
+        private async Task HandleVersionUpdate1402()
+        {
+            string avatar = await _settingService.GetAsync("Avatar", string.Empty).ConfigureAwait(false);
+            if (string.IsNullOrEmpty(avatar)) return;
+            if (!avatar.StartsWith("appdata/")) return;
+
+            string defaultAvatarPrefix = "appdata/Avatar/";
+
+            string fixedAvatar = defaultAvatarPrefix + avatar.Replace(defaultAvatarPrefix, string.Empty).Split('/').Last();
+            if (fixedAvatar == avatar) return;
+
+            string avatarFilePath = _mediaResourceManager.LocalResourceLinkToFilePath(avatar);
+            if (string.IsNullOrEmpty(avatarFilePath)) return;
+            string fixedAvatarFilePath = _mediaResourceManager.LocalResourceLinkToFilePath(fixedAvatar);
+            if (string.IsNullOrEmpty(fixedAvatarFilePath)) return;
+
+            if (File.Exists(fixedAvatarFilePath))
+            {
+                File.Delete(fixedAvatarFilePath);
+            }
+
+            File.Move(avatarFilePath, fixedAvatarFilePath);
+
+            await _settingService.SetAsync("Avatar", fixedAvatar).ConfigureAwait(false);
+
+            // 清理子目录
+            string avatarDirectory = Path.GetDirectoryName(avatarFilePath) ?? string.Empty;
+            try { Directory.Delete(avatarDirectory, recursive: false); } catch { /* 忽略非空/竞态 */ }
         }
     }
 }
