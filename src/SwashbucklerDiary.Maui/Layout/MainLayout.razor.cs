@@ -5,14 +5,16 @@ namespace SwashbucklerDiary.Maui.Layout
 {
     public partial class MainLayout : Rcl.Hybird.Layout.MainLayoutBase
     {
-#if IOS || MACCATALYST
+#if MACCATALYST
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             await base.OnAfterRenderAsync(firstRender);
 
             if (firstRender)
             {
-                // IOS || MACCATALYST OpenUrl runs after BlazorWebView Initializ,so can only check ActivationArguments here
+                // MACCATALYST SceneWillConnect connectionOptions.UrlContexts always is null
+                // if use urlscheme launch, will trigger OpenUrl. SceneWillConnect -> OnActivated -> OpenUrl
+                // OpenUrl runs after BlazorWebView Initializ,so can only check ActivationArguments here
                 var route = NavigationManager.GetRoute();
                 if (route == "/welcome" || route == "/appLock")
                 {

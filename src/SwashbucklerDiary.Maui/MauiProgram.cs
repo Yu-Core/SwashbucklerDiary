@@ -37,12 +37,12 @@ namespace SwashbucklerDiary.Maui
 
 #if IOS || MACCATALYST
             // UIScene 生命周期下，AppDelegate.OpenUrl 不再被调用
-            // 将通过 URL 访问隐私模式数据库等功能的激活逻辑转发到 SceneOpenUrl
             builder.ConfigureLifecycleEvents(events =>
             {
                 events.AddiOS(ios => ios
                     .SceneWillConnect((scene, session, connectionOptions) =>
                     {
+                        // MACCATALYST bug connectionOptions.UrlContexts always is null
                         if (connectionOptions.UrlContexts is not null)
                         {
                             foreach (var context in connectionOptions.UrlContexts)

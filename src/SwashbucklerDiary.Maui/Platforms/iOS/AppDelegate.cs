@@ -11,8 +11,7 @@ namespace SwashbucklerDiary.Maui
         {
             AppActivation.LaunchOrActivate(url);
 
-            return true;
-            //return base.OpenUrl(application, url, options);
+            return base.OpenUrl(application, url, options) || true;
         }
 
         protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
