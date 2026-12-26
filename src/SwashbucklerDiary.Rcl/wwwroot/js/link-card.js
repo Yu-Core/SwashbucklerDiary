@@ -115,7 +115,7 @@ const resolveUrl = (url, base) => {
 
     try {
         return new URL(url, base).href;
-    } catch {
+    } catch (e) {
         return url;
     }
 };
@@ -124,7 +124,7 @@ const isHttpUrl = (value) => {
     try {
         const url = new URL(value);
         return url.protocol === 'http:' || url.protocol === 'https:';
-    } catch {
+    } catch (e) {
         return false;
     }
 };
@@ -132,9 +132,16 @@ const isHttpUrl = (value) => {
 const getMetaContent = (doc, ...selectors) => {
     for (const selector of selectors) {
         const element = doc.querySelector(selector);
-        const content = element?.getAttribute('content')?.trim();
-        if (content) {
-            return content;
+        if (!element) {
+            continue;
+        }
+        const content = element.getAttribute('content');
+        if (!content) {
+            continue;
+        }
+        const trimmed = content.trim();
+        if (trimmed) {
+            return trimmed;
         }
     }
 
@@ -148,7 +155,12 @@ const getTitle = (doc) => {
         'meta[name="og:title"]',
         'meta[name="twitter:title"]'
     );
-    return title || doc.title?.trim() || null;
+    if (title) {
+        return title;
+    }
+
+    const docTitle = doc.title ? doc.title.trim() : '';
+    return docTitle || null;
 };
 
 const getDescription = (doc) => {
@@ -174,7 +186,7 @@ const getImage = (doc, base) => {
 
 const getFavicon = (doc, base) => {
     const iconElement = doc.querySelector('link[rel~="icon"]');
-    const href = iconElement?.getAttribute('href');
+    const href = iconElement ? iconElement.getAttribute('href') : null;
     return resolveUrl(href || '/favicon.ico', base);
 };
 
@@ -194,7 +206,7 @@ class LinkCardRender {
         }
 
         Array.from(elements).forEach((el) => {
-            const href = el?.href;
+            const href = el ? el.href : null;
             if (!isHttpUrl(href)) {
                 return;
             }
@@ -264,7 +276,9 @@ class LinkCardRender {
         card.classList.add('link-card');
         card.href = data.url;
 
-        originalElement.parentNode?.replaceChild(card, originalElement);
+        if (originalElement.parentNode) {
+            originalElement.parentNode.replaceChild(card, originalElement);
+        }
     }
 
     createDOM(data) {
