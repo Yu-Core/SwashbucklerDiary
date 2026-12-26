@@ -24,27 +24,36 @@
  * SOFTWARE.
  *
  */
+.vditor-reset {
+    color: #d1d5da;
+    --blockquote-border-color: rgba(230, 230, 230, 0.1);
+    --blockquote-text-color: #9aa0a6;
+    --callout-note-color: #3575f0;
+    --callout-tip-color: #65b84d;
+    --callout-important-color: #b388ff;
+    --callout-warning-color: #ff9632;
+    --callout-caution-color: #d23f31;
+}
+
+.vditor-reset a, .vditor-ir__link {
+    color: #4285f4;
+}
+
 .vditor-reset h1, .vditor-reset h2 {
     padding-bottom: 0.3em;
-    border-bottom: 1px solid #eaecef;
+    border-bottom: 1px solid #d1d5da
 }
 
 .vditor-reset hr {
-    background-color: #eaecef;
-}
-
-.vditor-reset blockquote {
-    color: #6a737d;
-    border-left: .25em solid #eaecef
+    background-color: #d1d5da
 }
 
 .vditor-reset iframe {
-    border: 1px solid #d1d5da
+    border: 1px solid #141414
 }
 
 .vditor-reset table tr {
-    border-top: 1px solid #c6cbd1;
-    background-color: #fafbfc
+    background-color: #2f363d
 }
 
 .vditor-reset table td, .vditor-reset table th {
@@ -52,50 +61,64 @@
 }
 
 .vditor-reset table tbody tr:nth-child(2n) {
-    background-color: #fff
+    background-color: #24292e
 }
 
 .vditor-reset code:not(.hljs):not(.highlight-chroma) {
-    background-color: rgba(27, 31, 35, .05);
+    background-color: rgba(66, 133, 244, .36);
+}
+
+.vditor-reset .language-abc svg,
+.vditor-reset .language-abc path {
+    fill: currentColor;
+    color: #d1d5da;
+}
+
+.language-graphviz polygon {
+    fill: rgba(66, 133, 244, .36);
 }
 
 .vditor-reset kbd {
-    color: #24292e;
-    background-color: #fafbfc;
-    border: solid 1px #d1d5da;
-    box-shadow: inset 0 -1px 0 #d1d5da;
+    color: #d1d5da;
+    background-color: #2f363d;
+    border: 1px solid #141414;
+    box-shadow: inset 0 -1px 0 #141414
+}
+
+.vditor-copy svg {
+    color: #b9b9b9
 }
 
 .vditor-speech {
-    background-color: #f6f8fa;
-    border: 1px solid #d1d5da;
-    color: #586069;
+    background-color: #1d2125;
+    border: 1px solid #141414;
+    color: #b9b9b9
 }
 
 .vditor-speech--current, .vditor-speech:hover {
-    color: #4285f4;
+    color: #fff
 }
 
 .vditor-linkcard a {
-    background-color: #f6f8fa;
+    background-color: #1d2125;
 }
 
 .vditor-linkcard a:visited .vditor-linkcard__abstract {
-    color: rgba(88, 96, 105, 0.36);
+    color: hsla(0, 0%, 72.5%, .36)
 }
 
 .vditor-linkcard__title {
-    color: #24292e;
+    color: #d1d5da
 }
 
 .vditor-linkcard__abstract {
-    color: #586069;
+    color: #b9b9b9
 }
 
 .vditor-linkcard__site {
-    color: #4285f4;
+    color: #fff
 }
 
 .vditor-linkcard__image {
-    background-color: rgba(88, 96, 105, 0.36);
+    background-color: hsla(0, 0%, 72.5%, .36)
 }

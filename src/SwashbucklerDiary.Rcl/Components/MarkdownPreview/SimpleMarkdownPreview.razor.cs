@@ -46,12 +46,12 @@ namespace SwashbucklerDiary.Rcl.Components
             _options = new()
             {
                 ["mode"] = mode,
-                ["cdn"] = $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2",
+                ["cdn"] = $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@4.0.1",
                 ["lang"] = I18n.Culture.ToVditorLang(),
                 ["theme"] = new Dictionary<string, object?>()
                 {
                     { "current", mode },
-                    { "path", $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2/dist/css/content-theme" }
+                    { "path", $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@4.0.1/dist/css/content-theme" }
                 },
                 ["markdown"] = new Dictionary<string, object?>()
                 {

@@ -178,7 +178,7 @@ namespace SwashbucklerDiary.Rcl.Components
             var previewTheme = new Dictionary<string, object?>()
             {
                 { "current", theme },
-                { "path", $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2/dist/css/content-theme" }
+                { "path", $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@4.0.1/dist/css/content-theme" }
             };
             var previewHljs = new Dictionary<string, object>()
             {
@@ -270,7 +270,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 { "mode", "ir" },
                 { "toolbar", new object[]{"headings", "bold", "italic", "strike", "line", "quote", "list", "ordered-list", "check", btnIndent, btnOutdent, btnTable, "code", "inline-code", "link", btnImage, btnAudio, btnVideo, "undo", "redo", "fullscreen", btnUpload }},
                 { "placeholder", I18n.T("Please enter content") },
-                { "cdn", $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@3.11.2" },
+                { "cdn", $"_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@4.0.1" },
                 { "lang", lang },
                 { "icon","material" },
                 { "theme", theme },
