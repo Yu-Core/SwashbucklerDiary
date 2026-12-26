@@ -1,6 +1,7 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
 using SwashbucklerDiary.Rcl.Essentials;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace SwashbucklerDiary.Rcl.Components
@@ -70,9 +71,12 @@ namespace SwashbucklerDiary.Rcl.Components
             await base.OnActiveUpdatedAsync(firstActive, active);
         }
 
+
+        [DynamicDependency("ZIndex", typeof(MDialog))]
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ZIndex")]
         private static extern int GetZIndex(MDialog mdialog);
 
+        [DynamicDependency("ZIndex", typeof(MDialog))]
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ZIndex")]
         private static extern void SetZIndex(MDialog mdialog, int value);
 
