@@ -35,7 +35,6 @@
 ## 🚀 下载渠道
 - [![Microsoft 应用商店](https://get.microsoft.com/images/zh-cn%20dark.svg)](https://apps.microsoft.com/store/detail/9P6PBVBF466L?launch=true&mode=full)
 - [GitHub 发行版](https://github.com/Yu-Core/SwashbucklerDiary/releases)
-- [123云盘](https://www.123912.com/s/eVjxjv-IfnX)
 - [中国移动云盘](https://yun.139.com/shareweb/#/w/i/2u8omYzvLhqdo) (提取码:3dgn)
 - [百度手机助手](https://shouji.baidu.com/detail/5000042660?source=appbaidu)
 - [豌豆荚](https://www.wandoujia.com/apps/8369224)
@@ -49,7 +48,7 @@
 ## ✨ 特点
 * 极简风格的UI设计
 * Markdown即时渲染
-* 跨平台（Android，Windows，macOS，Web，Linux）
+* 跨平台（Android，Windows，macOS，Linux）
 * 多尺寸响应式的界面布局
 * 所有数据存储本地，无需联网
 * 隐私模式，守护你的秘密日记
@@ -88,10 +87,11 @@
 ## 🖥 支持的平台
 - Windows (Windows 11和Windows 10版本 1809 或更高版本)
 - Android (Android 8.0 (API 26) 或更高版本)
-- ~~iOS (iOS 14 或更高版本) (虚拟机可运行，物理机未经测试)~~
-- macOS (macOS 12 或更高版本)
-- Web
+- ~~iOS (iOS 15 或更高版本) (虚拟机可运行，物理机未经测试)~~
+- macOS (macOS 14 或更高版本)
 - Linux
+- ~~Web (纯前端) (不稳定，仅供体验)~~
+- ~~Web (服务) (待定)~~
 
 ## 🌏️ 支持的语言
 | 代码    | 语言             | 查看                                                             |

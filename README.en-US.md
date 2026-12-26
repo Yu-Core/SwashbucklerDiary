@@ -35,7 +35,6 @@ Not all diaries are called daily records. This is a secret book of a swashbuckle
 ## 🚀 Download Channels
 - [![Microsoft Store](https://get.microsoft.com/images/en-us%20dark.svg)](https://apps.microsoft.com/store/detail/9P6PBVBF466L?launch=true&mode=full)
 - [GitHub Releases](https://github.com/Yu-Core/SwashbucklerDiary/releases)
-- [123pan](https://www.123912.com/s/eVjxjv-IfnX)
 - [China Mobile Cloud Disk](https://yun.139.com/shareweb/#/w/i/2u8omYzvLhqdo) (Extraction code: 3dgn)
 - [Baidu Mobile Assistant](https://shouji.baidu.com/detail/5000042660?source=appbaidu)
 - [Wandoujia](https://www.wandoujia.com/apps/8369224)
@@ -49,7 +48,7 @@ See details [./download-guide.md](./download-guide.md)
 ## ✨ Characteristics
 * Minimalist UI design
 * Markdown real-time rendering
-* Cross platform (Android, Windows, macOS, Web, Linux)
+* Cross platform (Android, Windows, macOS, Linux)
 * Multi size responsive interface layout
 * All data is stored locally without the need for networking
 * Privacy mode, guarding your secret diary
@@ -88,10 +87,11 @@ See details [./download-guide.md](./download-guide.md)
 ## 🖥 Supported Platforms
 - Windows (Windows 11 and Windows 10 version 1809 or higher)
 - Android (Android 8.0 (API 26) or higher)
-- ~~iOS (iOS 14 or higher) (Virtual machine can run, physical machine has not been tested)~~
-- macOS (macOS 12 or higher)
-- Web
+- ~~iOS (iOS 15 or higher) (Virtual machine can run, physical machine has not been tested)~~
+- macOS (macOS 14 or higher)
 - Linux
+- ~~Web (pure frontend) (unstable, for preview only)~~
+- ~~Web (server-side rendering) (TBD)~~
 
 ## 🌏️ Supported Languages
 | Code  | Language               | View                                                             |
