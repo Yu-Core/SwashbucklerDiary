@@ -67,6 +67,8 @@ namespace SwashbucklerDiary.Gtk
             windowLifecycleHelper.Resumed += (s, e) => _appLifecycle.NotifyResumed();
             windowLifecycleHelper.Stopped += (s, e) => _appLifecycle.NotifyStopped();
 
+            ThemeChanged(_themeService.RealTheme);
+
             window.Present();
         }
 
@@ -103,11 +105,11 @@ namespace SwashbucklerDiary.Gtk
 
         private void InitTheme()
         {
-            _themeService.ThemeChanged += ThemeChanged;
-
             var themeInt = Microsoft.Maui.Storage.Preferences.Default.Get<int>(nameof(Setting.Theme), 0);
             var theme = (Theme)themeInt;
             _themeService.SetTheme(theme);
+
+            _themeService.ThemeChanged += ThemeChanged;
 
             bool dark = _themeService.RealTheme == Shared.Theme.Dark;
             backgroundColor = new Gdk.RGBA();
@@ -117,6 +119,42 @@ namespace SwashbucklerDiary.Gtk
         private void ThemeChanged(Theme theme)
         {
             _masaBlazor.SetTheme(theme == Theme.Dark);
+            SetTitleBarColor(theme == Theme.Dark);
+        }
+
+        private global::Gtk.CssProvider _cssProvider;
+
+        // Need Window.SetTitlebar(Gtk.HeaderBar.New());
+        private void SetTitleBarColor(bool isDark)
+        {
+            if (window is null) return;
+
+            if (_cssProvider is null)
+            {
+                _cssProvider = global::Gtk.CssProvider.New();
+                global::Gtk.StyleContext.AddProviderForDisplay(
+                    window.Display,
+                    _cssProvider,
+                    600 // GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
+                );
+            }
+
+            string backgroundColor = isDark ? ThemeColor.DarkSurface : ThemeColor.LightSurface;
+            string textColor = isDark ? "#ffffff" : "#000000";
+            string css =
+                @$"
+                    headerbar {{
+                        background-color: {backgroundColor};
+                        background-image: none;
+                        color: {textColor};
+                        border-bottom: none;
+                    }}
+                    headerbar:backdrop {{
+                        opacity: 0.8;
+                    }}
+                  ";
+
+            _cssProvider.LoadFromString(css);
         }
     }
 }

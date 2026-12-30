@@ -26,6 +26,7 @@ namespace SwashbucklerDiary.Gtk
             var mainWindow = CreateInstance(applicationwindowHandle);
 
             mainWindow.SetDefaultSize(1024, 768);
+            mainWindow.SetTitlebar(global::Gtk.HeaderBar.New());
 
             mainWindow.OnDestroy += (o, e) =>
             {
