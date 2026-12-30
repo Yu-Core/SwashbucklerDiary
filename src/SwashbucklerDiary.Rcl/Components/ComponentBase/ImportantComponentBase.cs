@@ -1,6 +1,7 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.Extensions.Logging;
 using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Extensions;
 
@@ -17,6 +18,9 @@ namespace SwashbucklerDiary.Rcl.Components
 
         [Inject]
         protected IPlatformIntegration PlatformIntegration { get; set; } = default!;
+
+        [Inject]
+        private ILogger<ImportantComponentBase> Logger { get; set; } = default!;
 
         protected bool IsThisPage => thisPagePath is null || thisPagePath == NavigationManager.GetAbsolutePath();
 
@@ -55,19 +59,34 @@ namespace SwashbucklerDiary.Rcl.Components
         protected virtual void NavigationManagerOnLocationChanged(object? sender, LocationChangedEventArgs e)
         {
             var currentPath = NavigationManager.GetAbsolutePath();
-            if (previousPath == currentPath)
+
+            // 路径没有变化，不处理
+            if (string.Equals(previousPath, currentPath, StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
 
             previousPath = currentPath;
-            if (thisPagePath == currentPath)
+
+            // 只有重新回到当前页面时，才执行 OnResume
+            if (!string.Equals(thisPagePath, currentPath, StringComparison.OrdinalIgnoreCase))
             {
-                _ = InvokeAsync(async () =>
-                {
-                    await OnResume();
-                    StateHasChanged();
-                });
+                return;
+            }
+
+            _ = InvokeAsync(ResumeAsync);
+        }
+
+        private async Task ResumeAsync()
+        {
+            try
+            {
+                await OnResume();
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "An exception occurred during page resume");
             }
         }
     }

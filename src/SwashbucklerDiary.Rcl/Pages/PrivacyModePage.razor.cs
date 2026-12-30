@@ -43,12 +43,17 @@ namespace SwashbucklerDiary.Rcl.Pages
             base.OnInitialized();
 
             BreakpointService.BreakpointChanged += HandleBreakpointChange;
+        }
+
+        protected override async Task OnInitializedAsync()
+        {
+            await base.OnInitializedAsync();
 
             // Prevent entry through URL
             if (!allowEnterPrivacyMode)
             {
                 _isRender = false;
-                _ = NavigateToBack();
+                await NavigateToBack();
             }
             else
             {

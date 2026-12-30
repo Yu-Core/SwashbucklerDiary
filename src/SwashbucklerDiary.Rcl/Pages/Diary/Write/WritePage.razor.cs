@@ -1,5 +1,6 @@
 using Masa.Blazor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using SwashbucklerDiary.Rcl.Components;
 using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Extensions;
@@ -38,7 +39,13 @@ namespace SwashbucklerDiary.Rcl.Pages
         private string? diaryInsertTimeFormat;
         private string? urlScheme;
         private int wordCount;
+        private readonly SemaphoreSlim saveLock = new(1, 1);
         private PeriodicTimer? timer;
+        private Task? timerTask;
+        private bool initialized;
+        private bool appStopped;
+        private bool leaving;
+        private bool disposing;
         private ElementReference outlineElement;
         private MarkdownEditor markdownEditor = default!;
         private TextareaEdit textareaEdit = default!;
@@ -55,6 +62,9 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         [Inject]
         private IDiaryService DiaryService { get; set; } = default!;
+
+        [Inject]
+        private ILogger<WritePage> Logger { get; set; } = default!;
 
         [Inject]
         private ITagService TagService { get; set; } = default!;
@@ -140,19 +150,23 @@ namespace SwashbucklerDiary.Rcl.Pages
                 InitCreateTime();
                 StateHasChanged();
 
-                _ = CreateTimer();
+                initialized = true;
+                StartTimer();
             }
         }
 
         protected override async ValueTask DisposeAsyncCore()
         {
-            await base.DisposeAsyncCore();
-
+            disposing = true;
             AppLifecycle.Stopped -= LeaveAppSaveDiary;
             AppLifecycle.Resumed -= ResumeApp;
             AppLifecycle.Activated -= HandleActivated;
             BreakpointService.BreakpointChanged -= HandleBreakpointChange;
-            timer?.Dispose();
+            await StopTimerAsync();
+            await saveLock.WaitAsync();
+            saveLock.Release();
+
+            await base.DisposeAsyncCore();
         }
 
         protected override void InitializeDefaults()
@@ -289,26 +303,74 @@ namespace SwashbucklerDiary.Rcl.Pages
             SelectedTags.Remove(tag);
         }
 
-        private async void LeaveAppSaveDiary()
+        private void LeaveAppSaveDiary()
         {
-            timer?.Dispose();
-            await SaveDiaryAsync(true);
+            _ = RunBackgroundAsync(async () =>
+            {
+                appStopped = true;
+                await StopTimerAsync();
+                if (initialized && !leaving && !disposing)
+                {
+                    await SaveDiaryAsync(true);
+                }
+            }, "save diary when app stops");
         }
 
         private async Task<bool> LeavePageSaveDiary()
         {
-            NavigateController.RemoveHistoryAction(LeavePageSaveDiary);
-            timer?.Dispose();
-            await SaveDiaryAsync();
-            return false;
+            leaving = true;
+            bool saved = false;
+            try
+            {
+                await StopTimerAsync();
+                saved = await SaveDiaryAsync();
+                if (!saved)
+                {
+                    return true;
+                }
+
+                NavigateController.RemoveHistoryAction(LeavePageSaveDiary);
+                return false;
+            }
+            finally
+            {
+                if (!saved)
+                {
+                    leaving = false;
+                    StartTimer();
+                }
+            }
         }
 
         private void ResumeApp()
         {
-            _ = CreateTimer();
+            _ = RunBackgroundAsync(() =>
+            {
+                appStopped = false;
+                StartTimer();
+                return Task.CompletedTask;
+            }, "resume diary autosave");
         }
 
-        private async Task SaveDiaryAsync(bool background = false)
+        private async Task<bool> SaveDiaryAsync(bool background = false)
+        {
+            await saveLock.WaitAsync();
+            try
+            {
+                if (background && (leaving || disposing))
+                {
+                    return true;
+                }
+
+                return await SaveDiaryCoreAsync(background);
+            }
+            finally
+            {
+                saveLock.Release();
+            }
+        }
+
+        private async Task<bool> SaveDiaryCoreAsync(bool background)
         {
             if (enableMarkdown)
             {
@@ -318,15 +380,20 @@ namespace SwashbucklerDiary.Rcl.Pages
                     await InvokeAsync(StateHasChanged);
                 }
 
-                // https://github.com/Vanessa219/vditor/issues/1307
-                // https://github.com/Vanessa219/vditor/issues/574
-                await Task.Delay(120);
-                diary.Content = await markdownEditor.GetValueAsync();
-
-                if (!background)
+                try
                 {
-                    overlay = false;
-                    await InvokeAsync(StateHasChanged);
+                    // https://github.com/Vanessa219/vditor/issues/1307
+                    // https://github.com/Vanessa219/vditor/issues/574
+                    await Task.Delay(120);
+                    diary.Content = await markdownEditor.GetValueAsync();
+                }
+                finally
+                {
+                    if (!background)
+                    {
+                        overlay = false;
+                        await InvokeAsync(StateHasChanged);
+                    }
                 }
             }
 
@@ -334,28 +401,34 @@ namespace SwashbucklerDiary.Rcl.Pages
             {
                 if (diaryEditMode == DiaryEditMode.Update)
                 {
-                    diaryEditMode = DiaryEditMode.Add;
-                    await DiaryService.DeleteAsync(diary);
+                    if (await DiaryService.DeleteAsync(diary))
+                    {
+                        diaryEditMode = DiaryEditMode.Add;
+                    }
+                    else
+                    {
+                        await AlertService.ErrorAsync(I18n.T("Delete failed"));
+                        return false;
+                    }
                 }
 
-                return;
+                return true;
             }
 
             diary.Resources = MediaResourceManager.GetDiaryResources(diary.Content);
             diary.UpdateTime = DateTime.Now;
             if (diaryEditMode == DiaryEditMode.Add)
             {
-                diaryEditMode = DiaryEditMode.Update;
                 bool isSuccess = await DiaryService.AddAsync(diary);
 
                 if (!isSuccess)
                 {
                     await AlertService.ErrorAsync(I18n.T("Add failed"));
+                    return false;
                 }
-                else
-                {
-                    _ = HandleAchievements(background, DiaryEditMode.Add);
-                }
+
+                diaryEditMode = DiaryEditMode.Update;
+                await HandleAchievements(background, DiaryEditMode.Add);
             }
             else
             {
@@ -363,12 +436,13 @@ namespace SwashbucklerDiary.Rcl.Pages
                 if (!isSuccess)
                 {
                     await AlertService.ErrorAsync(I18n.T("Change failed"));
+                    return false;
                 }
-                else
-                {
-                    _ = HandleAchievements(background, DiaryEditMode.Update);
-                }
+
+                await HandleAchievements(background, DiaryEditMode.Update);
             }
+
+            return true;
         }
 
         private void HandleBreakpointChange(object? sender, BreakpointChangedEventArgs e)
@@ -444,17 +518,72 @@ namespace SwashbucklerDiary.Rcl.Pages
             }
         }
 
-        private async Task CreateTimer()
+        private void StartTimer()
         {
-            if (editAutoSave == 0)
+            if (!initialized || appStopped || leaving || disposing || editAutoSave <= 0 || timer is not null)
             {
                 return;
             }
 
-            timer = new PeriodicTimer(TimeSpan.FromSeconds(editAutoSave));
-            while (await timer.WaitForNextTickAsync())
+            var newTimer = new PeriodicTimer(TimeSpan.FromSeconds(editAutoSave));
+            timer = newTimer;
+            timerTask = RunBackgroundAsync(() => RunTimerAsync(newTimer), "autosave diary");
+        }
+
+        private async Task RunTimerAsync(PeriodicTimer currentTimer)
+        {
+            try
             {
-                await SaveDiaryAsync(true);
+                while (await currentTimer.WaitForNextTickAsync())
+                {
+                    try
+                    {
+                        await SaveDiaryAsync(true);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.LogError(ex, "Failed to autosave diary");
+                    }
+                }
+            }
+            finally
+            {
+                if (ReferenceEquals(timer, currentTimer))
+                {
+                    timer = null;
+                    currentTimer.Dispose();
+                }
+            }
+        }
+
+        private async Task StopTimerAsync()
+        {
+            var currentTimer = timer;
+            var currentTask = timerTask;
+            timer = null;
+            timerTask = null;
+            currentTimer?.Dispose();
+            if (currentTask is not null)
+            {
+                await currentTask;
+            }
+        }
+
+        private async Task RunBackgroundAsync(Func<Task> action, string operation)
+        {
+            try
+            {
+                await InvokeAsync(async () =>
+                {
+                    if (!disposing)
+                    {
+                        await action();
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Failed to {Operation}", operation);
             }
         }
 
@@ -473,7 +602,7 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private void HandleActivated(ActivationArguments? args)
         {
-            _ = HandleActivatedAsync(args);
+            _ = RunBackgroundAsync(() => HandleActivatedAsync(args), "handle app activation");
         }
 
         private async Task HandleActivatedAsync(ActivationArguments? args)
@@ -551,7 +680,11 @@ namespace SwashbucklerDiary.Rcl.Pages
 
         private void HandleBreakpointChange(object? sender, MyBreakpointChangedEventArgs e)
         {
-            InvokeAsync(StateHasChanged);
+            _ = RunBackgroundAsync(() =>
+            {
+                StateHasChanged();
+                return Task.CompletedTask;
+            }, "update diary layout");
         }
 
         private async Task InsertReferenceAsync(DiaryModel value)

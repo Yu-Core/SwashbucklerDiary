@@ -84,7 +84,7 @@ namespace SwashbucklerDiary.Rcl.Components
             }
 
             await PlatformIntegration.ShareFileAsync(I18n.T("Share"), filePath);
-            _ = HandleAchievements(Achievement.Share);
+            await HandleAchievements(Achievement.Share);
         }
 
         async Task<string?> GetFilePathAsync()
