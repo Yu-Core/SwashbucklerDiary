@@ -13,36 +13,34 @@ namespace SwashbucklerDiary.Gtk
         private static readonly string applicationId = Microsoft.Maui.ApplicationModel.AppInfo.PackageName;
 
         private readonly global::Gtk.Application app;
-
         private readonly IServiceProvider _serviceProvider;
-
         private readonly IThemeService _themeService;
-
         private readonly Masa.Blazor.MasaBlazor _masaBlazor;
-
         private readonly IAppLifecycle _appLifecycle;
 
         private global::Gtk.ApplicationWindow? window;
-
         private WindowLifecycleHelper? windowLifecycleHelper;
-
         private Gdk.RGBA backgroundColor = default!;
 
         public App(IServiceProvider serviceProvider)
         {
             _serviceProvider = serviceProvider;
-            var i18n = _serviceProvider.GetRequiredService<Masa.Blazor.I18n>();
+            var i18n = _serviceProvider.GetRequiredService<II18nService>();
 
             app = global::Gtk.Application.New(applicationId, Gio.ApplicationFlags.HandlesCommandLine);
-            GLib.Functions.SetPrgname("SwashbucklerDiary");
+
+            // Gtk4 not need to set prgname
+            //GLib.Functions.SetPrgname(applicationId);
             // Set the human-readable application name for app bar and task list.
             GLib.Functions.SetApplicationName(i18n.T("Swashbuckler Diary"));
-            app.OnActivate += ApplicationActivate;
-            app.OnCommandLine += HandleOnCommandLine;
+
+            app.OnActivate += HandleActivate;
+            app.OnCommandLine += HandleCommandLine;
 
             _themeService = _serviceProvider.GetRequiredService<IThemeService>();
             _masaBlazor = _serviceProvider.GetRequiredService<Masa.Blazor.MasaBlazor>();
             _appLifecycle = _serviceProvider.GetRequiredService<IAppLifecycle>();
+
             InitTheme();
             AppActionsHelper.AddMainOptionEntries(app);
         }
@@ -61,9 +59,9 @@ namespace SwashbucklerDiary.Gtk
             }
         }
 
-        private void ApplicationActivate(Application sender, EventArgs args)
+        private void HandleActivate(Application sender, EventArgs args)
         {
-            window = new MainWindow(app, _serviceProvider, backgroundColor);
+            window = MainWindow.NewWithValue(app, _serviceProvider, backgroundColor);
 
             windowLifecycleHelper = new WindowLifecycleHelper(window);
             windowLifecycleHelper.Resumed += (s, e) => _appLifecycle.NotifyResumed();
@@ -72,7 +70,7 @@ namespace SwashbucklerDiary.Gtk
             window.Present();
         }
 
-        private int HandleOnCommandLine(Application sender, Application.CommandLineSignalArgs args)
+        private int HandleCommandLine(Application sender, Application.CommandLineSignalArgs args)
         {
             GLib.VariantDict options = args.CommandLine.GetOptionsDict();
             foreach (var appActionName in AppActionsHelper.AppActionNames)

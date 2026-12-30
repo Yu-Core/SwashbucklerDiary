@@ -9,42 +9,56 @@ using SwashbucklerDiary.Shared;
 
 namespace SwashbucklerDiary.Gtk
 {
-    public class MainWindow : global::Gtk.ApplicationWindow
+    [GObject.Subclass<global::Gtk.ApplicationWindow>]
+    public partial class MainWindow
     {
-        private readonly Gdk.RGBA _backgroundColor;
+        private Gdk.RGBA _backgroundColor;
+        private RouteMatcher _routeMatcher;
+        private BlazorWebView blazorWebView;
+        private IAppLifecycle _appLifecycle;
 
-        private readonly RouteMatcher _routeMatcher;
-
-        private readonly Microsoft.AspNetCore.Components.WebView.Gtk.BlazorWebView blazorWebView;
-
-        private readonly IAppLifecycle _appLifecycle;
-
-        public MainWindow(
+        public static MainWindow NewWithValue(
             global::Gtk.Application application,
             IServiceProvider serviceProvider,
-            Gdk.RGBA backgroundColor
-            )
-            : base(new global::Gtk.Internal.ApplicationWindowHandle(global::Gtk.Internal.ApplicationWindow.New(application.Handle.DangerousGetHandle()), false))
+            Gdk.RGBA backgroundColor)
         {
-            SetDefaultSize(1024, 768);
+            var applicationwindowHandle = global::Gtk.Internal.ApplicationWindow.New(application.Handle.DangerousGetHandle());
+            var mainWindow = CreateInstance(applicationwindowHandle);
 
-            this.OnDestroy += (o, e) =>
+            mainWindow.SetDefaultSize(1024, 768);
+
+            mainWindow.OnDestroy += (o, e) =>
             {
                 application.Quit();
             };
 
-            blazorWebView = new();
-            blazorWebView.HostPage = Path.Combine("wwwroot", "index.html");
-            blazorWebView.Services = serviceProvider;
-            blazorWebView.RootComponents.Add<Routes>("#app");
+            mainWindow._backgroundColor = backgroundColor;
+            mainWindow._routeMatcher = serviceProvider.GetRequiredService<RouteMatcher>();
+            mainWindow._appLifecycle = serviceProvider.GetRequiredService<IAppLifecycle>();
 
-            this.SetChild(blazorWebView);
+            mainWindow.blazorWebView = BlazorWebView.NewWithProperties([]);
+            mainWindow.blazorWebView.HostPage = Path.Combine("wwwroot", "index.html");
+            mainWindow.blazorWebView.Services = serviceProvider;
+            mainWindow.blazorWebView.RootComponents.Add<Routes>("#app");
 
-            _backgroundColor = backgroundColor;
-            _routeMatcher = serviceProvider.GetRequiredService<RouteMatcher>();
-            _appLifecycle = serviceProvider.GetRequiredService<IAppLifecycle>();
-            blazorWebView.BlazorWebViewInitializing += BlazorWebViewInitializing;
-            blazorWebView.BlazorWebViewInitialized += BlazorWebViewInitialized;
+            mainWindow.blazorWebView.BlazorWebViewInitializing += mainWindow.BlazorWebViewInitializing;
+            mainWindow.blazorWebView.BlazorWebViewInitialized += mainWindow.BlazorWebViewInitialized;
+
+            mainWindow.SetChild(mainWindow.blazorWebView);
+
+            return mainWindow;
+        }
+
+        private static MainWindow CreateInstance(IntPtr ptr)
+        {
+            var handle = new global::Gtk.Internal.ApplicationWindowHandle(ptr);
+            var obj = new MainWindow(handle);
+
+            GObject.Internal.InstanceCache.AddToggleRef(obj);
+            GObject.Internal.Object.RefSink(ptr);
+            GObject.Internal.Object.Unref(ptr);
+
+            return obj;
         }
 
         private void BlazorWebViewInitialized(object? sender, BlazorWebViewInitializedEventArgs e)

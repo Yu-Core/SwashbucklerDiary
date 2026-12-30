@@ -42,9 +42,9 @@ namespace SwashbucklerDiary.Gtk.Essentials
                     for (uint i = 0; i < fileCount; i++)
                     {
                         nint fileValue = files.GetItem(i);
-                        var file = new Gio.FileHelper(new(fileValue, true));
-                        string? filePath = file.GetPath();
+                        var file = Gio.FileHelper.NewFromPointer(fileValue, true);
 
+                        string? filePath = file.GetPath();
                         if (PlatformIntegrationHelper.ValidFileExtension(filePath, fileExtensions))
                         {
                             filePaths.Add(filePath!);

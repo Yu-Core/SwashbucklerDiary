@@ -6,6 +6,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<CompressionEnabled>false</CompressionEnabled>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
 		<ApplicationId>com.yucore.swashbucklerdiary</ApplicationId>
 		<Version>1.0.0</Version>
@@ -40,10 +41,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="GirCore.Gtk-4.0" Version="0.7.0" />
-		<PackageReference Include="GirCore.WebKit-6.0" Version="0.7.0" />
+		<PackageReference Include="GirCore.Gtk-4.0" Version="0.8.1" />
+		<PackageReference Include="GirCore.WebKit-6.0" Version="0.8.1" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebView" Version="10.0.*" />
-		<PackageReference Include="Yu-Core.AspNetCore.Components.WebView.Gtk" Version="0.1.7" />
+		<PackageReference Include="Yu-Core.AspNetCore.Components.WebView.Gtk" Version="0.2.1" />
 	</ItemGroup>
 
 	<ItemGroup>
