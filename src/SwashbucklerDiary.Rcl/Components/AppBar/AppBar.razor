@@ -4,7 +4,7 @@
     <MobileContent>
         @if (InternalMobile)
         {
-            @GenToolbar()
+            @GenToolbar(false)
         }
     </MobileContent>
     <DesktopContent>
@@ -30,7 +30,7 @@
             }
             else
             {
-                @GenToolbar()
+                @GenToolbar(true)
             }
         }
     </DesktopContent>
@@ -39,6 +39,7 @@
 @code {
     private string DesktopClass => new CssBuilder()
                 .Add("pa-4")
+                .Add("hidden-xs-only")
                 .Add(Class)
                 .ToString();
 
@@ -47,9 +48,13 @@
                 .Add(Style)
                 .ToString();
 
-    private RenderFragment GenToolbar() => __builder =>
+    private RenderFragment GenToolbar(bool isDesktop) => __builder =>
     {
-        <MToolbar Class="@Class" Style="@ToolbarStyle" Elevation="0">
+        string internalClass = new CssBuilder()
+            .Add(isDesktop ? "hidden-xs-only" : "hidden-sm-and-up")
+            .Add(Class)
+            .ToString();
+        <MToolbar Class="@internalClass" Style="@ToolbarStyle" Elevation="0">
             @if (ChildContent is not null)
             {
                 @ChildContent

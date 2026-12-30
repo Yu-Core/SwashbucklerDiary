@@ -166,7 +166,7 @@
             <DesktopContent>
                 @if (showHighlightSearch)
                 {
-                    <div class="pa-4">
+                    <div class="pa-4 hidden-xs-only">
                         <MCard Class="elevation-0-xs-only d-flex align-center px-2"
                                Rounded="@("lg")">
                             <HighlightSearch @bind-Value="@search"
@@ -292,7 +292,11 @@
 
             <MultiSizeDisplay>
                 <DesktopContent>
-                    <FloatArea Sticky Row Center Class="overflow-x-auto py-4" Style="bottom: 0;">
+                    <FloatArea Class="overflow-x-auto py-4"
+                               Style="bottom: 0;"
+                               Sticky
+                               Row
+                               Center>
                         <MTooltip Top
                                   Class="d-none">
                             <ActivatorContent>

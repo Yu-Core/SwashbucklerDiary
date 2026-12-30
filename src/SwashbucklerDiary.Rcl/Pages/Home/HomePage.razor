@@ -70,26 +70,25 @@
     </nav>
 
     <div class="page-layout__main">
-        <MWindow Value="tab" Style="overflow:unset;" Touchless>
-            <MWindowItem Transition=""
-                         ReverseTransition="">
-                <div class="hidden-xs-only pa-4">
-                    <MCard Class=" elevation-0-xs-only" Rounded="@("lg")">
-                        <MTextField @bind-Value="searchText"
-                                    TValue="string"
-                                    Solo="true"
-                                    Flat="true"
-                                    Clearable="true"
-                                    HideDetails="@("auto")"
-                                    Placeholder="@I18n.T("Search diary content or title")"
-                                    PrependInnerIcon="search"
-                                    OnPrependInnerClick="Search"
-                                    OnEnter="Search">
-                        </MTextField>
-                    </MCard>
-                </div>
-            </MWindowItem>
-        </MWindow>
+        @if(tab == 0)
+        {
+            <div class="hidden-xs-only pa-4">
+                <MCard Class=" elevation-0-xs-only" Rounded="@("lg")">
+                    <MTextField @bind-Value="searchText"
+                                TValue="string"
+                                Solo="true"
+                                Flat="true"
+                                Clearable="true"
+                                HideDetails="@("auto")"
+                                Placeholder="@I18n.T("Search diary content or title")"
+                                PrependInnerIcon="search"
+                                OnPrependInnerClick="Search"
+                                OnEnter="Search">
+                    </MTextField>
+                </MCard>
+            </div>
+        }
+
         <SwiperTabItems @ref="swiperTabItems"
                         @bind-Value="tab"
                         Options="SwiperOptions.DesktopDefaultOptions">
@@ -154,7 +153,7 @@
     </BackTopButton>
     <MultiSizeDisplay>
         <MobileContent>
-            <MWindow Value="tab" Style="overflow:unset;" Touchless>
+            <MWindow Value="tab" Class="hidden-sm-and-up" Style="overflow:unset;" Touchless>
                 <MWindowItem Transition=""
                              ReverseTransition="">
                     <FloatButton Icon="mdi:mdi-pencil"

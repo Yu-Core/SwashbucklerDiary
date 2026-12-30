@@ -15,7 +15,9 @@
                              Touchless>
                         @if (!string.IsNullOrEmpty(appLockNumberPassword))
                         {
-                            <MWindowItem Value="@("numberPassword")" Transition="">
+                            <MWindowItem Value="@("numberPassword")"
+                                         Transition=""
+                                         ReverseTransition="">
                                 <NumberLock Title="@I18n.T("Please enter password")"
                                             OnFinish="HandleNumberLockOnFinish">
                                 </NumberLock>
@@ -25,7 +27,8 @@
                         @if (!string.IsNullOrEmpty(appLockPatternPassword))
                         {
                             <MWindowItem Value="@("patternPassword")"
-                                         Transition="">
+                                         Transition=""
+                                         ReverseTransition="">
                                 <GestureUnlock Title="@I18n.T("Please draw a pattern")"
                                                OnFinish="HandlePatternLockOnFinish">
                                 </GestureUnlock>
