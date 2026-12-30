@@ -10,6 +10,7 @@ input[type=range] {
     --height: 4px;
     --current-color: rgba(var(--m-theme-on-surface));
     --current-track-color: rgba(var(--m-theme-on-surface), var(--m-low-emphasis-opacity));
+    -webkit-appearance: none;
     appearance: none;
     border-radius: 2px;
     height: 22px;
