@@ -46,9 +46,9 @@ jobs:
         include:
           - { os: android, arch: arm64, runner: windows-latest, ext: apk, glob: '*Signed.apk' }
           - { os: android, arch: x64, runner: windows-latest, ext: apk, glob: '*Signed.apk' }
-          - { os: ios, arch: arm64, runner: macos-15, ext: ipa, glob: '*.ipa' }
-          - { os: maccatalyst, arch: arm64, runner: macos-15, ext: pkg, glob: '*.pkg' }
-          - { os: maccatalyst, arch: x64, runner: macos-15, ext: pkg, glob: '*.pkg' }
+          - { os: ios, arch: arm64, runner: xcode-27, ext: ipa, glob: '*.ipa' }
+          - { os: maccatalyst, arch: arm64, runner: xcode-27, ext: pkg, glob: '*.pkg' }
+          - { os: maccatalyst, arch: x64, runner: xcode-27, ext: pkg, glob: '*.pkg' }
           - { os: windows, arch: x64, runner: windows-latest, ext: msix, packaged: true }
           - { os: windows, arch: x64, runner: windows-latest, ext: zip, packaged: false }
 
@@ -88,7 +88,7 @@ jobs:
         if: matrix.os == 'ios' || matrix.os == 'maccatalyst'
         uses: maxim-lobanov/setup-xcode@v1
         with:
-           xcode-version: latest-stable
+           xcode-version: latest
 
       # Decode Android Keystore
       - name: Decode Android Keystore
@@ -207,7 +207,7 @@ jobs:
         if: matrix.os == 'windows' && matrix.packaged == true
         shell: bash
         run: |
-          file=$(find "${{ env.MAUI_CSPROJ_PATH }}/bin/Release/net${{ env.DOTNET_VERSION }}-windows10.0.19041.0/win-x64/AppPackages" -name "*.msix" -type f | head -1)
+          file=$(find "${{ env.MAUI_CSPROJ_PATH }}/AppPackages" -name "*.msix" -type f | head -1)
           mv "$file" "${{ env.ARTIFACT_PATH }}/${{ env.APP_NAME }}-${{ needs.prepare.outputs.displayVersion }}-${{ matrix.os }}-${{ matrix.arch }}.msix"
    
       # Upload Artifact
@@ -269,7 +269,9 @@ jobs:
             /p:TargetFramework=net${{ env.DOTNET_VERSION }} \
             /p:RuntimeIdentifier=${{ matrix.os }}-${{ matrix.arch }} \
             /p:Configuration=Release \
-            /p:SelfContained=true
+            /p:SelfContained=true \
+            /m:1 \
+            /nodeReuse:false
 
       # Move Publish File
       - name: Move Publish File

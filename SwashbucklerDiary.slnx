@@ -12,7 +12,6 @@
   <Folder Name="/Solution Itms/workflows/">
     <File Path=".github/workflows/gh-pages.yml" />
     <File Path=".github/workflows/releases.yml" />
-    <File Path=".github/workflows/sync-gitee-pages.yml" />
     <File Path=".github/workflows/upload-msstore-msix-to-release.yml" />
   </Folder>
   <Project Path="src/Maui.Essentials/Maui.Essentials.csproj" />
