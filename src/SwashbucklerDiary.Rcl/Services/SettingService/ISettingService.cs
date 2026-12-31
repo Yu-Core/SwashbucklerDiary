@@ -1,5 +1,6 @@
 using SwashbucklerDiary.Rcl.Essentials;
 using System.Linq.Expressions;
+using System.Text.Json;
 
 namespace SwashbucklerDiary.Rcl.Services
 {
@@ -19,9 +20,9 @@ namespace SwashbucklerDiary.Rcl.Services
 
         Task SetAsync<T>(Expression<Func<Setting, T>> expr, T value);
 
-        Task SetSettingsFromObjectAsync(Setting obj, Func<string, bool>? func = null);
+        Task SetSettingsFromDictionaryAsync(Dictionary<string, JsonElement> settings, Func<string, bool>? func = null);
 
-        Setting SaveSettingsToObject(Func<string, bool>? func = null);
+        Task<Dictionary<string, object?>> SaveSettingsToDictionaryAsync(Func<string, bool>? func = null);
 
         T GetTemp<T>(Expression<Func<TempSetting, T>> expr);
 

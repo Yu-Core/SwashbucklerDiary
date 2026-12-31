@@ -43,6 +43,9 @@ namespace SwashbucklerDiary.WebAssembly.Services
             return defaultValue;
         }
 
+        public override Task<bool> ContainsKey(string key)
+            => Task.FromResult(settings.ContainsKey(key));
+
         public override Task SetAsync<T>(string key, T value)
         {
             settings[key] = value;

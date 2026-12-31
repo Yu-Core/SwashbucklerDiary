@@ -49,6 +49,8 @@ namespace SwashbucklerDiary.Rcl.Services
             nameof(Setting.PrivacyModeEntrancePasswordSalt),
             nameof(Setting.AppLockNumberPasswordSalt),
             nameof(Setting.AppLockPatternPasswordSalt),
+            nameof(Setting.FirstSetLanguage),
+            nameof(Setting.FirstAgree),
         ];
 
         public DiaryFileManager(IAppFileSystem appFileSystem,
@@ -277,9 +279,13 @@ namespace SwashbucklerDiary.Rcl.Services
                 await _resourceService.DeleteAllUnusedResourcesWithFilesAsync();
             }
 
-            string previousAvatarUri = _settingService.Get(s => s.Avatar);
-            await ReadSettingsFileAsync(outputFolder, version).ConfigureAwait(false);
-            RestoreAvatarFile(outputFolder, previousAvatarUri);
+            if (version is not null && version > new Version("1.41.6"))
+            {
+                string previousAvatarUri = _settingService.Get(s => s.Avatar);
+                await ReadSettingsFileAsync(outputFolder, version).ConfigureAwait(false);
+                RestoreAvatarFile(outputFolder, previousAvatarUri);
+            }
+
             await _appFileSystem.SyncFS();
             return true;
         }
@@ -657,8 +663,8 @@ namespace SwashbucklerDiary.Rcl.Services
 
         private async Task CreateSettingsFileAsync(string outputFolder)
         {
-            var settingsObject = _settingService.SaveSettingsToObject(it => !excludedSettings.Contains(it));
-            string jsonString = JsonSerializer.Serialize(settingsObject);
+            var settings = await _settingService.SaveSettingsToDictionaryAsync(it => !excludedSettings.Contains(it)).ConfigureAwait(false);
+            string jsonString = JsonSerializer.Serialize(settings);
             var settingsFilePath = Path.Combine(outputFolder, settingsFileName);
             await File.WriteAllTextAsync(settingsFilePath, jsonString).ConfigureAwait(false);
         }
@@ -702,15 +708,10 @@ namespace SwashbucklerDiary.Rcl.Services
             if (!File.Exists(settingsJsonPath)) return;
 
             using FileStream stream = File.OpenRead(settingsJsonPath);
-            var settingsObject = JsonSerializer.Deserialize<Setting>(stream);
-            if (settingsObject is null) return;
+            var settings = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(stream);
+            if (settings is null) return;
 
-            if (version is not null && version < new Version("1.40.2"))
-            {
-                await RestoreAvatarAsync1402(outputFolder, settingsObject).ConfigureAwait(false);
-            }
-
-            await _settingService.SetSettingsFromObjectAsync(settingsObject, it => !excludedSettings.Contains(it)).ConfigureAwait(false);
+            await _settingService.SetSettingsFromDictionaryAsync(settings, it => !excludedSettings.Contains(it)).ConfigureAwait(false);
         }
 
         private async Task<DiaryModel> ConvertToDiaryAsync(string filePath)

@@ -2,6 +2,7 @@ using Masa.Blazor;
 using SwashbucklerDiary.Rcl.Essentials;
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
+using System.Text.Json;
 
 namespace SwashbucklerDiary.Rcl.Services
 {
@@ -85,10 +86,11 @@ namespace SwashbucklerDiary.Rcl.Services
             return SetAsync(key, value);
         }
 
-        public Setting SaveSettingsToObject(Func<string, bool>? func = null)
+        public async Task<Dictionary<string, object?>> SaveSettingsToDictionaryAsync(Func<string, bool>? func = null)
         {
-            var obj = new Setting();
-            var properties = obj.GetType().GetProperties();
+            var defaultSettings = new Setting();
+            var properties = defaultSettings.GetType().GetProperties();
+            var settings = new Dictionary<string, object?>();
 
             var getMethod = this.GetType()?.GetMethod(nameof(Get), [typeof(string)])
                          ?? throw new InvalidOperationException($"{nameof(Get)} does not exist");
@@ -100,54 +102,54 @@ namespace SwashbucklerDiary.Rcl.Services
 
             foreach (var property in properties)
             {
-                if (property.CanWrite)
+                if (property.CanWrite || await ContainsKey(property.Name).ConfigureAwait(false))
                 {
                     var getGenericMethod = getMethod.MakeGenericMethod(property.PropertyType);
                     var value = getGenericMethod.Invoke(this, [property.Name]);
-                    property.SetValue(obj, value);
+                    if (!Object.Equals(value, property.GetValue(defaultSettings)))
+                    {
+                        settings[property.Name] = value;
+                    }
                 }
             }
 
-            return obj;
+            return settings;
         }
 
-        public async Task SetSettingsFromObjectAsync(Setting obj, Func<string, bool>? func = null)
+        public async Task SetSettingsFromDictionaryAsync(Dictionary<string, JsonElement> settings, Func<string, bool>? func = null)
         {
-            var properties = obj.GetType().GetProperties();
+            var properties = typeof(Setting).GetProperties().ToDictionary(property => property.Name);
             // GetMethod(nameof(SetAsync)) alone is ambiguous (SetAsync<T>(string, T) and SetAsync<T>(Expression, T)) and throws AmbiguousMatchException.
             var setAsyncMethod = this.GetType()?.GetMethod(nameof(SetAsync), 1, [typeof(string), Type.MakeGenericMethodParameter(0)])
                          ?? throw new InvalidOperationException($"{nameof(SetAsync)} does not exist");
             var getMethod = this.GetType()?.GetMethod(nameof(Get), [typeof(string)])
                          ?? throw new InvalidOperationException($"{nameof(Get)} does not exist");
 
-            if (func is not null)
-            {
-                properties = properties.Where(it => func.Invoke(it.Name)).ToArray();
-            }
-
             var removeKeys = new List<string>();
-            foreach (var property in properties)
+            foreach (var (key, jsonValue) in settings)
             {
-                if (property.CanRead && _defalutSettings.TryGetValue(property.Name, out var defaultValue))
+                if (!properties.TryGetValue(key, out var property) || !property.CanRead || (func is not null && !func.Invoke(key)))
                 {
-                    var value = property.GetValue(obj);
-                    var getGenericMethod = getMethod.MakeGenericMethod(property.PropertyType);
-                    var currentValue = getGenericMethod.Invoke(this, [property.Name]);
-
-                    if (Object.Equals(value, currentValue))
-                    {
-                        continue;
-                    }
-
-                    if (Object.Equals(value, defaultValue))
-                    {
-                        removeKeys.Add(property.Name);
-                        continue;
-                    }
-
-                    var setAsyncGenericMethod = setAsyncMethod.MakeGenericMethod(property.PropertyType);
-                    await (Task)setAsyncGenericMethod.Invoke(this, [property.Name, value])!;
+                    continue;
                 }
+
+                var value = jsonValue.Deserialize(property.PropertyType);
+                var getGenericMethod = getMethod.MakeGenericMethod(property.PropertyType);
+                var currentValue = getGenericMethod.Invoke(this, [key]);
+
+                if (Object.Equals(value, currentValue))
+                {
+                    continue;
+                }
+
+                if (_defalutSettings.TryGetValue(key, out var defaultValue) && Object.Equals(value, defaultValue))
+                {
+                    removeKeys.Add(key);
+                    continue;
+                }
+
+                var setAsyncGenericMethod = setAsyncMethod.MakeGenericMethod(property.PropertyType);
+                await (Task)setAsyncGenericMethod.Invoke(this, [key, value])!;
             }
 
             await RemoveAsync(removeKeys);
