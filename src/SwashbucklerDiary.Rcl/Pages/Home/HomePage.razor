@@ -70,7 +70,7 @@
     </nav>
 
     <div class="page-layout__main">
-        @if(tab == 0)
+        @if (tab == 0)
         {
             <div class="hidden-xs-only pa-4">
                 <MCard Class=" elevation-0-xs-only" Rounded="@("lg")">
@@ -138,11 +138,15 @@
 
     @if (showStatisticsCard)
     {
-        <aside class="page-layout__aside">
-            <ScrollContainer Style="display: grid;grid-template-columns: 1fr;gap: 16px;">
-                <HomeInsights @ref="homeInsights"></HomeInsights>
-            </ScrollContainer>
-        </aside>
+        <MultiSizeDisplay>
+            <DesktopContent>
+                <aside class="page-layout__aside">
+                    <ScrollContainer Style="display: grid;grid-template-columns: 1fr;gap: 16px;">
+                        <HomeInsights @ref="homeInsights"></HomeInsights>
+                    </ScrollContainer>
+                </aside>
+            </DesktopContent>
+        </MultiSizeDisplay>
     }
 </div>
 
