@@ -81,11 +81,13 @@
     background: initial;
 }
 
-.p-mobile-date-picker__content {
+.p-mobile-date-picker__content,
+.p-mobile-time-picker__content {
     border-radius: 8px 8px 0 0 !important;
 }
 
-    .p-mobile-date-picker__content .m-sheet:first-child {
+    .p-mobile-date-picker__content .m-sheet:first-child,
+    .p-mobile-time-picker__content .m-sheet:first-child {
         border-radius: 8px 8px 0 0 !important;
         padding: 16px;
     }

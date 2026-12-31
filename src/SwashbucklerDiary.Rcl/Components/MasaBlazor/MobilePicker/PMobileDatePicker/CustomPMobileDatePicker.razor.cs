@@ -14,5 +14,16 @@ namespace SwashbucklerDiary.Rcl.Components
         private Task OnCancel() => PMobileDatePickerAccessors.OnCancel(this);
 
         private Task HandleOnConfirm() => PMobileDatePickerAccessors.HandleOnConfirm(this);
+
+        protected override void HandleValueChanged(List<int> val)
+        {
+            var internalValue = InternalValue;
+            for (var i = val.Count; i < internalValue.Count; i++)
+            {
+                val.Add(internalValue[i]);
+            }
+
+            base.HandleValueChanged(val);
+        }
     }
 }
