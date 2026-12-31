@@ -1,0 +1,179 @@
+/* _content/SwashbucklerDiary.Rcl/Components/AudioResourceCard/AudioResourceCard.razor.rz.scp.css */
+.player-duration-bar[b-0vc2116zhn] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+}
+
+input[type=range][b-0vc2116zhn] {
+    --current-width: 0;
+    --height: 4px;
+    --current-color: rgba(var(--m-theme-on-surface));
+    --current-track-color: rgba(var(--m-theme-on-surface), var(--m-low-emphasis-opacity));
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 2px;
+    height: 22px;
+    width: 100%;
+    background: transparent;
+    outline: none;
+    position: relative;
+}
+
+input[type="range"][b-0vc2116zhn]:before {
+    position: absolute;
+    content: "";
+    top: 50%;
+    /*left: 0;*/
+    transform: translateY(-50%);
+    width: var(--current-width);
+    height: var(--height);
+    background-color: var(--current-color);
+    cursor: pointer;
+    border-radius: 2px;
+}
+
+input[type=range][b-0vc2116zhn]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: var(--height);
+    cursor: pointer;
+    animation: 0.2s;
+    box-shadow: 0 0 0 black;
+    background: var(--current-track-color);
+    border-radius: 2px;
+    border: 0 solid black;
+}
+
+input[type=range][b-0vc2116zhn]::-webkit-slider-thumb {
+    position: relative;
+    box-shadow: 0 0 0 black;
+    border: 0 solid black;
+    height: 12px;
+    width: 12px;
+    border-radius: 50%;
+    background: var(--current-color);
+    cursor: pointer;
+    -webkit-appearance: none;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+input[type="range"]:hover[b-0vc2116zhn] {
+    cursor: pointer;
+}
+
+input[type=range][b-0vc2116zhn]::-moz-range-track {
+    width: 100%;
+    height: var(--height);
+    cursor: pointer;
+    animation: 0.2s;
+    box-shadow: 0 0 0 black;
+    background: var(--current-track-color);
+    border-radius: 2px;
+    border: 0 solid black;
+}
+
+input[type=range][b-0vc2116zhn]::-moz-range-thumb {
+    box-shadow: 0 0 0 black;
+    border: 0 solid black;
+    height: 12px;
+    width: 12px;
+    border-radius: 50%;
+    background: var(--current-color);
+    cursor: pointer;
+}
+
+input[type="range"][b-0vc2116zhn]::-moz-range-progress {
+    background-color: var(--current-color);
+    border-radius: 2px;
+    height: var(--height);
+}
+/* _content/SwashbucklerDiary.Rcl/Components/NumberLock/NumberLock.razor.rz.scp.css */
+.progress-dots[b-19bwl06zwm] {
+    margin-bottom: 30px;
+}
+
+.progress-dots--shake[b-19bwl06zwm] {
+    animation: dotShake-b-19bwl06zwm 0.4s;
+}
+
+@keyframes dotShake-b-19bwl06zwm {
+    0%, 100% {
+        transform: translateX(0);
+    }
+
+    20%, 60% {
+        transform: translateX(-3px);
+    }
+
+    40%, 80% {
+        transform: translateX(3px);
+    }
+}
+
+.keypad[b-19bwl06zwm] {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    justify-items: center;
+}
+/* _content/SwashbucklerDiary.Rcl/Pages/Diary/Read/ReadPage.razor.rz.scp.css */
+[b-hcysh6dcmb] .screenshot {
+    background-color: rgba(var(--m-theme-surface));
+}
+
+[b-hcysh6dcmb] .vditor-reset {
+    overflow: initial;
+}
+
+    [b-hcysh6dcmb] .vditor-reset img {
+        cursor: pointer;
+    }
+
+@media (min-width: 600px) {
+    [b-hcysh6dcmb] .body-card {
+        min-height: calc(var(--safe-area-height) - 56px - 16px * 3);
+    }
+}
+/* _content/SwashbucklerDiary.Rcl/Pages/Diary/Write/WritePage.razor.rz.scp.css */
+[b-odlp0tph3s] .text-editor .m-input__control {
+    flex-grow: 1;
+}
+
+[b-odlp0tph3s] .text-editor .m-input__slot {
+    flex-grow: 1;
+    padding: 0 !important;
+}
+
+[b-odlp0tph3s] .text-editor .m-text-field__details {
+    flex-grow: 0;
+}
+
+[b-odlp0tph3s] .diary-title .m-input__slot {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+@media screen and (min-width:600px) {
+    [b-odlp0tph3s] .diary-title input {
+        text-align: end !important;
+    }
+
+    [b-odlp0tph3s] .text-editor .m-text-field__slot {
+        margin: 0 !important;
+    }
+
+    [b-odlp0tph3s] .text-editor textarea {
+        margin-left: -16px !important;
+        margin-right: -16px !important;
+        padding-left: 32px !important;
+        padding-right: 32px !important;
+        padding-bottom: 72px !important;
+        max-width: initial;
+    }
+}
+/* _content/SwashbucklerDiary.Rcl/Pages/History/HistoryPage.razor.rz.scp.css */
+.float-calendar[b-8l4hbvo626]  input {
+    cursor: pointer;
+}

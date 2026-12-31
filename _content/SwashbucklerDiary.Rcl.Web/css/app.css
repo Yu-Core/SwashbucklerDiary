@@ -1,0 +1,18 @@
+:root {
+    --safe-area-height: 100dvh;
+}
+
+.m-snack:not(.m-enqueued-snackbar, .m-snack--absolute) {
+    height: var(--safe-area-height);
+}
+
+.vditor--fullscreen {
+    height: calc(var(--safe-area-height) - var(--vditor-toolbar-height)) !important;
+}
+
+@media screen and (max-width: 599px) {
+    .vditor-toolbar {
+        bottom: var(--soft-keyboard-height);
+        transition: bottom 0.3s ease;
+    }
+}

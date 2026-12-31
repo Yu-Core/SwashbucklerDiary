@@ -1,0 +1,5 @@
+Hồi học cấp hai, tôi rất thích viết nhật ký. Ngay cả những chuyện vụn vặt, ngốc nghếch cũng được tôi ghi lại trong sổ. Giờ đây cảnh còn người mất, phần lớn chuyện cũ đã mờ nhạt. Chỉ có cuốn nhật ký úa vàng vẫn lưu lại những chuyển động trong lòng tôi khi ấy. Nhìn lại nó, tôi lại muốn viết nhật ký — gửi những ký ức đã lãng quên cho chính mình trong tương lai.
+
+Giấy bút rốt cuộc không quá tiện. Một ứng dụng nhật ký có thể dùng mọi lúc mọi nơi và dễ sắp xếp trở thành lựa chọn hàng đầu. Tôi đã thử rất nhiều ứng dụng nhật ký nhưng luôn thấy thiếu một điều gì đó: phải đăng nhập, phải trả phí, có quảng cáo, giao diện rối, chức năng sơ sài, thao tác rườm rà… kiểu gì cũng dính ít nhất một điểm. Muốn viết nhật ký cho tử tế thật sự rất khó, vậy nên tôi quyết định tự làm một ứng dụng.
+
+Mục đích ban đầu khi làm ứng dụng nhật ký này là để mỗi người yêu cuộc sống đều có một góc nhỏ cất giữ cảm xúc và bí mật. Nếu bạn thấy nó ổn, bạn có thể ủng hộ một khoản quyên góp để giúp chúng tôi phát triển và duy trì dự án này tốt hơn. Cảm ơn sự đồng hành suốt chặng đường. Mong rằng trong giang hồ của riêng mình, ai trong chúng ta cũng có thể trở thành hiệp khách trong tim.

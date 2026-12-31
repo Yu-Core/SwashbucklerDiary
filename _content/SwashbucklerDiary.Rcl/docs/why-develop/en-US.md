@@ -1,0 +1,5 @@
+In junior high, I loved writing in my diary. Even trivial and silly little things were recorded in it. Now that times have changed, most of those past moments have become blurry. Only the yellowed diary pages still preserve the feelings and thoughts I had back then. Seeing them made me want to write again—to gift those forgotten memories to my future self.
+
+Paper and pen are not convenient after all, so a diary app that can be used anytime, anywhere, and is easy to organize became my first choice. I tried many diary apps, but they always felt like something was missing. Login required, paid features, ads, messy interfaces, limited functions, complicated operations—there was always at least one of these problems. It’s truly hard to simply keep a good diary, so I decided to build one myself.
+
+The original intention behind this diary app is to give everyone who loves life a corner to place their emotions and secrets. If you think it’s good, you’re welcome to support us with a donation to help us develop and maintain this project better. Thank you for your support along the way. May we all become the swashbucklers in our own jianghu.
