@@ -37,9 +37,10 @@
 
     <div class="page-layout__main">
         <SwiperTabItems @bind-Value="tab"
+                        Eager
                         Options="SwiperOptions.DesktopDefaultOptions">
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class ="swiper-container">
                     <MCard Class="user-select pa-sm-4 elevation-0-xs-only mb-4"
                            Rounded="@("lg")">
                         <MCardTitle Class="text-h5 font-weight-bold" Style="justify-content:center;">
@@ -75,10 +76,10 @@
 
                         </MList>
                     </MCard>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class ="swiper-container">
                     <MCard Class="elevation-0-xs-only"
                            Rounded="@("lg")">
                         <MSubheader>@(I18n.T("Thanks to the following sponsor"))</MSubheader>
@@ -93,7 +94,7 @@
                             </MChipGroup>
                         </div>
                     </MCard>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
         </SwiperTabItems>
     </div>

@@ -203,12 +203,12 @@ html {
     }
 }
 
-.swiper-scroll-container {
+.swiper-container {
+    padding: 16px;
     width: 100%;
-    height: 100%;
+    height: initial;
     box-sizing: border-box;
     position: absolute;
-    flex: initial !important;
 }
 
 @media screen and (max-width: 599px) {
@@ -216,8 +216,7 @@ html {
         padding-top: 0px !important;
     }
 
-    .swiper-scroll-container {
-        position: absolute;
+    .swiper-container {
         padding-top: 0px !important;
     }
 }

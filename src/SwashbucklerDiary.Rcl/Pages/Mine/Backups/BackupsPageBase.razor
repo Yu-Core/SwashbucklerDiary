@@ -36,16 +36,17 @@
 
     <div class="page-layout__main">
         <SwiperTabItems @bind-Value="tab"
+                        Eager
                         Options="SwiperOptions.DesktopDefaultOptions">
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class ="swiper-container">
                     <LocalBackupsPage></LocalBackupsPage>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class ="swiper-container">
                     <DynamicComponent Type="WebDAVBackupsPageType" />
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
         </SwiperTabItems>
     </div>

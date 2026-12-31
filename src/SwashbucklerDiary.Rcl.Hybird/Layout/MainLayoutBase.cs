@@ -15,7 +15,7 @@ namespace SwashbucklerDiary.Rcl.Hybird.Layout
 
             await InternalOnInitializedAsync();
 
-            await UpdateDocumentProperty(I18n.Culture);
+            await UpdateDocumentProperty();
         }
 
         protected override void HandleSchemeActivation(ActivationArguments args, bool replace)

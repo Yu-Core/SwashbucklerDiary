@@ -6,7 +6,6 @@ using SwashbucklerDiary.Rcl.Essentials;
 using SwashbucklerDiary.Rcl.Extensions;
 using SwashbucklerDiary.Rcl.Models;
 using SwashbucklerDiary.Rcl.Services;
-using System.Globalization;
 
 namespace SwashbucklerDiary.Rcl.Layout
 {
@@ -138,9 +137,9 @@ namespace SwashbucklerDiary.Rcl.Layout
         {
             InvokeAsync(async () =>
             {
+                await UpdateDocumentProperty();
                 MasaBlazor.RTL = I18n.Culture.TextInfo.IsRightToLeft;
                 StateHasChanged();
-                await UpdateDocumentProperty(I18n.Culture);
             });
         }
 
@@ -150,13 +149,17 @@ namespace SwashbucklerDiary.Rcl.Layout
             await JSRuntime.EvaluateJavascript($"Vditor.setContentTheme('{mode}', '_content/{StaticWebAssets.RclAssemblyName}/npm/vditor@4.0.1/dist/css/content-theme');");
         }
 
-        protected async Task UpdateDocumentProperty(CultureInfo cultureInfo)
+        protected async Task UpdateDocumentProperty()
         {
             // When html lang is not English, the vertical position of Chinese characters and icons cannot be aligned
             //await JSRuntime.EvaluateJavascript($"document.documentElement.lang = '{cultureInfo.Name}';");
-            await JSRuntime.EvaluateJavascript($"document.title = '{I18n.T("Swashbuckler Diary")}';");
-            await JSRuntime.EvaluateJavascript($"document.dir = '{(MasaBlazor.RTL ? "rtl" : "ltr")}';");
-            await JSRuntime.EvaluateJavascript($"document.documentElement.style.setProperty('--img-broken-text',`'{I18n.T("Image load failed")}'`);");
+            await JSRuntime.EvaluateJavascript($$"""
+                (() => {
+                    document.title = '{{I18n.T("Swashbuckler Diary")}}';
+                    document.dir = '{{(I18n.Culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")}}';
+                    document.documentElement.style.setProperty('--img-broken-text', `'{{I18n.T("Image load failed")}}'`);
+                })()
+                """);
         }
 
         protected void HandleSettingsChanged()

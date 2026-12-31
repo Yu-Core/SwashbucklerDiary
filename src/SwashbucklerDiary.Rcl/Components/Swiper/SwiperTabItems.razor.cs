@@ -1,5 +1,4 @@
 using Masa.Blazor;
-using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using SwashbucklerDiary.Rcl.Extensions;
@@ -7,7 +6,7 @@ using SwashbucklerDiary.Shared;
 
 namespace SwashbucklerDiary.Rcl.Components
 {
-    public partial class SwiperTabItems : MasaComponentBase
+    public partial class SwiperTabItems : MyComponentBase
     {
         private StringNumber _previousValue = 0;
         private bool _isRendered;
@@ -33,6 +32,11 @@ namespace SwashbucklerDiary.Rcl.Components
         [Parameter]
         public bool Pagination { get; set; }
 
+        [Parameter]
+        public bool Eager { get; set; }
+
+        public ElementReference Ref { get; set; }
+
         public SwiperTabItem? ActiveItem
             => ChildTabItems.ElementAtOrDefault(Value.ToInt32());
 
@@ -43,7 +47,8 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             if (Value == value) return;
 
-            Value = _previousValue = value;
+            Value = value;
+            _previousValue = value;
             if (ValueChanged.HasDelegate)
             {
                 await ValueChanged.InvokeAsync(value);
@@ -89,7 +94,7 @@ namespace SwashbucklerDiary.Rcl.Components
         {
             await base.OnAfterRenderAsync(firstRender);
 
-            if (firstRender)
+            if (!IsDisposed && firstRender)
             {
                 _isRendered = true;
                 await InitSwiperAsync();
@@ -105,26 +110,10 @@ namespace SwashbucklerDiary.Rcl.Components
             await jsModule.TryDisposeAsync();
         }
 
-        protected override IEnumerable<string?> BuildComponentClass()
-        {
-            yield return "swiper";
-        }
-
-        protected override IEnumerable<string?> BuildComponentStyle()
-        {
-            return base.BuildComponentStyle().Concat(
-                StyleBuilder.Create()
-                .AddIf("direction", "rtl", MasaBlazor.RTL)
-                .GenerateCssStyles()
-            );
-        }
-
         private void HandleRTLChanged(object? sender, EventArgs e)
         {
             InvokeAsync(async () =>
             {
-                StateHasChanged();
-                await Task.Delay(100);
                 await InitSwiperAsync();
             });
         }
@@ -139,7 +128,6 @@ namespace SwashbucklerDiary.Rcl.Components
             var options = new Dictionary<string, object>()
             {
                 ["observer"] = true,
-                ["observeParents"] = true,
                 ["observeSlideChildren"] = true,
                 ["simulateTouch"] = false,
                 ["initialSlide"] = Value.ToInt32(),
@@ -162,7 +150,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 options = options.DeepMerge(Options);
             }
 
-            jsModule ??= new(Js);
+            jsModule ??= new(JS);
             _dotNetObjectReference ??= DotNetObjectReference.Create<object>(this);
 
             await jsModule.Init(_dotNetObjectReference, Ref, options);

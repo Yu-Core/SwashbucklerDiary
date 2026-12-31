@@ -1,8 +1,8 @@
 @namespace SwashbucklerDiary.Rcl.Components
-@inherits MasaComponentBase
+@inherits MyComponentBase
 
-<div id="@Id" class="@GetClass()" style="@GetStyle()" @attributes="@Attributes">
-    @if (_isActivated)
+<div id="@Id" class="swiper-slide">
+    @if (IsEager || IsBooted)
     {
         @ComputedChildContent
     }

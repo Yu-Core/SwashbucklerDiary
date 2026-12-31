@@ -1,4 +1,4 @@
-﻿@namespace SwashbucklerDiary.Rcl.Components
+@namespace SwashbucklerDiary.Rcl.Components
 @inherits DialogComponentBase
 
 <MMenu Value="Visible"
@@ -23,10 +23,10 @@
     </ActivatorContent>
     <ChildContent>
         <MCard Rounded="@("lg")">
-            <SwiperTabItems Pagination>
+            <SwiperTabItems Pagination Eager>
                 @foreach (var items in internalEntryListItems.Where(it => it.Show).Chunk(10))
                 {
-                    <SwiperTabItem Style="height:auto;">
+                    <SwiperTabItem>
                         <div class="mobile-menu-container">
                             @foreach (var item in items)
                             {

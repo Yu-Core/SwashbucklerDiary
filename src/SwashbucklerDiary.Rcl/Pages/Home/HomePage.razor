@@ -93,7 +93,7 @@
                         @bind-Value="tab"
                         Options="SwiperOptions.DesktopDefaultOptions">
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container pt-0">
+                <div class="swiper-container pt-0">
                     <HomeGreetings ShowDate="showDate"
                                    ShowGreetingsText="showWelcomeText">
                     </HomeGreetings>
@@ -102,18 +102,18 @@
                                    ItemsProvider="LoadDiariesAsync"
                                    OnRefreshData="HandleDiaryCardListDataChanged">
                     </DiaryCardList>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class="swiper-container">
                     <TagCardList @ref="tagCardList"
                                  @bind-ShowAdd="showAddTag"
                                  ItemsProvider="LoadTagsAsync">
                     </TagCardList>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class="swiper-container">
                     <DiaryCardList @ref="templateCardList"
                                    Template
                                    ItemsProvider="LoadTemplatesAsync">
@@ -131,7 +131,7 @@
                             </AppEmptyState>
                         </EmptyContent>
                     </DiaryCardList>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
         </SwiperTabItems>
     </div>

@@ -11,10 +11,10 @@
                 @ComputedActivatorContent
             </ActivatorContent>
             <ChildContent>
-                <SwiperTabItems Pagination>
+                <SwiperTabItems Pagination Eager>
                     @foreach (var items in internalEntryListItems.Where(it => it.Show).Chunk(10))
                     {
-                        <SwiperTabItem Style="height:auto;">
+                        <SwiperTabItem>
                             <div class="mobile-menu-container">
                                 @foreach (var item in items)
                                 {

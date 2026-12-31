@@ -1,17 +1,17 @@
 using Masa.Blazor;
-using Masa.Blazor.Core;
 using Microsoft.AspNetCore.Components;
 
 namespace SwashbucklerDiary.Rcl.Components
 {
-    public partial class SwiperTabItem : MasaComponentBase
+    public partial class SwiperTabItem : MyComponentBase
     {
-        private bool _isActivated;
-
         private bool _isRendered;
 
         [CascadingParameter]
         public SwiperTabItems? TabItems { get; set; }
+
+        [Parameter]
+        public string? Id { get; set; }
 
         [Parameter] public RenderFragment<SwiperTabItemContext>? ChildContent { get; set; }
 
@@ -19,6 +19,11 @@ namespace SwashbucklerDiary.Rcl.Components
 
         protected RenderFragment? ComputedChildContent
             => ChildContent?.Invoke(new SwiperTabItemContext(Id));
+
+        protected bool IsBooted { get; private set; }
+
+        protected bool IsEager
+            => TabItems?.Eager ?? false;
 
         protected override void OnInitialized()
         {
@@ -54,14 +59,9 @@ namespace SwashbucklerDiary.Rcl.Components
             TabItems?.UnregisterTabItem(this);
         }
 
-        protected override IEnumerable<string?> BuildComponentClass()
-        {
-            yield return "swiper-slide";
-        }
-
         private async Task ActivateAsync(bool transition = false)
         {
-            if (!_isRendered || _isActivated || TabItems is null || TabItems.ActiveItem != this)
+            if (IsEager || !_isRendered || IsBooted || TabItems is null || TabItems.ActiveItem != this)
             {
                 return;
             }
@@ -71,7 +71,7 @@ namespace SwashbucklerDiary.Rcl.Components
                 await Task.Delay(250);
             }
 
-            _isActivated = true;
+            IsBooted = true;
         }
     }
 }

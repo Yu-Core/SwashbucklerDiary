@@ -47,25 +47,25 @@
         <SwiperTabItems @bind-Value="tab"
                         Options="SwiperOptions.DesktopDefaultOptions">
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class="swiper-container">
                     <ImageWaterfall Value="imageResources"
                                     ScrollElementSelector="@($"#{context.Id}")">
                     </ImageWaterfall>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class="swiper-container">
                     <AudioResourceCardList Value="audioResources"
                                            ScrollElementSelector="@($"#{context.Id}")">
                     </AudioResourceCardList>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
             <SwiperTabItem>
-                <ScrollContainer Class="swiper-scroll-container">
+                <div class="swiper-container">
                     <VideoWaterfall Value="videoResources"
                                     ScrollElementSelector="@($"#{context.Id}")">
                     </VideoWaterfall>
-                </ScrollContainer>
+                </div>
             </SwiperTabItem>
         </SwiperTabItems>
     </div>
